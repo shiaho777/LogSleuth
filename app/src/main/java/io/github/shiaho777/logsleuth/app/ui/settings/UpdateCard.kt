@@ -16,8 +16,8 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,9 +42,8 @@ import io.github.shiaho777.logsleuth.app.core.update.ReleaseInfo
 import io.github.shiaho777.logsleuth.app.core.update.UpdateUiState
 import java.util.Locale
 
-/** GitHub link + in-place update checker/downloader, lives at Settings bottom. */
 @Composable
-fun UpdateCard(
+internal fun UpdateCard(
     state: UpdateUiState,
     onCheck: () -> Unit,
     onDownload: (ReleaseInfo) -> Unit,
@@ -53,40 +51,12 @@ fun UpdateCard(
     onResume: () -> Unit,
     onCancel: () -> Unit,
     onInstall: () -> Unit,
-    onOpenRepo: () -> Unit,
     onOpenRelease: (ReleaseInfo) -> Unit,
 ) {
-    Card {
+    SettingsPanel {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            // Header row — GitHub identity, right side is the check button.
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onOpenRepo),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_github),
-                    contentDescription = "GitHub",
-                    modifier = Modifier.size(36.dp),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.update_card_title),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        stringResource(R.string.update_card_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                CheckButton(state.checking, onCheck)
-            }
+            CheckButton(state.checking, onCheck)
 
-            // ---- check result line ----
             state.checkError?.let { err ->
                 Text(
                     stringResource(R.string.update_failed, err),
@@ -133,18 +103,12 @@ fun UpdateCard(
 
 @Composable
 private fun CheckButton(checking: Boolean, onCheck: () -> Unit) {
-    if (checking) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    FilledTonalButton(onClick = onCheck, enabled = !checking) {
+        if (checking) {
             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-            Spacer(Modifier.width(6.dp))
-            Text(
-                stringResource(R.string.update_checking),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Spacer(Modifier.width(8.dp))
         }
-    } else {
-        TextButton(onClick = onCheck) { Text(stringResource(R.string.update_check)) }
+        Text(stringResource(if (checking) R.string.update_checking else R.string.update_check))
     }
 }
 

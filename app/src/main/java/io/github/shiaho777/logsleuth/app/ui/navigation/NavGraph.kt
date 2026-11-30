@@ -52,6 +52,8 @@ import io.github.shiaho777.logsleuth.app.ui.report.ReportScreen
 import io.github.shiaho777.logsleuth.app.ui.sessiondetail.SessionDetailScreen
 import io.github.shiaho777.logsleuth.app.ui.sessions.SessionsScreen
 import io.github.shiaho777.logsleuth.app.mcp.McpScreen
+import io.github.shiaho777.logsleuth.app.ui.settings.SettingsDetailScreen
+import io.github.shiaho777.logsleuth.app.ui.settings.SettingsPage
 import io.github.shiaho777.logsleuth.app.ui.settings.SettingsScreen
 import io.github.shiaho777.logsleuth.app.ui.setup.SetupScreen
 import io.github.shiaho777.logsleuth.app.ui.setup.WelcomeScreen
@@ -256,21 +258,29 @@ fun LogSleuthNavHost(
                     }
                     composable(Routes.SETTINGS) {
                         SettingsScreen(
-                            onBack = { navController.popBackStack() },
-                            onOpenSetup = { navController.navigate(Routes.SETUP) },
-                            onOpenAutomation = { navController.navigate(Routes.AUTOMATION) },
+                            onOpenPage = { page -> navController.navigate("${Routes.SETTINGS}/${page.path}") },
                             onOpenMcp = { navController.navigate(Routes.MCP) },
-                            onOpenWelcome = { navController.navigate(Routes.WELCOME) },
-                            onOpenGuide = {
-                                navController.navigate(Routes.STREAM) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = false
-                                    }
-                                    launchSingleTop = true
-                                }
-                                tour.start()
-                            },
                         )
+                    }
+                    SettingsPage.entries.forEach { page ->
+                        composable("${Routes.SETTINGS}/${page.path}") {
+                            SettingsDetailScreen(
+                                page = page,
+                                onBack = { navController.popBackStack() },
+                                onOpenSetup = { navController.navigate(Routes.SETUP) },
+                                onOpenAutomation = { navController.navigate(Routes.AUTOMATION) },
+                                onOpenWelcome = { navController.navigate(Routes.WELCOME) },
+                                onOpenGuide = {
+                                    navController.navigate(Routes.STREAM) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = false
+                                        }
+                                        launchSingleTop = true
+                                    }
+                                    tour.start()
+                                },
+                            )
+                        }
                     }
                 }
             }

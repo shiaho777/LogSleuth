@@ -23,7 +23,7 @@ computer. LogSleuth talks to it over a normal binder service.
 LogSleuth can run a shell as `su` through [libsu](https://github.com/topjohnwu/libsu).
 
 - Opt-in, and off by default: the app never executes `su` until you switch it
-  on in **Settings → Log access**.
+  on in **Settings → Log source**.
 - Reads everything, and keeps working off screen.
 - The *Auto* mode prefers Shizuku, so an existing Shizuku setup never opens a
   root shell.
@@ -45,7 +45,8 @@ adb shell pm grant io.github.shiaho777.logsleuth.app android.permission.READ_LOG
 
 ## Choosing one
 
-*Settings → Log access* has one row per path, with the current choice marked.
+Open **Settings → Log source → Preferred access** to see the available paths
+and the current choice.
 
 - **Auto** — try Shizuku, then root, then the ADB grant. This is the default
   and the right answer for most people.
@@ -58,7 +59,7 @@ adb shell pm grant io.github.shiaho777.logsleuth.app android.permission.READ_LOG
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| "Waiting for logs" forever, no other app's lines | The grant is missing or was declined | Check **Settings → Log access**; a declined background start is remembered for about a minute, so wait and try again |
+| "Waiting for logs" forever, no other app's lines | The grant is missing or was declined | Check **Settings → Log source**; a declined background start is remembered for about a minute, so wait and try again |
 | Own logs only | Running on the ADB grant on Android 13+ while off screen | Bring LogSleuth to the foreground, or switch to Shizuku or root |
 | Shizuku shows as disconnected after a reboot | Shizuku stops with the phone | Start Shizuku again, then pull LogSleuth back to the foreground |
 | "Permission denied" from a root shell | Root is not granted to LogSleuth | Grant it in your root manager, then toggle root off and on in LogSleuth |

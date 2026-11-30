@@ -9,13 +9,13 @@ install and no root: its own `adbd` serves the log stream, exactly like
 
 1. **On the remote device**: connect it to a PC and run `adb tcpip 5555`
    to enable the legacy TCP listener. Note the device's IP address.
-2. **In LogSleuth**: Settings → Remote device → enter host and port →
-   **Test connection**.
+2. **In LogSleuth**: **Settings → Log source → Remote device**. Enter the
+   host and port, tap **Save**, then tap **Test connection**.
 3. The remote screen may show **"Allow USB debugging?"** — accept it there
    (tick *Always allow* to skip it next time). LogSleuth presents its own
    key, kept in app-private storage.
 4. Once the status says *Connected*, pick **Remote device (wireless ADB)**
-   in the access-mode list. The stream, filters, recordings and crash
+   under **Preferred access**. The stream, filters, recordings and crash
    detection now work on the remote device's logs.
 
 ## What you get

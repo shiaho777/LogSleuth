@@ -15,11 +15,11 @@ TXT, or LOG from someone else. Both paths work without log access.
 ## Capture device logs
 
 On the start screen, choose **Capture device logs**. You can also open
-**Settings → Log access → Open setup guide**.
+**Settings → Log source → Open setup guide**.
 
 Android does not let an app read other apps' logs without a deliberate
 grant. LogSleuth supports three, and you can change later in
-**Settings → Log access**:
+**Settings → Log source**:
 
 | Path | What it needs | What you get |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ From **Settings → About**, replay the guided tour to try the live controls.
 | Copy what you see | Long-press to select a range, then copy the visible columns |
 | Keep a session | **Save** in the top bar, or the tile in quick settings |
 | Read a crash | The **Crashes** tab, or a notification when one is detected |
-| Start over with clean settings | **Settings → Restore defaults**. It asks first, and says what it keeps |
+| Start over with clean settings | **Settings → App preferences → Restore defaults**. It asks first, and says what it keeps |
 | Report a problem | [Tell us which step got you stuck](https://github.com/shiaho777/LogSleuth/issues/new?template=bug_report.yml) |
 
 ## Next
