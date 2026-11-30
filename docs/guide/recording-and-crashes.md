@@ -16,7 +16,7 @@ phone. Its notification shows the line count and offers pause, bookmark and
 stop. A bookmark marks the current moment in the file, so you can find it
 again later.
 
-Size and duration limits live in **Settings → Recording**: a maximum size
+Size and duration limits live in **Settings → Recording & export → Recording limits**: a maximum size
 (default 64 MB) and a maximum duration in hours (0 = unlimited). The session
 stops by itself when a limit is reached.
 
@@ -64,7 +64,7 @@ Both include the surrounding logs that were saved with the crash.
 
 ## The background crash watch
 
-With **Settings → Watch for crashes in the background** on, LogSleuth keeps a
+With **Settings → Crash detection → Watch for crashes in the background** on, LogSleuth keeps a
 quiet foreground service alive after you leave the app, so crashes are still
 caught — including after a reboot.
 

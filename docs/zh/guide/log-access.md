@@ -20,7 +20,7 @@ Shizuku 是一个在电脑之外维持 ADB 权限的服务，LogSleuth 通过普
 LogSleuth 可以通过 [libsu](https://github.com/topjohnwu/libsu) 以 `su` 身份
 执行 shell 命令。
 
-- 默认关闭、需要手动打开：**设置 → 日志权限** 里的 root 开关。没打开之前，
+- 默认关闭、需要手动打开：**设置 → 日志来源** 里的 root 开关。没打开之前，
   App 绝不会执行 `su`。
 - 能读全部日志，退到后台也有效。
 - *自动* 模式优先 Shizuku，所以已经配好 Shizuku 的设备不会打开 root shell。
@@ -41,7 +41,7 @@ adb shell pm grant io.github.shiaho777.logsleuth.app android.permission.READ_LOG
 
 ## 怎么选
 
-*设置 → 日志权限* 每条路径一行，当前使用的会被标出来。
+打开 **设置 → 日志来源 → 优先使用**，查看可选路径和当前选择。
 
 - **自动** —— 依次尝试 Shizuku、root、ADB 授权。默认选项，多数人用它就好。
 - **Shizuku** —— 强制使用 Shizuku。想让 App 保持安静、永远不提 root 时选它。
@@ -52,7 +52,7 @@ adb shell pm grant io.github.shiaho777.logsleuth.app android.permission.READ_LOG
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| 一直显示「正在等待日志」，看不到别的 App 的行 | 授权缺失，或刚才被拒绝了 | 检查 **设置 → 日志权限**；后台启动的拒绝会记约一分钟，等一分钟再试 |
+| 一直显示「正在等待日志」，看不到别的 App 的行 | 授权缺失，或刚才被拒绝了 | 检查 **设置 → 日志来源**；后台启动的拒绝会记约一分钟，等一分钟再试 |
 | 只有自己的日志 | 在 Android 13+ 上用 ADB 授权，且 App 已退到后台 | 把 LogSleuth 切回前台，或者改用 Shizuku / root |
 | 重启后 Shizuku 显示未连接 | Shizuku 随手机重启停止了 | 重新启动 Shizuku，再把 LogSleuth 切回前台 |
 | root shell 报 Permission denied | root 没有授予 LogSleuth | 在你的 root 管理器里授权，再把 LogSleuth 里的 root 开关关掉重开 |
