@@ -30,7 +30,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,12 +57,10 @@ fun AutomationScreen(
     val rules by viewModel.rules.collectAsStateWithLifecycle()
     val apps by viewModel.apps.collectAsStateWithLifecycle()
     val sourceApps by viewModel.sourceApps.collectAsStateWithLifecycle()
-    var editing by remember { mutableStateOf<AutomationRule?>(null) }
-    var showEditor by remember { mutableStateOf(false) }
+    val draft = viewModel.draft
     var showSetup by rememberSaveable { mutableStateOf(false) }
     val addRule = {
-        editing = null
-        showEditor = true
+        viewModel.edit(AutomationRule())
     }
 
     Scaffold(
@@ -120,10 +117,7 @@ fun AutomationScreen(
                 items(rules, key = { it.id }) { rule ->
                     AutomationRuleRow(
                         rule = rule,
-                        onEdit = {
-                            editing = rule
-                            showEditor = true
-                        },
+                        onEdit = { viewModel.edit(rule) },
                         onEnabled = { viewModel.setEnabled(rule, it) },
                         onDelete = { viewModel.delete(rule) },
                     )
@@ -145,16 +139,17 @@ fun AutomationScreen(
         )
     }
 
-    if (showEditor) {
+    if (draft != null) {
         AutomationRuleEditor(
-            initial = editing,
+            draft = draft,
+            onChange = viewModel::edit,
             sourceApps = sourceApps,
             targetApps = apps,
             onSave = { rule ->
                 viewModel.save(rule)
-                showEditor = false
+                viewModel.edit(null)
             },
-            onDismiss = { showEditor = false },
+            onDismiss = { viewModel.edit(null) },
         )
     }
 }

@@ -78,5 +78,5 @@ preset behaves like a rule in the stack.
 
 A recording honours the **full** active filter — level set, query, tag,
 exclude, regular expression and package — so what gets recorded matches what
-you were looking at. Save it from the top bar, from the quick settings tile,
-or from the floating controls.
+you were looking at. Start it with **Record** on the Logs screen, the quick
+settings tile, or the floating controls.

@@ -1,7 +1,6 @@
 package io.github.shiaho777.logsleuth.app.ui.crashes
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,30 +9,30 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.HourglassTop
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -42,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,13 +62,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.core.crashes.CrashGroup
 import io.github.shiaho777.logsleuth.app.core.crashes.CrashSort
-import io.github.shiaho777.logsleuth.app.data.db.CrashEventEntity
 import io.github.shiaho777.logsleuth.app.core.logcat.LogLevel
+import io.github.shiaho777.logsleuth.app.data.db.CrashEventEntity
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyState
 import io.github.shiaho777.logsleuth.app.ui.components.LocalAppIconCache
+import io.github.shiaho777.logsleuth.app.ui.components.SearchField
 import io.github.shiaho777.logsleuth.app.ui.components.levelColor
 import io.github.shiaho777.logsleuth.app.ui.components.onColorFor
 import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
+import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentCard
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -130,19 +133,28 @@ fun CrashesScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).tourTarget("crashesContent")) {
-            OutlinedTextField(
-                value = browser.query,
-                onValueChange = viewModel::setQuery,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.crash_search)) },
-                label = { Text(stringResource(R.string.crash_search)) },
+        Column(
+            Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
+                .tourTarget("crashesContent").wrapContentSize(Alignment.TopCenter)
+                .widthIn(max = 720.dp).fillMaxSize(),
+        ) {
+            SearchField(
+                query = browser.query,
+                onQueryChange = viewModel::setQuery,
+                label = stringResource(R.string.crash_search),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
             if (groups.isEmpty()) {
-                EmptyState(text = stringResource(R.string.crashes_empty), graphic = R.drawable.sleuth_crash)
+                val searching = browser.query.isNotBlank()
+                EmptyState(
+                    text = stringResource(if (searching) R.string.crashes_no_matches else R.string.crashes_empty),
+                    graphic = if (searching) R.drawable.sleuth_search else R.drawable.sleuth_crash,
+                    action = if (searching) {
+                        { TextButton(onClick = { viewModel.setQuery("") }) { Text(stringResource(R.string.clear)) } }
+                    } else {
+                        null
+                    },
+                )
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -207,13 +219,9 @@ private fun CrashGroupCard(
 ) {
     val cache = LocalAppIconCache.current
     val icon = cache?.iconForPackage(group.packageName)
-    Card(
+    InstrumentCard(
         onClick = onOpen,
         modifier = modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -317,14 +325,11 @@ private fun CrashTypeBadge(label: String, tint: Color) {
 fun CrashCard(
     crash: CrashEventEntity,
     modifier: Modifier = Modifier,
+    showAppName: Boolean = true,
     onOpen: () -> Unit,
 ) {
     val isAnr = crash.type == "ANR"
-    val typeLabel = when (crash.type) {
-        "NATIVE" -> stringResource(R.string.crash_type_native)
-        "ANR" -> stringResource(R.string.crash_type_anr)
-        else -> stringResource(R.string.crash_type_java)
-    }
+    val typeLabel = crashTypeLabel(crash.type)
     val severity = when (crash.type) {
         "NATIVE" -> levelColor(LogLevel.F)
         "ANR" -> levelColor(LogLevel.W)
@@ -334,14 +339,7 @@ fun CrashCard(
         ?: crash.packageName
         ?: stringResource(R.string.unknown_app)
 
-    Card(
-        onClick = onOpen,
-        modifier = modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
-    ) {
+    InstrumentCard(onClick = onOpen, modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -361,18 +359,20 @@ fun CrashCard(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    title,
+                    if (showAppName) title else crash.firstLine.ifBlank { typeLabel },
                     style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
+                    maxLines = if (showAppName) 1 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    crash.firstLine,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (showAppName && crash.firstLine.isNotBlank()) {
+                    Text(
+                        crash.firstLine,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 crash.remoteEndpoint?.let {
                     Text(
                         stringResource(R.string.log_source_remote, it),
@@ -384,11 +384,16 @@ fun CrashCard(
                     CrashTypeBadge(typeLabel, severity)
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        DateUtils.getRelativeTimeSpanString(
-                            crash.time,
-                            System.currentTimeMillis(),
-                            DateUtils.MINUTE_IN_MILLIS,
-                        ).toString(),
+                        if (showAppName) {
+                            DateUtils.getRelativeTimeSpanString(
+                                crash.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS,
+                            ).toString()
+                        } else {
+                            DateUtils.formatDateTime(
+                                LocalContext.current, crash.time,
+                                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_YEAR,
+                            )
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.outline,
                     )
@@ -396,4 +401,11 @@ fun CrashCard(
             }
         }
     }
+}
+
+@Composable
+internal fun crashTypeLabel(type: String): String = when (type) {
+    "NATIVE" -> stringResource(R.string.crash_type_native)
+    "ANR" -> stringResource(R.string.crash_type_anr)
+    else -> stringResource(R.string.crash_type_java)
 }

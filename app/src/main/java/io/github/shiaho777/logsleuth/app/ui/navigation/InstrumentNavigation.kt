@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
@@ -132,13 +133,14 @@ private fun NavigationTab(
             .selectable(selected = selected, role = Role.Tab, onClick = onSelect)
             .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
     ) {
         Icon(destination.icon, contentDescription = null, tint = foreground, modifier = Modifier.size(20.dp))
         Text(
             text = stringResource(destination.labelRes),
             style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             color = foreground,
         )
     }

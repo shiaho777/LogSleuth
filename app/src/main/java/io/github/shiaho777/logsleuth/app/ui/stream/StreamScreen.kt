@@ -6,12 +6,9 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -55,13 +52,11 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMotion
-import io.github.shiaho777.logsleuth.app.ui.components.SpringAlertDialog
+import io.github.shiaho777.logsleuth.app.ui.theme.instrumentSurface
 import io.github.shiaho777.logsleuth.app.core.logcat.formatVisible
 import io.github.shiaho777.logsleuth.app.core.text.ClipboardGuard
 import io.github.shiaho777.logsleuth.app.ui.components.LocalAppIconCache
@@ -194,7 +189,7 @@ fun StreamScreen(
         scopeGroups = null
     }
     LaunchedEffect(scopeDialog) {
-        if (scopeDialog != null) scopeGroups = viewModel.appGroups()
+        scopeGroups = if (scopeDialog == null) null else viewModel.appGroups()
     }
 
     // Coach-mark hooks: the tour overlay fires these to demo features
@@ -336,19 +331,7 @@ fun StreamScreen(
                 }
             } else {
                 StreamTopBar(
-                    paused = ui.paused,
                     bubbleEnabled = ui.bubbleEnabled,
-                    recording = ui.recording.isRecording,
-                    canRecord = ui.access?.granted == true,
-                    onStartRecording = {
-                        if (!viewModel.startRecording()) {
-                            scope.launch { snackbar.showSnackbar(startRecordingFailed) }
-                        }
-                    },
-                    onPauseToggle = {
-                        haptic.performHapticFeedback(HapticFeedbackType.ToggleOn)
-                        viewModel.setPaused(!ui.paused)
-                    },
                     onSearch = { viewModel.setSearching(true) },
                     onBubbleToggle = {
                         haptic.performHapticFeedback(HapticFeedbackType.ToggleOn)
@@ -357,7 +340,6 @@ fun StreamScreen(
                         }
                     },
                     onClear = { scopeDialog = ScopeAction.CLEAR },
-                    onSave = { scopeDialog = ScopeAction.SAVE },
                     onRestart = viewModel::restartLogging,
                 )
             }
@@ -381,8 +363,28 @@ fun StreamScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .consumeWindowInsets(padding)
                 .imePadding(),
         ) {
+            StreamCapturePanel(
+                state = ui.engineState,
+                access = ui.access,
+                adbHeld = ui.adbHeld,
+                showActions = !ui.searching,
+                paused = ui.paused,
+                pausedIncoming = ui.pausedIncoming,
+                recording = ui.recording.isRecording,
+                onPauseToggle = {
+                    haptic.performHapticFeedback(HapticFeedbackType.ToggleOn)
+                    viewModel.setPaused(!ui.paused)
+                },
+                onStartRecording = {
+                    if (!viewModel.startRecording()) {
+                        scope.launch { snackbar.showSnackbar(startRecordingFailed) }
+                    }
+                },
+                onSave = { scopeDialog = ScopeAction.SAVE },
+            )
             // Recording status banner — appears with a slide-down animation
             AnimatedVisibility(
                 visible = ui.recording.isRecording,
@@ -402,31 +404,6 @@ fun StreamScreen(
                 )
             }
 
-            // Paused banner — tells the user new lines are being buffered.
-            AnimatedVisibility(
-                visible = ui.paused,
-                enter = SleuthMotion.expand(),
-                exit = SleuthMotion.collapse(),
-            ) {
-                Box(Modifier.tourTarget("pausedBanner")) {
-                    PausedBanner(
-                        incoming = ui.pausedIncoming,
-                        onResume = { viewModel.setPaused(false) },
-                    )
-                }
-            }
-
-            val endpoint = ui.remoteEndpoint
-            when {
-                endpoint != null -> CaptureNotice(stringResource(R.string.log_source_remote, endpoint))
-                ui.access?.remoteFallback == true -> CaptureNotice(
-                    stringResource(
-                        if (ui.access?.granted == true) R.string.log_source_local_fallback
-                        else R.string.log_source_remote_unavailable,
-                    ),
-                )
-            }
-
             Box(Modifier.tourTarget("filterBar")) {
                 FilterBar(
                     filter = ui.filter,
@@ -440,13 +417,6 @@ fun StreamScreen(
                     onManageFilters = { onNavigate(Routes.FILTERS) },
                 )
             }
-
-            EngineStatusChip(
-                state = ui.engineState,
-                adbHeld = ui.adbHeld,
-                modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 5.dp)
-                    .tourTarget("engineStatus"),
-            )
 
             StreamListPane(
                 ui = ui,
@@ -570,7 +540,6 @@ fun StreamScreen(
                 MaterialTheme.colorScheme.primary
             },
             groups = scopeGroups,
-            totalLines = viewModel.entries.size,
             initialPerApp = scopeStartPerApp,
             // Step 10 hides the overlay card, and this Dialog's own window
             // covers the scrim anyway — the only place tour chrome can
@@ -615,14 +584,14 @@ fun StreamScreen(
 
     // Recording finished → offer to share immediately.
     val shareFailedMsg = stringResource(R.string.share_failed)
-    ui.finishedSession?.let { session ->
+    ui.finishedCapture?.let { finished ->
         RecordingSavedSheet(
-            session = session,
-            backfill = ui.finishedBackfill,
-            isSnapshot = ui.finishedSnapshot,
+            session = finished.session,
+            backfill = finished.backfill,
+            isSnapshot = finished.isSnapshot,
             onOpenSession = {
                 viewModel.dismissFinishedSession()
-                onNavigate(Routes.sessionDetail(session.id))
+                onNavigate(Routes.sessionDetail(finished.session.id))
             },
             onShare = { format ->
                 viewModel.shareFinishedSession(format) { result ->
@@ -654,28 +623,7 @@ fun StreamScreen(
     }
 
     extendedCopyText?.let { text ->
-        SpringAlertDialog(
-            onDismissRequest = { extendedCopyText = null },
-            title = { Text(stringResource(R.string.extended_copy)) },
-            text = {
-                SelectionContainer {
-                    Text(
-                        text,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(320.dp)
-                            .verticalScroll(rememberScrollState()),
-                    )
-                }
-            },
-            confirmButton = { close ->
-                TextButton(onClick = { close { extendedCopyText = null } }) {
-                    Text(stringResource(R.string.close))
-                }
-            },
-        )
+        ExtendedCopySheet(text, onDismiss = { extendedCopyText = null })
     }
 }
 
@@ -762,86 +710,92 @@ private fun StreamListPane(
                 packageName = if (remote) entry.remotePackage else iconCache?.packageFor(entry.uid),
             )
         }
-    Box(Modifier.fillMaxSize()) {
-        when {
-            ui.access?.granted != true -> NoAccessState(onOpenSetup = onOpenSetup)
-            entries.isEmpty() -> EmptyState(
-                text = when {
-                    ui.adbHeld -> stringResource(R.string.stream_adb_needs_foreground)
-                    ui.engineState == LogcatEngine.State.ERROR && ui.lastError != null ->
-                        stringResource(R.string.stream_error_detail, ui.lastError!!)
-                    ui.engineState == LogcatEngine.State.STARTING ->
-                        stringResource(R.string.empty_logs_waiting)
-                    ui.filteredOut -> stringResource(R.string.empty_logs_filtered)
-                    else -> stringResource(R.string.empty_logs)
-                },
-                action = when {
-                    ui.filteredOut && (ui.filter.hasConstraint || rulesActive) -> {
-                        { EmptyFilterActions(ui.filter.hasConstraint, rulesActive, onResetFilter, onDisableRules) }
-                    }
-                    // The engine reconnects on its own; a wedged stream needs
-                    // a manual kick that keeps the resume stamp, so the ring
-                    // buffer is not dumped a second time.
-                    ui.engineState == LogcatEngine.State.ERROR && !ui.adbHeld -> {
-                        {
-                            TextButton(onClick = onRestartLogging) {
-                                Text(stringResource(R.string.restart_logging))
+    Column(
+        Modifier.fillMaxSize().padding(start = 12.dp, top = 3.dp, end = 12.dp, bottom = 6.dp)
+            .instrumentSurface(),
+    ) {
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            when {
+                ui.access?.granted != true -> NoAccessState(onOpenSetup = onOpenSetup)
+                entries.isEmpty() -> EmptyState(
+                    text = when {
+                        ui.adbHeld -> stringResource(R.string.stream_adb_needs_foreground)
+                        ui.engineState == LogcatEngine.State.ERROR && ui.lastError != null ->
+                            stringResource(R.string.stream_error_detail, ui.lastError!!)
+                        ui.engineState == LogcatEngine.State.STARTING ->
+                            stringResource(R.string.empty_logs_waiting)
+                        ui.filteredOut -> stringResource(R.string.empty_logs_filtered)
+                        else -> stringResource(R.string.empty_logs)
+                    },
+                    action = when {
+                        ui.filteredOut && (ui.filter.hasConstraint || rulesActive) -> {
+                            { EmptyFilterActions(ui.filter.hasConstraint, rulesActive, onResetFilter, onDisableRules) }
+                        }
+                        // The engine reconnects on its own; a wedged stream needs
+                        // a manual kick that keeps the resume stamp, so the ring
+                        // buffer is not dumped a second time.
+                        ui.engineState == LogcatEngine.State.ERROR && !ui.adbHeld -> {
+                            {
+                                TextButton(onClick = onRestartLogging) {
+                                    Text(stringResource(R.string.restart_logging))
+                                }
                             }
                         }
-                    }
-                    else -> null
-                },
-            )
-            else -> LogList(
+                        else -> null
+                    },
+                )
+                else -> LogList(
+                    entries = entries,
+                    listState = listState,
+                    searchQuery = ui.searchQuery,
+                    currentHit = ui.searchHits.getOrNull(ui.searchHitIndex),
+                    selAnchor = selAnchor,
+                    selEnd = selEnd,
+                    onSelectStart = onSelectStart,
+                    onSelectExtend = onSelectExtend,
+                    onOpenDetail = onOpenDetail,
+                    snackbar = snackbar,
+                    onUserTouch = onUserTouch,
+                    onUserDrag = onUserDrag,
+                )
+            }
+
+            LogScrollRail(
                 entries = entries,
                 listState = listState,
-                searchQuery = ui.searchQuery,
-                currentHit = ui.searchHits.getOrNull(ui.searchHitIndex),
-                selAnchor = selAnchor,
-                selEnd = selEnd,
-                onSelectStart = onSelectStart,
-                onSelectExtend = onSelectExtend,
-                onOpenDetail = onOpenDetail,
-                snackbar = snackbar,
-                onUserTouch = onUserTouch,
-                onUserDrag = onUserDrag,
+                onScrubTo = onScrubTo,
+                modifier = Modifier.align(Alignment.CenterEnd),
+            )
+
+            SelectionBar(
+                visible = selecting,
+                count = if (selecting) entries.count { it.seq in selLo..selHi } else 0,
+                onSelectAll = {
+                    val first = entries.firstOrNull()?.seq ?: return@SelectionBar
+                    val last = entries.lastOrNull()?.seq ?: return@SelectionBar
+                    onSelectAll(first, last)
+                },
+                onExtendedCopy = {
+                    onExtendedCopy(selectedText(entries.filter { it.seq in selLo..selHi }))
+                },
+                onSave = {
+                    onSaveSelection(
+                        entries.filter { it.seq in selLo..selHi }.map { it.entry },
+                    )
+                },
+                onCopy = {
+                    val selected = entries.filter { it.seq in selLo..selHi }
+                    val text = selectedText(selected)
+                    if (ClipboardGuard.fits(text)) onCopy(text) else onCopyTooLarge(selected.map { it.entry })
+                },
+                onClear = onClearSelection,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(start = 8.dp, end = 22.dp, bottom = 10.dp)
+                    .tourTarget("selectionBar"),
             )
         }
-
-        LogScrollRail(
-            entries = entries,
-            listState = listState,
-            onScrubTo = onScrubTo,
-            modifier = Modifier.align(Alignment.CenterEnd),
-        )
-
-        SelectionBar(
-            visible = selecting,
-            count = entries.count { it.seq in selLo..selHi },
-            onSelectAll = {
-                val first = entries.firstOrNull()?.seq ?: return@SelectionBar
-                val last = entries.lastOrNull()?.seq ?: return@SelectionBar
-                onSelectAll(first, last)
-            },
-            onExtendedCopy = {
-                onExtendedCopy(selectedText(entries.filter { it.seq in selLo..selHi }))
-            },
-            onSave = {
-                onSaveSelection(
-                    entries.filter { it.seq in selLo..selHi }.map { it.entry },
-                )
-            },
-            onCopy = {
-                val selected = entries.filter { it.seq in selLo..selHi }
-                val text = selectedText(selected)
-                if (ClipboardGuard.fits(text)) onCopy(text) else onCopyTooLarge(selected.map { it.entry })
-            },
-            onClear = onClearSelection,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp)
-                .tourTarget("selectionBar"),
-        )
+        if (entries.isNotEmpty()) StreamListFooter(entries.size)
     }
 }
 
@@ -871,6 +825,7 @@ private fun LogList(
         state = listState,
         modifier = Modifier
             .fillMaxSize()
+            .padding(end = RailWidth)
             // Passive touch tracking for tail-follow release: Initial pass +
             // requireUnconsumed=false, so it never eats events and can't
             // break scrolling or the drag-select gesture below.

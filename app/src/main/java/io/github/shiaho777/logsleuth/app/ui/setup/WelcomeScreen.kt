@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.FiberManualRecord
 import androidx.compose.material3.Button
@@ -28,15 +29,17 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -55,7 +58,7 @@ fun WelcomeScreen(
     onOpenSessions: () -> Unit,
     viewModel: WelcomeViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.import(uri)
     }
@@ -70,7 +73,7 @@ fun WelcomeScreen(
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
-            modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 24.dp),
+            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
@@ -81,25 +84,36 @@ fun WelcomeScreen(
                 Text(
                     stringResource(R.string.app_name),
                     modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                 )
             }
-            SleuthGraphic(
-                resource = R.drawable.sleuth_welcome,
-                modifier = Modifier.align(Alignment.CenterHorizontally).size(width = 176.dp, height = 124.dp),
-            )
-            Button(
-                onClick = viewModel::openExample,
-                enabled = !state.opening,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
-                Icon(Icons.AutoMirrored.Outlined.Article, contentDescription = null, modifier = Modifier.size(22.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    stringResource(if (state.opening) R.string.welcome_opening else R.string.welcome_example),
-                    modifier = Modifier.weight(1f),
-                )
-                Icon(Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null, modifier = Modifier.size(19.dp))
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            stringResource(R.string.welcome_sample_preview),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        SleuthGraphic(R.drawable.sleuth_welcome, Modifier.size(72.dp))
+                    }
+                    Button(
+                        onClick = viewModel::openExample,
+                        enabled = !state.opening,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Icon(Icons.AutoMirrored.Outlined.Article, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.welcome_example))
+                    }
+                }
             }
             InstrumentPanel(Modifier.fillMaxWidth()) {
                 Column {
@@ -114,20 +128,30 @@ fun WelcomeScreen(
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                     WelcomeAction(
-                        icon = Icons.Outlined.FiberManualRecord,
-                        label = stringResource(R.string.welcome_capture),
+                        icon = Icons.Outlined.History,
+                        label = stringResource(R.string.welcome_saved_sessions),
                         enabled = !state.opening,
-                        onClick = onOpenSetup,
+                        onClick = onOpenSessions,
                     )
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                TextButton(onClick = onOpenSessions, enabled = !state.opening) {
-                    Text(stringResource(R.string.welcome_saved_sessions))
-                }
+            InstrumentPanel(Modifier.fillMaxWidth()) {
+                WelcomeAction(
+                    icon = Icons.Outlined.FiberManualRecord,
+                    label = stringResource(R.string.welcome_capture),
+                    enabled = !state.opening,
+                    onClick = onOpenSetup,
+                )
+            }
+            if (state.opening) {
+                Text(
+                    stringResource(R.string.welcome_opening),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
             state.error?.let {
-                Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
             }
         }
     }

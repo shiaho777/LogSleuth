@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +26,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -32,7 +34,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -169,22 +170,19 @@ private fun EntryDetailContent(
                     label = { Text(stringResource(R.string.entry_raw)) },
                 )
             }
-            AnimatedContent(
-                targetState = raw,
-                modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
-                transitionSpec = { SleuthMotion.swap(travel * direction * if (targetState) 1 else -1) },
-                label = "logEntryFormat",
-            ) { showRaw ->
-                Column(
-                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
+            Column(
+                modifier = Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                InstrumentPanel(Modifier.fillMaxWidth()) {
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        if (entry.displayTime.isNotBlank()) EntryMetadata(stringResource(R.string.settings_col_time), entry.displayTime)
+                        if (entry.displayTime.isNotBlank()) {
+                            EntryMetadata(stringResource(R.string.settings_col_time), entry.displayTime)
+                        }
                         EntryMetadata(stringResource(R.string.filter_pid), entry.pid.toString())
                         EntryMetadata(stringResource(R.string.filter_tid), entry.tid.toString())
                         entry.uid?.let { EntryMetadata(stringResource(R.string.filter_uid), it.toString()) }
@@ -192,11 +190,19 @@ private fun EntryDetailContent(
                             EntryMetadata(stringResource(R.string.settings_col_package), packageName)
                         }
                     }
-                    InstrumentPanel(Modifier.fillMaxWidth()) {
+                }
+                InstrumentPanel(Modifier.fillMaxWidth()) {
+                    AnimatedContent(
+                        targetState = raw,
+                        modifier = Modifier.fillMaxWidth(),
+                        transitionSpec = { SleuthMotion.swap(travel * direction * if (targetState) 1 else -1) },
+                        label = "logEntryFormat",
+                    ) { showRaw ->
                         SelectionContainer(Modifier.fillMaxWidth().padding(12.dp)) {
                             Text(
                                 if (showRaw) entry.raw else entry.message,
                                 style = logMessageStyle(LocalLogTextScale.current),
+                                modifier = Modifier.heightIn(min = 48.dp),
                             )
                         }
                     }
@@ -212,7 +218,7 @@ private fun EntryDetailContent(
                     )
                 }
                 if (onMakeFilter != null) {
-                    TextButton(onClick = { onMakeFilter(entry) }) {
+                    OutlinedButton(onClick = { onMakeFilter(entry) }) {
                         Icon(Icons.Default.FilterAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                         Text(stringResource(R.string.filter_from_line), modifier = Modifier.padding(start = 6.dp))
                     }

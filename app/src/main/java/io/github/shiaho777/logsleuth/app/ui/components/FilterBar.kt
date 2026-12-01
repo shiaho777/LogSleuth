@@ -2,10 +2,9 @@ package io.github.shiaho777.logsleuth.app.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,8 +14,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Check
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -31,12 +35,14 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,15 +54,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.shiaho777.logsleuth.app.R
+import io.github.shiaho777.logsleuth.app.ui.theme.instrumentSurface
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMotion
 import io.github.shiaho777.logsleuth.app.core.apps.AppChoice
 import io.github.shiaho777.logsleuth.app.core.filter.LogFilter
@@ -106,13 +116,15 @@ fun FilterBar(
         apps.firstOrNull { it.packageName == selectedPackage }?.label ?: selectedPackage
     }
     val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp),
-        shape = MaterialTheme.shapes.large,
-        color = colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, colors.outlineVariant),
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).instrumentSurface(),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+        val formHeight = if (constraints.hasBoundedHeight) {
+            (maxHeight * 0.58f).coerceIn(88.dp, 340.dp)
+        } else {
+            340.dp
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp)) {
             // Always-visible quick row: level, app, expand, save.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -149,8 +161,13 @@ fun FilterBar(
                 }
                 val expandLabel = stringResource(R.string.filter_expand)
                 val expandState = stringResource(if (expanded) R.string.filter_state_expanded else R.string.filter_state_collapsed)
-                IconButton(
-                    onClick = { expanded = !expanded },
+                IconToggleButton(
+                    checked = expanded,
+                    onCheckedChange = { expanded = it },
+                    colors = IconButtonDefaults.iconToggleButtonColors(
+                        checkedContainerColor = colors.primaryContainer,
+                        checkedContentColor = colors.onPrimaryContainer,
+                    ),
                     modifier = Modifier.semantics {
                         contentDescription = expandLabel
                         stateDescription = expandState
@@ -273,7 +290,10 @@ fun FilterBar(
                 exit = SleuthMotion.collapse(),
             ) {
                 Column(
-                    Modifier.tourTarget("filterFields"),
+                    Modifier.fillMaxWidth().heightIn(max = formHeight)
+                        .tourTarget("filterFields")
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 4.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     FilterTextField(
@@ -507,6 +527,7 @@ private fun FilterTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         label = { Text(label) },
         isError = isError,
         supportingText = supportingText?.let { { Text(it) } },
@@ -531,7 +552,7 @@ private fun SavePresetDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
             )
         },
         confirmButton = { close ->
-            TextButton(
+            Button(
                 onClick = {
                     val preset = name.trim()
                     if (preset.isNotEmpty()) close { onSave(preset) }
@@ -551,89 +572,52 @@ internal fun AppPickerDialog(
     current: String?,
     onSelect: (String?) -> Unit,
     onDismiss: () -> Unit,
+    title: String = stringResource(R.string.app_filter_title),
+    allowAllApps: Boolean = true,
 ) {
-    var search by remember { mutableStateOf("") }
+    var search by rememberSaveable { mutableStateOf("") }
     val shown = remember(apps, search) {
-        if (search.isBlank()) apps
-        else apps.filter {
-            it.label.contains(search, true) || it.packageName.contains(search, true)
+        val query = search.trim()
+        if (query.isEmpty()) apps else apps.filter {
+            it.label.contains(query, true) || it.packageName.contains(query, true)
         }
     }
     SpringAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.app_filter_title)) },
+        title = { Text(title) },
         text = { close ->
-            Column {
-                OutlinedTextField(
-                    value = search,
-                    onValueChange = { search = it },
-                    placeholder = { Text(stringResource(R.string.search_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SearchField(
+                    query = search,
+                    label = stringResource(R.string.report_search_apps),
+                    onQueryChange = { search = it },
                 )
-                LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                    item(key = "all") {
-                        ListItem(
-                            headlineContent = {
-                                Text(
-                                    stringResource(R.string.app_filter_all),
-                                    color = if (current == null) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                )
-                            },
-                            trailingContent = {
-                                if (current == null) {
-                                    Icon(
-                                        Icons.Default.Check,
-                                        contentDescription = stringResource(R.string.filter_level_on),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                            },
-                            modifier = Modifier.clickable { close { onSelect(null) } },
-                        )
+                LazyColumn(
+                    modifier = Modifier.heightIn(max = 360.dp).selectableGroup(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (allowAllApps) {
+                        item(key = "all") {
+                            AppPickerRow(stringResource(R.string.app_filter_all), null, current == null) {
+                                close { onSelect(null) }
+                            }
+                        }
                     }
-                    items(shown.size, key = { shown[it].packageName }) { i ->
-                        val app = shown[i]
-                        val selected = current == app.packageName
-                        ListItem(
-                            headlineContent = {
-                                Text(
-                                    app.label,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    color = if (selected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                )
-                            },
-                            supportingContent = {
-                                Text(
-                                    app.packageName,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                            trailingContent = {
-                                if (selected) {
-                                    Icon(
-                                        Icons.Default.Check,
-                                        contentDescription = stringResource(R.string.filter_level_on),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                            },
-                            modifier = Modifier
-                                .clickable { close { onSelect(app.packageName) } }
-                                .animateItem(),
-                        )
+                    if (shown.isEmpty()) {
+                        item {
+                            Text(
+                                stringResource(if (search.isBlank()) R.string.report_no_apps else R.string.report_no_matches),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(12.dp),
+                            )
+                        }
+                    }
+                    items(shown.size, key = { shown[it].packageName }) { index ->
+                        val app = shown[index]
+                        AppPickerRow(app.label, app.packageName, current == app.packageName) {
+                            close { onSelect(app.packageName) }
+                        }
                     }
                 }
             }
@@ -641,5 +625,26 @@ internal fun AppPickerDialog(
         confirmButton = { close ->
             TextButton(onClick = { close(onDismiss) }) { Text(stringResource(R.string.close)) }
         },
+    )
+}
+
+@Composable
+private fun AppPickerRow(label: String, detail: String?, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    ListItem(
+        headlineContent = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = detail?.let { value ->
+            { Text(value, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        },
+        trailingContent = if (selected) {
+            { Icon(Icons.Default.Check, contentDescription = null, tint = colors.primary) }
+        } else {
+            null
+        },
+        colors = ListItemDefaults.colors(
+            containerColor = if (selected) colors.primaryContainer else colors.surfaceContainerLow,
+        ),
+        modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     )
 }

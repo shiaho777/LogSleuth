@@ -44,7 +44,13 @@ class SetupViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SetupUiState())
+    private val _uiState = MutableStateFlow(
+        SetupUiState(
+            shizukuStatus = shizukuManager.status.value,
+            readLogsGranted = accessChecker.readLogsGranted(),
+            rootStatus = rootManager.status.value,
+        ),
+    )
     val uiState: StateFlow<SetupUiState> = _uiState.asStateFlow()
 
     val settings: StateFlow<Settings?> = settingsRepository.settings
@@ -75,9 +81,11 @@ class SetupViewModel @Inject constructor(
         }
     }
 
-    fun refresh() {
+    fun refresh(): Boolean {
         shizukuManager.refresh()
-        _uiState.value = _uiState.value.copy(readLogsGranted = accessChecker.readLogsGranted())
+        val granted = accessChecker.readLogsGranted()
+        _uiState.value = _uiState.value.copy(readLogsGranted = granted)
+        return granted
     }
 
     fun requestShizukuPermission() = shizukuManager.requestPermission()
@@ -88,10 +96,11 @@ class SetupViewModel @Inject constructor(
         rootManager.refresh(true)
     }
 
+    val adbCommand = "adb shell pm grant ${BuildConfig.APPLICATION_ID} android.permission.READ_LOGS"
+
     fun copyAdbCommand() {
-        val cmd = "adb shell pm grant ${BuildConfig.APPLICATION_ID} android.permission.READ_LOGS"
-        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("adb", cmd))
+        val clipboard = context.getSystemService(ClipboardManager::class.java)
+        clipboard.setPrimaryClip(ClipData.newPlainText("adb", adbCommand))
     }
 
     fun markSetupCompleted() {
