@@ -4,6 +4,7 @@ import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
@@ -11,42 +12,40 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.WrapText
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -58,7 +57,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
@@ -72,11 +74,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.core.crashes.CrashSearchHit
 import io.github.shiaho777.logsleuth.app.core.crashes.CrashSearchSection
+import io.github.shiaho777.logsleuth.app.data.db.CrashEventEntity
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyState
 import io.github.shiaho777.logsleuth.app.ui.components.LocalAppIconCache
-import kotlinx.coroutines.launch
+import io.github.shiaho777.logsleuth.app.ui.components.SearchInputBar
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentPanel
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentTopBar
+import io.github.shiaho777.logsleuth.app.ui.theme.SleuthGraphic
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,7 +93,7 @@ fun CrashDetailsScreen(
     val crash = ui.crash
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    var saveMenu by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
     val shareFailedMsg = stringResource(R.string.share_failed)
     val saveFailedMsg = stringResource(R.string.save_failed)
     val zipLauncher = rememberLauncherForActivityResult(
@@ -118,255 +123,209 @@ fun CrashDetailsScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            InstrumentTopBar(
-                title = {
-                    Text(
-                        crash?.appName?.takeIf { it.isNotBlank() }
-                            ?: crash?.packageName
-                            ?: stringResource(R.string.crash_details_title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            if (ui.searching) viewModel.setSearching(false) else onBack()
+            if (ui.searching) {
+                var input by remember { mutableStateOf(ui.searchQuery) }
+                Column(Modifier.statusBarsPadding().padding(end = 12.dp)) {
+                    SearchInputBar(
+                        query = input,
+                        label = stringResource(R.string.crash_search_log),
+                        onQueryChange = {
+                            input = it
+                            viewModel.setQuery(it)
                         },
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.navigate_back),
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.setSearching(!ui.searching) }) {
-                        Icon(
-                            if (ui.searching) Icons.Default.Close else Icons.Default.Search,
-                            contentDescription = stringResource(
-                                if (ui.searching) R.string.close else R.string.crash_search,
-                            ),
-                        )
-                    }
-                    IconButton(onClick = { viewModel.setWrap(!ui.wrap) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.WrapText,
-                            contentDescription = stringResource(R.string.crash_wrap),
-                            tint = if (ui.wrap) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        )
-                    }
-                    Box {
-                        IconButton(onClick = { saveMenu = true }) {
-                            Icon(
-                                Icons.Default.Save,
-                                contentDescription = stringResource(R.string.save_to),
-                            )
-                        }
-                        DropdownMenu(expanded = saveMenu, onDismissRequest = { saveMenu = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.crash_export_zip)) },
-                                onClick = {
-                                    saveMenu = false
-                                    zipLauncher.launch(viewModel.zipFileName())
+                        onClose = { viewModel.setSearching(false) },
+                        onSubmit = { viewModel.nextSearchHit(1) },
+                    )
+                    if (input.isNotEmpty()) {
+                        val current = input == ui.searchQuery
+                        val canNavigate = current && ui.searchHits.isNotEmpty()
+                        Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                when {
+                                    !current -> stringResource(R.string.search_pending)
+                                    ui.searchHits.isEmpty() -> stringResource(R.string.search_no_hits)
+                                    else -> stringResource(R.string.search_position, ui.searchHitIndex + 1, ui.searchHits.size)
                                 },
+                                Modifier.weight(1f),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.crash_export_text)) },
-                                onClick = {
-                                    saveMenu = false
-                                    txtLauncher.launch(viewModel.txtFileName())
-                                },
-                            )
+                            IconButton(onClick = { viewModel.nextSearchHit(-1) }, enabled = canNavigate) {
+                                Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.search_prev))
+                            }
+                            IconButton(onClick = { viewModel.nextSearchHit(1) }, enabled = canNavigate) {
+                                Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.search_next))
+                            }
                         }
                     }
-                    IconButton(onClick = {
-                        viewModel.share { result ->
-                            result.onFailure { scope.launch { snackbar.showSnackbar(shareFailedMsg) } }
-                        }
-                    }) {
-                        Icon(
-                            Icons.Default.Share,
-                            contentDescription = stringResource(R.string.share_logs),
+                }
+            } else {
+                InstrumentTopBar(
+                    title = {
+                        Text(
+                            crash?.let { crashTypeLabel(it.type) } ?: stringResource(R.string.crash_details_title),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                    }
-                    if (!ui.isExample) {
-                        IconButton(onClick = { viewModel.delete(onBack) }) {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = stringResource(R.string.delete),
-                            )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.navigate_back))
                         }
-                    }
-                },
-            )
+                    },
+                    actions = {
+                        if (crash != null) {
+                            IconButton(onClick = { viewModel.setSearching(true) }) {
+                                Icon(Icons.Default.Search, stringResource(R.string.crash_search_log))
+                            }
+                            IconButton(onClick = {
+                                viewModel.share { result ->
+                                    result.onFailure { scope.launch { snackbar.showSnackbar(shareFailedMsg) } }
+                                }
+                            }) {
+                                Icon(Icons.Default.Share, stringResource(R.string.share_logs))
+                            }
+                            Box {
+                                IconButton(onClick = { menuOpen = true }) {
+                                    Icon(Icons.Default.MoreVert, stringResource(R.string.more))
+                                }
+                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    CrashMenuAction(R.string.crash_export_zip, { menuOpen = false }) {
+                                        zipLauncher.launch(viewModel.zipFileName())
+                                    }
+                                    CrashMenuAction(R.string.crash_export_text, { menuOpen = false }) {
+                                        txtLauncher.launch(viewModel.txtFileName())
+                                    }
+                                    if (!ui.isExample) {
+                                        HorizontalDivider()
+                                        if (crash.remoteEndpoint == null && crash.packageName != null) {
+                                            CrashMenuAction(R.string.crash_open_app, { menuOpen = false }, viewModel::openAppInfo)
+                                        }
+                                        CrashMenuAction(R.string.crash_open_channel, { menuOpen = false }, viewModel::openChannel)
+                                        if (crash.packageName != null) {
+                                            CrashMenuAction(
+                                                if (ui.ignored) R.string.crash_unignore else R.string.crash_ignore,
+                                                { menuOpen = false },
+                                            ) {
+                                                val message = if (ui.ignored) unignoredMsg else ignoredMsg
+                                                viewModel.toggleIgnore()
+                                                scope.launch { snackbar.showSnackbar(message) }
+                                            }
+                                        }
+                                        HorizontalDivider()
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
+                                            onClick = {
+                                                menuOpen = false
+                                                viewModel.delete(onBack)
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    },
+                )
+            }
         },
     ) { padding ->
         if (crash == null) {
             EmptyState(
                 text = stringResource(R.string.crashes_empty),
+                graphic = R.drawable.sleuth_crash,
                 modifier = Modifier.padding(padding),
             )
             return@Scaffold
         }
         val currentHit = ui.searchHits.getOrNull(ui.searchHitIndex)
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            val cache = LocalAppIconCache.current
-            val icon = if (crash.remoteEndpoint == null) cache?.iconForPackage(crash.packageName) else null
-            if (icon != null) {
-                Image(
-                    bitmap = icon,
-                    contentDescription = stringResource(R.string.crash_app_icon),
-                    modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)),
-                )
-                Spacer(Modifier.height(12.dp))
-            }
-            Text(
-                crash.appName?.takeIf { it.isNotBlank() }
-                    ?: crash.packageName
-                    ?: stringResource(R.string.unknown_app),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            crash.packageName?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
-            }
-            crash.remoteEndpoint?.let {
-                Text(stringResource(R.string.log_source_remote, it), style = MaterialTheme.typography.bodySmall)
-            }
-            crashVersionLine(crash)?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall)
-            }
-            Text(
-                DateUtils.getRelativeTimeSpanString(
-                    crash.time,
-                    System.currentTimeMillis(),
-                    DateUtils.MINUTE_IN_MILLIS,
-                ).toString(),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
-            )
-            Spacer(Modifier.height(12.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier.widthIn(max = 840.dp).fillMaxSize().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilledTonalButton(onClick = viewModel::copyStack, modifier = Modifier.weight(1f)) {
-                    Icon(
-                        Icons.Default.ContentCopy,
-                        contentDescription = stringResource(R.string.copy),
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.size(6.dp))
-                    Text(stringResource(R.string.copy))
-                }
-                if (!ui.isExample && crash.remoteEndpoint == null) {
-                    FilledTonalButton(onClick = viewModel::openAppInfo, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.crash_open_app), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-            if (!ui.isExample) {
-                TextButton(onClick = viewModel::openChannel) {
-                    Text(stringResource(R.string.crash_open_channel))
-                }
-            }
-            crash.packageName?.takeUnless { ui.isExample }?.let { pkg ->
-                TextButton(
-                    onClick = {
-                        val wasIgnored = ui.ignored
-                        viewModel.toggleIgnore()
-                        scope.launch {
-                            snackbar.showSnackbar(if (wasIgnored) unignoredMsg else ignoredMsg)
-                        }
-                    },
-                ) {
+                CrashIdentity(crash)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(
-                            if (ui.ignored) R.string.crash_unignore else R.string.crash_ignore,
-                        ),
+                        stringResource(R.string.crash_event_log),
+                        modifier = Modifier.weight(1f).semantics { heading() },
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    IconToggleButton(checked = ui.wrap, onCheckedChange = viewModel::setWrap) {
+                        Icon(Icons.AutoMirrored.Filled.WrapText, stringResource(R.string.crash_wrap))
+                    }
+                    IconButton(onClick = viewModel::copyStack) {
+                        Icon(Icons.Default.ContentCopy, stringResource(R.string.copy))
+                    }
+                }
+                CrashLogText(
+                    text = crash.snippet,
+                    ranges = ui.searchRanges,
+                    currentHit = currentHit?.takeIf { it.section == CrashSearchSection.SNIPPET },
+                    wrap = ui.wrap,
+                    fontSize = 12.sp * ui.textScale,
+                )
+                if (!ui.contextText.isNullOrBlank()) {
+                    Text(
+                        stringResource(R.string.crash_context_heading),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = 10.dp).semantics { heading() },
+                    )
+                    CrashLogText(
+                        text = ui.contextText.orEmpty(),
+                        ranges = ui.contextSearchRanges,
+                        currentHit = currentHit?.takeIf { it.section == CrashSearchSection.CONTEXT },
+                        wrap = ui.wrap,
+                        fontSize = 11.sp * ui.textScale,
                     )
                 }
             }
-            if (ui.searching) {
-                OutlinedTextField(
-                    value = ui.searchQuery,
-                    onValueChange = viewModel::setQuery,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.crash_search)) },
-                    leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = stringResource(R.string.crash_search))
-                    },
-                )
-                if (ui.searchHits.isNotEmpty() || ui.searchQuery.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            if (ui.searchHits.isEmpty()) {
-                                "0/0"
-                            } else {
-                                "${ui.searchHitIndex + 1}/${ui.searchHits.size}"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.weight(1f))
-                        IconButton(
-                            onClick = { viewModel.nextSearchHit(-1) },
-                            enabled = ui.searchHits.isNotEmpty(),
-                        ) {
-                            Icon(
-                                Icons.Default.KeyboardArrowUp,
-                                contentDescription = stringResource(R.string.search_prev),
-                            )
-                        }
-                        IconButton(
-                            onClick = { viewModel.nextSearchHit(1) },
-                            enabled = ui.searchHits.isNotEmpty(),
-                        ) {
-                            Icon(
-                                Icons.Default.KeyboardArrowDown,
-                                contentDescription = stringResource(R.string.search_next),
-                            )
-                        }
-                    }
-                }
+        }
+    }
+}
+
+@Composable
+private fun CrashMenuAction(@StringRes label: Int, dismiss: () -> Unit, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        onClick = {
+            dismiss()
+            onClick()
+        },
+    )
+}
+
+@Composable
+private fun CrashIdentity(crash: CrashEventEntity) {
+    val title = crash.appName?.takeIf { it.isNotBlank() } ?: crash.packageName ?: stringResource(R.string.unknown_app)
+    val icon = if (crash.remoteEndpoint == null) LocalAppIconCache.current?.iconForPackage(crash.packageName) else null
+    InstrumentPanel(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Image(icon, null, Modifier.size(44.dp).clip(MaterialTheme.shapes.medium))
+            } else {
+                SleuthGraphic(R.drawable.sleuth_crash, Modifier.size(44.dp))
             }
-            Spacer(Modifier.height(8.dp))
-            CrashLogText(
-                text = crash.snippet,
-                ranges = ui.searchRanges,
-                currentHit = currentHit?.takeIf { it.section == CrashSearchSection.SNIPPET },
-                wrap = ui.wrap,
-                fontSize = 12.sp * ui.textScale,
-            )
-            if (!ui.contextText.isNullOrBlank()) {
-                Spacer(Modifier.height(16.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                crash.packageName?.takeUnless { it == title }?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall)
+                }
+                crashVersionLine(crash)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                crash.remoteEndpoint?.let {
+                    Text(stringResource(R.string.log_source_remote, it), style = MaterialTheme.typography.bodySmall)
+                }
                 Text(
-                    stringResource(R.string.crash_context_heading),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
-                CrashLogText(
-                    text = ui.contextText.orEmpty(),
-                    ranges = ui.contextSearchRanges,
-                    currentHit = currentHit?.takeIf { it.section == CrashSearchSection.CONTEXT },
-                    wrap = ui.wrap,
-                    fontSize = 11.sp * ui.textScale,
+                    DateUtils.formatDateTime(
+                        LocalContext.current, crash.time,
+                        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_YEAR,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -437,7 +396,7 @@ private fun highlighted(
 }
 
 @Composable
-private fun crashVersionLine(crash: io.github.shiaho777.logsleuth.app.data.db.CrashEventEntity): String? {
+private fun crashVersionLine(crash: CrashEventEntity): String? {
     val name = crash.versionName?.takeIf { it.isNotBlank() }
     val code = crash.versionCode
     return when {

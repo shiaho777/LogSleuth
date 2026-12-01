@@ -1,5 +1,8 @@
 package io.github.shiaho777.logsleuth.app.ui.automation
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -45,6 +48,13 @@ class AutomationViewModel @Inject constructor(
                 _sourceApps.value = installedApps.loadForCapture(endpoint?.let(engine::remotePackages))
             }
         }
+    }
+
+    var draft by mutableStateOf<AutomationRule?>(null)
+        private set
+
+    fun edit(rule: AutomationRule?) {
+        draft = rule
     }
 
     fun save(rule: AutomationRule) {

@@ -10,28 +10,32 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,10 +65,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.shiaho777.logsleuth.app.R
-import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMotion
 import io.github.shiaho777.logsleuth.app.ui.navigation.Routes
-import kotlinx.coroutines.delay
+import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMotion
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /**
  * One tour beat.
@@ -256,13 +260,15 @@ fun TourOverlay(
         // centered for target-free steps.
         var cardH by remember { mutableIntStateOf(0) }
         val gap = with(density) { 18.dp.toPx() }
-        val margin = with(density) { 12.dp.toPx() }
+        val safe = WindowInsets.safeDrawing
+        val topMargin = safe.getTop(density) + with(density) { 12.dp.toPx() }
+        val bottomMargin = safe.getBottom(density) + with(density) { 12.dp.toPx() }
         val cardTop = when {
-            cardH == 0 -> h // parked off-screen until measured
+            cardH == 0 -> h
             target == null -> (h - cardH) / 2f
             target.center.y < h * 0.52f -> target.bottom + gap
             else -> target.top - cardH - gap
-        }.coerceIn(margin, (h - cardH - margin).coerceAtLeast(margin))
+        }.coerceIn(topMargin, (h - cardH - bottomMargin).coerceAtLeast(topMargin))
         val animCardTop by animateFloatAsState(
             targetValue = cardTop,
             animationSpec = spring(
@@ -279,10 +285,12 @@ fun TourOverlay(
             onSkip = onFinished,
             onNext = ::advance,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
+                .align(Alignment.TopCenter)
+                .windowInsetsPadding(safe.only(WindowInsetsSides.Horizontal))
+                .widthIn(max = 480.dp).fillMaxWidth()
+                .padding(horizontal = 16.dp)
                 .offset { IntOffset(0, animCardTop.roundToInt()) }
-                .heightIn(max = (maxHeight - 24.dp).coerceAtLeast(1.dp))
+                .heightIn(max = with(density) { (h - topMargin - bottomMargin).coerceAtLeast(1f).toDp() })
                 .onSizeChanged { cardH = it.height }
                 .graphicsLayer { alpha = if (cardH == 0) 0f else 1f }
                 // Tapping the card itself also advances — otherwise the
@@ -302,35 +310,23 @@ private fun TourCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(18.dp),
-        tonalElevation = 4.dp,
-        shadowElevation = 10.dp,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 4.dp,
         modifier = modifier,
     ) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Progress dots, animated like the pager's.
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    repeat(count) { i ->
-                        val on = i <= index
-                        Box(
-                            Modifier
-                                .size(if (i == index) 7.dp else 5.dp)
-                                .graphicsLayer {
-                                    alpha = if (on) 1f else 0.35f
-                                }
-                                .background(
-                                    MaterialTheme.colorScheme.primary,
-                                    CircleShape,
-                                ),
-                        )
-                    }
-                }
-                Spacer(Modifier.weight(1f))
+                LinearProgressIndicator(
+                    progress = { (index + 1f) / count },
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(12.dp))
                 Text(
-                    "${index + 1} / $count",
+                    stringResource(R.string.tour_progress, index + 1, count),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.height(10.dp))

@@ -3,6 +3,7 @@ package io.github.shiaho777.logsleuth.app.ui.report
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -12,12 +13,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,7 +47,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -83,6 +86,7 @@ import io.github.shiaho777.logsleuth.app.ui.components.LocalAppIconCache
 import io.github.shiaho777.logsleuth.app.ui.guide.LocalTourController
 import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import kotlinx.coroutines.launch
+import io.github.shiaho777.logsleuth.app.ui.components.SearchField
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentPanel
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentTopBar
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthGraphic
@@ -143,8 +147,12 @@ fun ReportScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .consumeWindowInsets(padding)
                 .imePadding()
                 .tourTarget("reportContent")
+                .wrapContentSize(Alignment.TopCenter)
+                .widthIn(max = 720.dp)
+                .fillMaxSize()
                 .padding(horizontal = 16.dp),
         ) {
             StepHeader(step = ui.step)
@@ -208,32 +216,34 @@ private fun StepHeader(step: Int) {
     val labels = listOf(R.string.report_phase_app, R.string.report_phase_record, R.string.report_phase_report)
     val icons = listOf(Icons.Default.Apps, Icons.Default.FiberManualRecord, Icons.Outlined.Assignment)
     val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 14.dp)
-            .semantics(mergeDescendants = true) {
-                contentDescription = description
-                progressBarRangeInfo = ProgressBarRangeInfo(step.toFloat(), 0f..3f, 2)
-            },
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        labels.forEachIndexed { index, label ->
-            val current = index + 1 == step
-            val complete = index + 1 < step
-            val tint = if (current || complete) colors.primary else colors.onSurfaceVariant
-            Column(
-                modifier = Modifier.weight(1f)
-                    .background(if (current) colors.primaryContainer else colors.surface, MaterialTheme.shapes.medium)
-                    .padding(horizontal = 4.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Icon(
-                    if (complete) Icons.Default.CheckCircle else icons[index],
-                    contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(stringResource(label), color = tint, style = MaterialTheme.typography.labelMedium)
+    InstrumentPanel(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 14.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(4.dp)
+                .semantics(mergeDescendants = true) {
+                    contentDescription = description
+                    progressBarRangeInfo = ProgressBarRangeInfo(step.toFloat(), 0f..3f, 2)
+                },
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            labels.forEachIndexed { index, label ->
+                val current = index + 1 == step
+                val complete = index + 1 < step
+                val tint = if (current || complete) colors.primary else colors.onSurfaceVariant
+                Column(
+                    modifier = Modifier.weight(1f)
+                        .background(if (current) colors.primaryContainer else colors.surfaceContainerLow, MaterialTheme.shapes.medium)
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        if (complete) Icons.Default.CheckCircle else icons[index],
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(stringResource(label), color = tint, style = MaterialTheme.typography.labelMedium)
+                }
             }
         }
     }
@@ -258,15 +268,15 @@ private fun androidx.compose.foundation.layout.ColumnScope.StepPickApp(
         style = MaterialTheme.typography.titleMedium,
     )
     Spacer(Modifier.height(12.dp))
-    OutlinedTextField(
-        value = query,
-        onValueChange = { query = it },
-        placeholder = { Text(stringResource(R.string.report_search_apps)) },
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
+    SearchField(
+        query = query,
+        onQueryChange = { query = it },
+        label = stringResource(R.string.report_search_apps),
     )
-    LazyColumn(Modifier.weight(1f).padding(top = 8.dp).selectableGroup()) {
+    LazyColumn(
+        modifier = Modifier.weight(1f).padding(top = 8.dp).selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         if (!ui.hasAccess) {
             item {
                 ReportNotice(
@@ -322,13 +332,17 @@ private fun androidx.compose.foundation.layout.ColumnScope.StepPickApp(
                     containerColor = if (selected) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
-                        MaterialTheme.colorScheme.surface
+                        MaterialTheme.colorScheme.surfaceContainerLow
                     },
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 2.dp)
-                    .clip(MaterialTheme.shapes.medium)
+                    .clip(MaterialTheme.shapes.large)
+                    .border(
+                        1.dp,
+                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                        MaterialTheme.shapes.large,
+                    )
                     .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(app) })
                     .animateItem(),
             )
@@ -467,21 +481,23 @@ private fun StepShare(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SleuthGraphic(R.drawable.sleuth_report, Modifier.size(56.dp))
-            Column(
-                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+        InstrumentPanel(Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
-                    stringResource(R.string.report_captured_lines, lineCount),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                crashApp?.let { ReportCrashLabel(it) }
+                SleuthGraphic(R.drawable.sleuth_report, Modifier.size(56.dp))
+                Column(
+                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.report_captured_lines, lineCount),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    crashApp?.let { ReportCrashLabel(it) }
+                }
             }
         }
 

@@ -22,6 +22,7 @@ import io.github.shiaho777.logsleuth.app.core.logcat.LogcatEntry
 import io.github.shiaho777.logsleuth.app.core.logcat.matchesLogSearch
 import io.github.shiaho777.logsleuth.app.core.logcat.retainedSearchHitIndex
 import io.github.shiaho777.logsleuth.app.data.db.FilterDao
+import io.github.shiaho777.logsleuth.app.data.db.SessionEntity
 import io.github.shiaho777.logsleuth.app.data.prefs.SettingsRepository
 import io.github.shiaho777.logsleuth.app.service.RecordService
 import io.github.shiaho777.logsleuth.app.service.RecordingManager
@@ -52,6 +53,12 @@ data class UiLogEntry(val seq: Long, val entry: LogcatEntry)
 /** Debounce for re-indexing search hits while the stream appends. */
 private const val HITS_REFRESH_MS = 250L
 
+data class FinishedCapture(
+    val session: SessionEntity,
+    val backfill: Long = 0,
+    val isSnapshot: Boolean = false,
+)
+
 data class StreamUiState(
     val access: AccessState? = null,
     val remoteEndpoint: String? = null,
@@ -72,12 +79,7 @@ data class StreamUiState(
     val searchHits: List<Long> = emptyList(),
     val searchHitIndex: Int = -1,
     val searchPending: Boolean = false,
-    /** Session just finished — prompt the user to share it. */
-    val finishedSession: io.github.shiaho777.logsleuth.app.data.db.SessionEntity? = null,
-    /** [finishedSession] came from a save-to-session snapshot, not a recording. */
-    val finishedSnapshot: Boolean = false,
-    /** How many of [finishedSession]'s lines were buffered before start. */
-    val finishedBackfill: Long = 0,
+    val finishedCapture: FinishedCapture? = null,
     /** Floating recording controls are shown over other apps. */
     val bubbleEnabled: Boolean = false,
     /** Last stream failure detail (e.g. "logcat exited 1: Permission
@@ -188,7 +190,7 @@ class StreamViewModel @Inject constructor(
                     val session = id?.let { sessionDao.getById(it) }
                     if (session != null) {
                         _ui.update {
-                            it.copy(finishedSession = session, finishedBackfill = backfill)
+                            it.copy(finishedCapture = FinishedCapture(session, backfill = backfill))
                         }
                     }
                 }
@@ -387,11 +389,7 @@ class StreamViewModel @Inject constructor(
         val session = sessionDao.getById(id)
             ?: return Result.failure(IllegalStateException("Session $id missing after insert"))
         _ui.update {
-            it.copy(
-                finishedSession = session,
-                finishedBackfill = 0,
-                finishedSnapshot = true,
-            )
+            it.copy(finishedCapture = FinishedCapture(session, isSnapshot = true))
         }
         return Result.success(Unit)
     }
@@ -582,15 +580,15 @@ class StreamViewModel @Inject constructor(
         format: io.github.shiaho777.logsleuth.app.core.export.SessionExporter.Format,
         onResult: (Result<Unit>) -> Unit,
     ) {
-        val session = _ui.value.finishedSession ?: return
-        _ui.update { it.copy(finishedSession = null, finishedBackfill = 0) }
+        val session = _ui.value.finishedCapture?.session ?: return
+        _ui.update { it.copy(finishedCapture = null) }
         viewModelScope.launch {
             onResult(exporter.exportAndShare(session.id, format))
         }
     }
 
     fun dismissFinishedSession() {
-        _ui.update { it.copy(finishedSession = null, finishedBackfill = 0) }
+        _ui.update { it.copy(finishedCapture = null) }
     }
 
     override fun onCleared() {

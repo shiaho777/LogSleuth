@@ -5,11 +5,8 @@ stream to a file, and a crash watcher that notices when something dies.
 
 ## Recording a session
 
-Three ways to start one:
-
-- **Save** in the stream top bar, which offers to save what is on screen;
-- the **record tile** in quick settings;
-- the floating controls.
+Start recording with **Record** on the Logs screen, the quick settings tile,
+or the floating controls. To save the current logs as a session, use **Snapshot**.
 
 A recording is a foreground service, so it keeps running while you use the
 phone. Its notification shows the line count and offers pause, bookmark and
@@ -45,8 +42,7 @@ the saved surrounding logs. It has previous/next, a hit counter, and scrolls
 the current match into view — the snippet first, then the context around it.
 Back closes the search before it leaves the page.
 
-**Ignore an app** if its crashes are noise: the crash detail screen can ignore
-the package that crashed, and the same screen can undo it.
+Open an event and use **More** to save its logs as a ZIP or text file. For recorded events, this menu also contains notification settings and the option to ignore or stop ignoring the app.
 
 **Crash loops don't flood the shade.** When the same app keeps crashing,
 notifications for it are merged into one updating notification with a count

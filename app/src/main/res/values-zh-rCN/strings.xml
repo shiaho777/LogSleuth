@@ -4,11 +4,23 @@
 
     <!-- 引导 -->
     <string name="setup_title">设置日志访问</string>
-    <string name="setup_shizuku_title">Shizuku(推荐)</string>
+    <string name="setup_choose_method">选择一种方式即可</string>
+    <string name="setup_choose_method_desc">授权 LogSleuth 读取本机的系统和应用日志。</string>
+    <string name="setup_method_heading">授权方式</string>
+    <string name="setup_access_ready">日志访问已就绪</string>
+    <string name="setup_shizuku_start_hint">在 Shizuku 中启动服务，然后返回这里。</string>
+    <string name="setup_shizuku_permission_hint">在 Shizuku 的授权弹窗中允许 LogSleuth。</string>
+    <string name="setup_shizuku_open_failed">无法打开 Shizuku，请检查应用或浏览器是否可用。</string>
+    <string name="setup_root_retry_hint">如果设备已 Root，请检查 Root 管理器中的授权设置，再试一次。</string>
+    <string name="setup_adb_ungranted">尚未授予 READ_LOGS</string>
+    <string name="setup_adb_missing">尚未检测到 READ_LOGS 授权。请执行命令后重新检查。</string>
+    <string name="setup_adb_prompt_hint">Android 13 及以上，打开实时日志后请保持 LogSleuth 在前台，并确认系统授权。</string>
+    <string name="setup_command_copied">已复制 ADB 命令</string>
+    <string name="setup_shizuku_title">Shizuku（推荐）</string>
     <string name="setup_shizuku_desc">Android 11 及以上可用无线调试，无需 Root 或电脑。</string>
     <string name="setup_shizuku_not_installed">未安装 Shizuku</string>
-    <string name="setup_shizuku_not_running">已安装 Shizuku,但未运行</string>
-    <string name="setup_shizuku_needs_permission">Shizuku 运行中,需要授权</string>
+    <string name="setup_shizuku_not_running">服务未运行</string>
+    <string name="setup_shizuku_needs_permission">等待授权</string>
     <string name="setup_shizuku_ready">Shizuku 已就绪</string>
     <string name="setup_get_shizuku">获取 Shizuku</string>
     <string name="setup_open_shizuku">打开 Shizuku</string>
@@ -20,13 +32,13 @@
     <string name="setup_root_denied">Root 被拒绝</string>
     <string name="setup_root_unknown">尚未请求</string>
     <string name="setup_root_checking">正在等待 Root 管理器…</string>
-    <string name="setup_adb_title">ADB 一次性授权</string>
-    <string name="setup_adb_desc">在电脑上运行一次。Android 13 及以上请保持 LogSleuth 在前台，以便确认系统授权。</string>
+    <string name="setup_adb_title">ADB 授权</string>
+    <string name="setup_adb_desc">打开 USB 调试，将设备连接到电脑，然后在电脑终端执行此命令。如果授权后 LogSleuth 关闭，请重新打开。</string>
     <string name="setup_copy_command">复制命令</string>
-    <string name="setup_recheck">我已执行,重新检测</string>
+    <string name="setup_recheck">检查权限</string>
     <string name="setup_adb_granted">已授予 READ_LOGS</string>
     <string name="setup_skip">继续，无需日志权限</string>
-    <string name="setup_continue">打开实时日志</string>
+    <string name="setup_continue">继续</string>
 
     <!-- 实时流 -->
     <string name="pause">暂停</string>
@@ -53,9 +65,18 @@
 
     <!-- 过滤器 -->
     <string name="filters_title">过滤器预设</string>
-    <string name="filters_empty">还没有保存的预设。可以在日志流页保存,或在这里新建。</string>
+    <string name="filters_empty">还没有保存的预设。</string>
     <string name="filter_add">新建预设</string>
     <string name="filter_edit">编辑预设</string>
+    <string name="filter_rules_help">规则如何生效</string>
+    <string name="filter_toggle_named">启用规则 %1$s</string>
+    <string name="filter_rule_settings">预设设置</string>
+    <string name="filter_match_scope">日志范围</string>
+    <string name="filter_match_content">消息与标签</string>
+    <string name="filter_match_process">进程标识</string>
+    <string name="filter_unfilled_hint">留空的字段不参与匹配。</string>
+    <string name="scope_every_app">全部日志</string>
+    <string name="scope_confirm_count">%1$s（%2$d 行）</string>
     <string name="filter_query">包含(Tag 或消息)</string>
     <string name="filter_tag">Tag</string>
     <string name="filter_tag_exact">精确匹配 Tag</string>
@@ -233,6 +254,13 @@
     <string name="recording_banner_stop">停止</string>
 
     <!-- 引擎状态 -->
+    <string name="stream_record">录制</string>
+    <string name="stream_snapshot">快照</string>
+    <string name="stream_access_needed">需要日志权限</string>
+    <string name="stream_pause_recording">暂停录制</string>
+    <string name="stream_resume_recording">继续录制</string>
+    <string name="stream_stop_recording">结束录制</string>
+    <string name="crashes_no_matches">没有符合搜索条件的崩溃或 ANR</string>
     <string name="engine_streaming">采集中</string>
     <string name="engine_connecting">连接中…</string>
     <string name="engine_stopped">已停止</string>
@@ -310,7 +338,7 @@
     <string name="tour_fields_title">详细过滤</string>
     <string name="tour_fields_desc">过滤栏刚刚自己展开了——关键词、tag、排除、正则开关，还能把组合存成预设。</string>
     <string name="tour_engine_title">引擎状态</string>
-    <string name="tour_engine_desc">这颗芯片显示 logcat 连接状态：推流中、重连中或已停止。断开会自动恢复。</string>
+    <string name="tour_engine_desc">这里显示日志来源和连接状态。日志流断开后，LogSleuth 会自动尝试重新连接。</string>
     <string name="tour_pause_title">暂停</string>
     <string name="tour_pause_desc">看——流刚刚被暂停了：画面定格方便细读，新日志仍在后台继续缓冲。</string>
     <string name="tour_paused_title">暂停期间</string>
@@ -321,7 +349,7 @@
     <string name="tour_bubble_desc">在其他应用里也能盯着崩溃——全局悬浮球会实时提示。</string>
     <string name="tour_scope_title">清理与保存</string>
     <string name="tour_scope_desc">在这里把日志保存为会话，或在更多菜单中清空缓冲区。两种操作都可以指定应用范围。</string>
-    <string name="tour_scope_demo_desc">范围弹窗刚刚自己打开了——可选"全部"，或按应用查看右侧的日志统计。</string>
+    <string name="tour_scope_demo_desc">可以选择全部日志，也可以按应用勾选。范围选择器会显示每个应用的日志统计。</string>
     <string name="tour_scope_demo_caption">使用引导 %1$d/%2$d · 演示中——点按弹窗外部继续</string>
     <string name="tour_select_title">多选模式</string>
     <string name="tour_select_desc">长按刚刚触发了多选——行首出现勾选框，底部这条操作栏可复制或取消。点按行可展开全文。</string>
@@ -332,7 +360,7 @@
     <string name="tour_report_title">报告</string>
     <string name="tour_report_desc">选择应用，在录制时复现问题，然后预览并分享采集的日志。</string>
     <string name="tour_crashes_title">崩溃</string>
-    <string name="tour_crashes_desc">检测到的崩溃与 ANR 会自动收集在这里——展开卡片可查看完整堆栈。</string>
+    <string name="tour_crashes_desc">选择应用查看事件记录，再打开一次崩溃或 ANR，阅读事件日志和前后文。</string>
     <string name="tour_settings_title">设置</string>
     <string name="tour_settings_desc">按分类查找日志来源、录制上限、崩溃通知和应用偏好。</string>
     <string name="tour_done_title">上手完成</string>
@@ -383,7 +411,7 @@
     <string name="filter_rule_chip">%1$s · %2$s</string>
     <string name="filter_rule_off">关闭「%1$s」</string>
     <string name="filter_rules_clear">关掉这些规则</string>
-    <string name="filter_stack_hint">打开开关后，这条规则加入叠加。包含规则：命中任意一条就留下。排除规则：命中就丢掉。上方过滤栏仍然同时生效。</string>
+    <string name="filter_stack_hint">已启用的规则与当前筛选一起生效。有启用的包含规则时，一条日志至少要匹配其中一条。匹配任一排除规则的日志会被隐藏。</string>
     <string name="filter_including">包含</string>
     <string name="filter_excluding">排除</string>
     <string name="filter_enabled">启用</string>
@@ -481,8 +509,8 @@
     <string name="search_prev">上一个匹配</string>
     <string name="search_next">下一个匹配</string>
     <string name="navigate_back">返回</string>
-    <string name="crash_export_zip">Zip 压缩包</string>
-    <string name="crash_export_text">纯文本</string>
+    <string name="crash_export_zip">保存为 ZIP 压缩包</string>
+    <string name="crash_export_text">保存为文本文件</string>
     <string name="restart_logging">重新读取日志</string>
     <string name="more">更多</string>
 
@@ -534,7 +562,7 @@
     <string name="welcome_import">导入日志文件</string>
     <string name="welcome_capture">采集设备日志</string>
     <string name="welcome_saved_sessions">查看已保存的会话</string>
-    <string name="welcome_opening">正在打开报告…</string>
+    <string name="welcome_opening">正在读取日志…</string>
     <string name="example_report_name">示例报告 · 结账崩溃</string>
     <string name="example_report_bookmark">点击支付</string>
     <string name="example_report_notice">示例报告 · 使用虚构数据</string>
@@ -595,4 +623,14 @@
     <string name="mcp_revoke">撤销配对</string>
     <string name="mcp_active_calls">正在处理 %1$d 个请求</string>
     <string name="mcp_notification_recording">MCP 可连接，录制正在进行</string>
+    <string name="welcome_sample_preview">从最后一次点击追查结账时的崩溃。</string>
+    <string name="tour_progress">第 %1$d 步，共 %2$d 步</string>
+    <string name="crash_event_log">事件日志</string>
+    <string name="crash_history">事件记录</string>
+    <string name="automation_match">匹配日志</string>
+    <string name="automation_delivery">发送广播</string>
+    <string name="automation_receiver">接收应用</string>
+    <string name="automation_source">来源应用</string>
+    <string name="crash_delete_all">删除此应用的全部事件</string>
+    <string name="crash_search_log">搜索事件日志</string>
 </resources>

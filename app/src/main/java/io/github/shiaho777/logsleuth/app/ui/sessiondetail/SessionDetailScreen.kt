@@ -2,12 +2,21 @@ package io.github.shiaho777.logsleuth.app.ui.sessiondetail
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
@@ -18,11 +27,17 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FolderZip
+import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -46,6 +61,7 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.ui.components.SpringAlertDialog
+import io.github.shiaho777.logsleuth.app.ui.components.SpringBottomSheet
 import io.github.shiaho777.logsleuth.app.ui.components.SpringPagerTabs
 import io.github.shiaho777.logsleuth.app.core.export.SessionExporter
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyFilterActions
@@ -63,6 +79,7 @@ import io.github.shiaho777.logsleuth.app.ui.stream.SearchTopBar
 import io.github.shiaho777.logsleuth.app.ui.crashes.CrashCard
 import java.text.DateFormat
 import java.util.Date
+import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentPanel
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentTopBar
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMotion
 
@@ -164,6 +181,7 @@ fun SessionDetailScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .consumeWindowInsets(padding)
                 .imePadding()
                 .then(
                     if (sharedScope != null) {
@@ -216,96 +234,107 @@ fun SessionDetailScreen(
                             onDisableRule = { viewModel.setRuleEnabled(it, false) },
                             onManageFilters = onOpenFilters,
                         )
-                        when {
-                            ui.loading -> EmptyState(stringResource(R.string.empty_logs_waiting))
-                            ui.missingFile -> EmptyState(stringResource(R.string.session_file_missing))
-                            ui.entries.isEmpty() -> EmptyState(
-                                text = stringResource(
-                                    if (ui.filteredOut) R.string.empty_logs_filtered
-                                    else R.string.empty_logs,
-                                ),
-                                action = if (ui.filteredOut && (ui.filter.hasConstraint || ui.presets.any { it.enabled })) {
-                                    {
-                                        EmptyFilterActions(
-                                            hasCurrentFilter = ui.filter.hasConstraint,
-                                            hasEnabledRules = ui.presets.any { it.enabled },
-                                            onResetFilter = { viewModel.setFilter(LogFilter.DEFAULT) },
-                                            onDisableRules = viewModel::disableEnabledRules,
+                        InstrumentPanel(
+                            Modifier.fillMaxSize().padding(start = 12.dp, top = 3.dp, end = 12.dp, bottom = 8.dp),
+                        ) {
+                            when {
+                                ui.loading -> EmptyState(stringResource(R.string.empty_logs_waiting))
+                                ui.missingFile -> EmptyState(stringResource(R.string.session_file_missing))
+                                ui.entries.isEmpty() -> EmptyState(
+                                    text = stringResource(
+                                        if (ui.filteredOut) R.string.empty_logs_filtered
+                                        else R.string.empty_logs,
+                                    ),
+                                    action = if (ui.filteredOut && (ui.filter.hasConstraint || ui.presets.any { it.enabled })) {
+                                        {
+                                            EmptyFilterActions(
+                                                hasCurrentFilter = ui.filter.hasConstraint,
+                                                hasEnabledRules = ui.presets.any { it.enabled },
+                                                onResetFilter = { viewModel.setFilter(LogFilter.DEFAULT) },
+                                                onDisableRules = viewModel::disableEnabledRules,
+                                            )
+                                        }
+                                    } else null,
+                                )
+                                else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                                    items(
+                                        count = ui.entries.size,
+                                        key = { index -> ui.entries[index].seq },
+                                        contentType = { "log" },
+                                    ) { index ->
+                                        LogRow(
+                                            entry = ui.entries[index].entry,
+                                            onOpenDetail = { detailEntry = it },
+                                            snackbar = snackbar,
+                                            highlight = ui.searchQuery.takeIf { it.isNotBlank() },
+                                            isCurrentHit = ui.entries[index].seq == (selectedHit ?: bookmarkedLine),
                                         )
                                     }
-                                } else null,
-                            )
-                            else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                                items(
-                                    count = ui.entries.size,
-                                    key = { index -> ui.entries[index].seq },
-                                    contentType = { "log" },
-                                ) { index ->
-                                    LogRow(
-                                        entry = ui.entries[index].entry,
-                                        onOpenDetail = { detailEntry = it },
-                                        snackbar = snackbar,
-                                        highlight = ui.searchQuery.takeIf { it.isNotBlank() },
-                                        isCurrentHit = ui.entries[index].seq == (selectedHit ?: bookmarkedLine),
-                                    )
                                 }
                             }
                         }
                     }
 
-                    1 -> LazyColumn(Modifier.fillMaxSize()) {
-                        items(ui.crashes.size, key = { ui.crashes[it].id }) { i ->
-                            CrashCard(
-                                ui.crashes[i],
-                                onOpen = { onOpenCrash(ui.crashes[i].id) },
-                                modifier = Modifier.animateItem(),
-                            )
-                        }
-                        if (ui.crashes.isEmpty()) {
-                            item { EmptyState(stringResource(R.string.crashes_empty), graphic = R.drawable.sleuth_crash) }
+                    1 -> if (ui.crashes.isEmpty()) {
+                        EmptyState(stringResource(R.string.crashes_empty), graphic = R.drawable.sleuth_crash)
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(ui.crashes.size, key = { ui.crashes[it].id }) { i ->
+                                CrashCard(
+                                    ui.crashes[i],
+                                    onOpen = { onOpenCrash(ui.crashes[i].id) },
+                                    modifier = Modifier.animateItem(),
+                                )
+                            }
                         }
                     }
 
-                    else -> LazyColumn(Modifier.fillMaxSize()) {
-                        items(ui.bookmarks.size, key = { ui.bookmarks[it].id }) { i ->
-                            val bookmark = ui.bookmarks[i]
-                            ListItem(
-                                headlineContent = {
-                                    Text(
-                                        DateFormat.getTimeInstance(DateFormat.MEDIUM)
-                                            .format(Date(bookmark.time)) +
-                                            if (bookmark.note.isNotEmpty()) "  ·  ${bookmark.note}" else "",
-                                    )
-                                },
-                                leadingContent = {
-                                    Icon(
-                                        Icons.Default.Bookmark,
-                                        contentDescription = stringResource(R.string.bookmark),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                },
-                                trailingContent = {
-                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                                },
-                                modifier = Modifier.animateItem().clickable(onClickLabel = jumpLabel) {
-                                    scope.launch {
-                                        val seq = viewModel.bookmarkLine(bookmark)
-                                        val entries = viewModel.ui.value.entries
-                                        val index = seq?.let { entries.binarySearchBy(it) { row -> row.seq } } ?: -1
-                                        if (index < 0) {
-                                            snackbar.showSnackbar(noBookmarkLog)
+                    else -> if (ui.bookmarks.isEmpty()) {
+                        EmptyState(stringResource(R.string.bookmarks_empty), graphic = R.drawable.sleuth_archive)
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(ui.bookmarks.size, key = { ui.bookmarks[it].id }) { index ->
+                                val bookmark = ui.bookmarks[index]
+                                val time = DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(bookmark.time))
+                                InstrumentPanel(Modifier.fillMaxWidth().animateItem()) {
+                                    ListItem(
+                                        headlineContent = { Text(bookmark.note.ifBlank { time }) },
+                                        supportingContent = if (bookmark.note.isNotBlank()) {
+                                            { Text(time) }
                                         } else {
-                                            viewModel.setSearching(false)
-                                            bookmarkedLine = seq
-                                            listState.requestScrollToItem(index)
-                                            pagerState.animateScrollToPage(0, animationSpec = SleuthMotion.spatial())
-                                        }
-                                    }
-                                },
-                            )
-                        }
-                        if (ui.bookmarks.isEmpty()) {
-                            item { EmptyState(stringResource(R.string.bookmarks_empty), graphic = R.drawable.sleuth_archive) }
+                                            null
+                                        },
+                                        leadingContent = {
+                                            Icon(Icons.Default.Bookmark, null, tint = MaterialTheme.colorScheme.primary)
+                                        },
+                                        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                                        modifier = Modifier.clickable(onClickLabel = jumpLabel) {
+                                            scope.launch {
+                                                val seq = viewModel.bookmarkLine(bookmark)
+                                                val entries = viewModel.ui.value.entries
+                                                val line = seq?.let { entries.binarySearchBy(it) { row -> row.seq } } ?: -1
+                                                if (line < 0) {
+                                                    snackbar.showSnackbar(noBookmarkLog)
+                                                } else {
+                                                    viewModel.setSearching(false)
+                                                    bookmarkedLine = seq
+                                                    listState.requestScrollToItem(line)
+                                                    pagerState.animateScrollToPage(0, animationSpec = SleuthMotion.spatial())
+                                                }
+                                            }
+                                        },
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -326,13 +355,16 @@ fun SessionDetailScreen(
                 )
             },
             confirmButton = { close ->
-                TextButton(onClick = {
-                    val name = renameText
-                    close {
-                        viewModel.rename(name)
-                        showRename = false
-                    }
-                }) { Text(stringResource(R.string.session_rename)) }
+                Button(
+                    enabled = renameText.isNotBlank(),
+                    onClick = {
+                        val name = renameText
+                        close {
+                            viewModel.rename(name)
+                            showRename = false
+                        }
+                    },
+                ) { Text(stringResource(R.string.session_rename)) }
             },
             dismissButton = { close ->
                 TextButton(onClick = { close { showRename = false } }) {
@@ -362,35 +394,54 @@ fun SessionDetailScreen(
     }
 
     if (showShare) {
-        SpringAlertDialog(
-            onDismissRequest = { showShare = false },
-            title = { Text(stringResource(R.string.share_logs)) },
-            text = { Text(stringResource(R.string.export_format_prompt)) },
-            confirmButton = { close ->
-                Column {
-                    TextButton(onClick = {
+        SpringBottomSheet(onDismissRequest = { showShare = false }) { close ->
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(stringResource(R.string.share_logs), style = MaterialTheme.typography.titleLarge)
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
                         close {
                             showShare = false
                             viewModel.share(SessionExporter.Format.ZIP, onShareResult)
                         }
-                    }) { Text("ZIP") }
-                    TextButton(onClick = {
+                    },
+                ) {
+                    Icon(Icons.Outlined.FolderZip, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.report_share_zip))
+                }
+                OutlinedButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        close {
+                            showShare = false
+                            viewModel.share(SessionExporter.Format.TXT, onShareResult)
+                        }
+                    },
+                ) {
+                    Icon(Icons.Outlined.Description, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.report_share_txt))
+                }
+                TextButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
                         val filename = "${ui.session?.name ?: "session"}.zip"
                         close {
                             showShare = false
                             saveZipLauncher.launch(filename)
                         }
-                    }) { Text(stringResource(R.string.save_to)) }
+                    },
+                ) {
+                    Icon(Icons.Outlined.SaveAlt, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.save_to))
                 }
-            },
-            dismissButton = { close ->
-                TextButton(onClick = {
-                    close {
-                        showShare = false
-                        viewModel.share(SessionExporter.Format.TXT, onShareResult)
-                    }
-                }) { Text("TXT") }
-            },
-        )
+            }
+        }
     }
 }

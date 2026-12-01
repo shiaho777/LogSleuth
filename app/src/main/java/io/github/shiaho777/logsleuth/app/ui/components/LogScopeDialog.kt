@@ -2,20 +2,29 @@ package io.github.shiaho777.logsleuth.app.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -23,7 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,14 +47,15 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.drawable.toBitmap
 import io.github.shiaho777.logsleuth.app.R
+import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentPanel
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMotion
+import io.github.shiaho777.logsleuth.app.ui.theme.instrumentSurface
 import io.github.shiaho777.logsleuth.app.core.apps.AppLogGroup
 import io.github.shiaho777.logsleuth.app.core.logcat.LogLevel
 import java.text.SimpleDateFormat
@@ -68,7 +78,6 @@ fun LogScopeDialog(
     confirmLabel: String,
     confirmTint: Color,
     groups: List<AppLogGroup>?,
-    totalLines: Int,
     onDismiss: () -> Unit,
     onConfirm: (Set<Int?>?) -> Unit,
     // Opens straight into the per-app two-column view — used by the tour
@@ -83,17 +92,20 @@ fun LogScopeDialog(
     var selected by remember { mutableStateOf(setOf<Int?>()) }
     var focusedUid by remember { mutableStateOf<Int?>(null) }
     val focused = groups?.firstOrNull { it.uid == focusedUid } ?: groups?.firstOrNull()
-    val selectedCount = groups?.filter { it.uid in selected }?.sumOf { it.total } ?: 0
+    val totalLines = remember(groups) { groups?.sumOf { it.total } }
+    val selectedCount = remember(groups, selected) {
+        groups?.filter { it.uid in selected }?.sumOf { it.total } ?: 0
+    }
 
     SpringDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) { close ->
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            tonalElevation = 3.dp,
-            modifier = Modifier.fillMaxWidth(0.94f),
+        BoxWithConstraints(
+            Modifier.padding(horizontal = 16.dp).widthIn(max = 600.dp).fillMaxWidth().instrumentSurface(),
         ) {
+            val listHeight = (maxHeight * 0.52f).coerceIn(96.dp, 280.dp)
+            val stackMetrics = maxWidth < 440.dp && maxHeight >= 480.dp
             Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(icon, contentDescription = null, tint = confirmTint)
@@ -117,13 +129,13 @@ fun LogScopeDialog(
                 }
 
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = !perApp,
                         onClick = { perApp = false },
                         label = {
                             Text(
-                                stringResource(R.string.scope_all, totalLines),
+                                stringResource(R.string.scope_every_app),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -136,6 +148,15 @@ fun LogScopeDialog(
                     )
                 }
 
+                if (!perApp) {
+                    Text(
+                        if (totalLines == null) stringResource(R.string.scope_loading)
+                        else stringResource(R.string.scope_lines, totalLines),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+
                 AnimatedVisibility(
                     visible = perApp,
                     enter = SleuthMotion.expand(),
@@ -145,7 +166,7 @@ fun LogScopeDialog(
                         Spacer(Modifier.height(10.dp))
                         when {
                             groups == null -> Box(
-                                Modifier.fillMaxWidth().height(280.dp),
+                                Modifier.fillMaxWidth().height(listHeight),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
@@ -155,7 +176,7 @@ fun LogScopeDialog(
                                 )
                             }
                             groups.isEmpty() -> Box(
-                                Modifier.fillMaxWidth().height(280.dp),
+                                Modifier.fillMaxWidth().height(listHeight),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
@@ -164,26 +185,27 @@ fun LogScopeDialog(
                                     color = MaterialTheme.colorScheme.outline,
                                 )
                             }
-                            else -> Row(Modifier.height(280.dp)) {
-                                LazyColumn(Modifier.weight(1.15f)) {
-                                    items(groups.size, key = { groups[it].uid ?: -1 }) { i ->
-                                        AppScopeRow(
-                                            group = groups[i],
-                                            checked = groups[i].uid in selected,
-                                            focused = groups[i].uid == focused?.uid,
-                                            onClick = {
-                                                focusedUid = groups[i].uid
-                                                selected = if (groups[i].uid in selected) {
-                                                    selected - groups[i].uid
-                                                } else {
-                                                    selected + groups[i].uid
-                                                }
-                                            },
-                                        )
+                            else -> {
+                                val toggle: (Int?) -> Unit = { uid ->
+                                    focusedUid = uid
+                                    selected = if (uid in selected) selected - uid else selected + uid
+                                }
+                                if (stackMetrics) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        ScopeAppList(groups, selected, focused?.uid, toggle, Modifier.height(listHeight * 0.6f))
+                                        focused?.let { MetricsPane(it) }
+                                    }
+                                } else {
+                                    Row(
+                                        modifier = Modifier.height(listHeight),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        ScopeAppList(groups, selected, focused?.uid, toggle, Modifier.weight(1.1f))
+                                        focused?.let {
+                                            MetricsPane(it, Modifier.weight(0.9f).verticalScroll(rememberScrollState()))
+                                        }
                                     }
                                 }
-                                VerticalDivider(Modifier.padding(horizontal = 8.dp))
-                                focused?.let { MetricsPane(it, Modifier.weight(0.85f)) }
                             }
                         }
                     }
@@ -195,11 +217,15 @@ fun LogScopeDialog(
                         Text(stringResource(R.string.cancel))
                     }
                     Spacer(Modifier.width(6.dp))
-                    TextButton(
+                    Button(
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = confirmTint,
+                            contentColor = contentColorFor(confirmTint),
+                        ),
                         enabled = if (perApp) {
                             selected.isNotEmpty()
                         } else {
-                            totalLines > 0
+                            (totalLines ?: 0) > 0
                         },
                         onClick = {
                             val scope = if (perApp) selected.toSet() else null
@@ -208,19 +234,35 @@ fun LogScopeDialog(
                     ) {
                         Text(
                             text = if (perApp) {
-                                "$confirmLabel · $selectedCount"
+                                stringResource(R.string.scope_confirm_count, confirmLabel, selectedCount)
                             } else {
                                 confirmLabel
                             },
-                            color = if (perApp && selected.isEmpty() || (!perApp && totalLines == 0)) {
-                                confirmTint
-                            } else {
-                                MaterialTheme.colorScheme.outline
-                            },
-                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScopeAppList(
+    groups: List<AppLogGroup>,
+    selected: Set<Int?>,
+    focusedUid: Int?,
+    onToggle: (Int?) -> Unit,
+    modifier: Modifier,
+) {
+    InstrumentPanel(modifier.fillMaxWidth()) {
+        LazyColumn(Modifier.fillMaxWidth().padding(4.dp)) {
+            items(groups, key = { it.uid ?: -1 }) { group ->
+                AppScopeRow(
+                    group = group,
+                    checked = group.uid in selected,
+                    focused = group.uid == focusedUid,
+                    onClick = { onToggle(group.uid) },
+                )
             }
         }
     }
@@ -242,14 +284,15 @@ private fun AppScopeRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(bg)
-            .clickable(onClick = onClick)
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onClick() })
+            .heightIn(min = 48.dp)
             .padding(vertical = 5.dp, horizontal = 4.dp),
     ) {
         Checkbox(
             checked = checked,
-            onCheckedChange = { onClick() },
+            onCheckedChange = null,
             modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.width(6.dp))
@@ -309,56 +352,49 @@ private fun AppBadge(packageName: String?, label: String) {
 @Composable
 private fun MetricsPane(group: AppLogGroup, modifier: Modifier = Modifier) {
     val timeFmt = remember { SimpleDateFormat("HH:mm:ss", Locale.US) }
-    Column(modifier.padding(vertical = 4.dp)) {
-        Text(
-            group.label,
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (group.packageName != null) {
+    InstrumentPanel(modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                group.packageName,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
-                maxLines = 1,
+                group.label,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            "${group.total}",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            stringResource(R.string.scope_lines, group.total),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.outline,
-        )
-        Spacer(Modifier.height(10.dp))
-        LevelBar(group)
-        Spacer(Modifier.height(8.dp))
-        if (group.errors > 0) {
+            group.packageName?.let { name ->
+                if (name != group.label) {
+                    Text(
+                        name,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            LevelBar(group)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.scope_lines, group.total), style = MaterialTheme.typography.labelMedium)
+                if (group.errors > 0) {
+                    Text(
+                        stringResource(R.string.scope_errors, group.errors),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = levelColor(LogLevel.E),
+                    )
+                }
+                if (group.warns > 0) {
+                    Text(
+                        stringResource(R.string.scope_warns, group.warns),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = levelColor(LogLevel.W),
+                    )
+                }
+            }
             Text(
-                stringResource(R.string.scope_errors, group.errors),
-                style = MaterialTheme.typography.labelMedium,
-                color = levelColor(LogLevel.E),
+                "${timeFmt.format(Date(group.firstMillis))} – ${timeFmt.format(Date(group.lastMillis))}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (group.warns > 0) {
-            Text(
-                stringResource(R.string.scope_warns, group.warns),
-                style = MaterialTheme.typography.labelMedium,
-                color = levelColor(LogLevel.W),
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "${timeFmt.format(Date(group.firstMillis))} – ${timeFmt.format(Date(group.lastMillis))}",
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-            color = MaterialTheme.colorScheme.outline,
-        )
     }
 }
 

@@ -48,10 +48,10 @@ From **Settings → About**, replay the guided tour to try the live controls.
   thumb to jump, or tap a spot on the rail. While you drag, a pill shows
   `Line 1,234 of 20,000` and the percentage.
 - **The badge at the rail's foot** is the total number of buffered lines.
-- **The top bar** holds pause, search, the floating-controls toggle, clear,
-  save, and an overflow menu with **Restart logging** for a stream that looks
-  wedged. It reconnects and keeps the resume stamp, so the ring buffer is not
-  dumped a second time.
+- **The capture panel** shows the active log source and stream status, with
+  **Pause**, **Snapshot**, and **Record** below it. The top bar holds search,
+  floating controls, and **More**. Open **More** to clear the buffer or restart
+  logging from the last position.
 - **The filter bar** narrows the stream: level, app, and the rule stack. See
   [Filters & rules](/guide/filters).
 
@@ -62,7 +62,7 @@ From **Settings → About**, replay the guided tour to try the live controls.
 | Stop the stream without losing the buffer | Tap **Pause**. The banner counts the lines that are waiting, filtered the same way the list is |
 | Find something | Tap the magnifier. `Enter` jumps to the next hit |
 | Copy what you see | Long-press to select a range, then copy the visible columns |
-| Keep a session | **Save** in the top bar, or the tile in quick settings |
+| Keep a session | Tap **Snapshot** for the current logs, or **Record** to capture new logs |
 | Read a crash | The **Crashes** tab, or a notification when one is detected |
 | Start over with clean settings | **Settings → App preferences → Restore defaults**. It asks first, and says what it keeps |
 | Report a problem | [Tell us which step got you stuck](https://github.com/shiaho777/LogSleuth/issues/new?template=bug_report.yml) |

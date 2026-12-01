@@ -1,7 +1,6 @@
 package io.github.shiaho777.logsleuth.app.ui.stream
 
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -36,7 +35,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -60,7 +58,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /** Touch strip hugging the right edge; the visible track is narrower. */
-private val RailWidth = 26.dp
+internal val RailWidth = 26.dp
 
 /** Visible track width. The thumb is wider than this, so it reads as a grip. */
 private val StripWidth = 6.dp
@@ -99,9 +97,8 @@ private const val LABEL_LINGER_MS = 1_100L
  * without searching. The translucent thumb overlays the strip, sized to the
  * viewport, and can be dragged (or tapped) to any position.
  *
- * Three readouts answer "how long is this and where am I":
+ * The rail answers "how long is this and where am I":
  *  - the thumb size, proportional to how much of the buffer fits on screen;
- *  - a permanent `N lines` caption at the rail's foot;
  *  - a pill that rides the thumb while dragging, showing the exact row,
  *    the total, and the percentage.
  *
@@ -184,14 +181,7 @@ internal fun LogScrollRail(
         targetValue = if (scrubbing) ScrubGrow else 0.dp,
         label = "railThumbGrow",
     )
-    val footAlpha = animateFloatAsState(
-        targetValue = if (pillVisible) 0f else 1f,
-        label = "railFootAlpha",
-    )
-
     val numbers = remember { NumberFormat.getIntegerInstance() }
-    // Formatted once per count change, not once per frame of streaming.
-    val totalLabel = remember(total) { numbers.format(total) }
     val trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f)
     val thumbColor = if (scrubbing) {
         MaterialTheme.colorScheme.primary
@@ -320,30 +310,6 @@ internal fun LogScrollRail(
                     topLeft = Offset(left + border, top + border),
                     size = Size(innerWidth, innerHeight),
                     cornerRadius = CornerRadius(innerWidth / 2f),
-                )
-            }
-        }
-
-        // Permanent readout: how many lines the rail is drawing a picture of.
-        // It is a solid chip, not loose text — over live log lines bare glyphs
-        // read as a rendering glitch. It steps aside while the pill is up so
-        // two numbers never compete.
-        if (scrollable && total > 0) {
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = RailWidth + 6.dp, bottom = 6.dp)
-                    .graphicsLayer { alpha = footAlpha.value },
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                tonalElevation = 2.dp,
-                shadowElevation = 2.dp,
-            ) {
-                Text(
-                    text = stringResource(R.string.scrollbar_total, totalLabel),
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }
         }

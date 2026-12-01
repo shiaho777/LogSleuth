@@ -4,11 +4,23 @@
 
     <!-- Setup -->
     <string name="setup_title">Set up log access</string>
+    <string name="setup_choose_method">One method is enough</string>
+    <string name="setup_choose_method_desc">Allow LogSleuth to read system and app logs on this device.</string>
+    <string name="setup_method_heading">Access methods</string>
+    <string name="setup_access_ready">Log access is ready</string>
+    <string name="setup_shizuku_start_hint">Start the service in Shizuku, then return here.</string>
+    <string name="setup_shizuku_permission_hint">Allow LogSleuth in the Shizuku permission prompt.</string>
+    <string name="setup_shizuku_open_failed">Couldn\'t open Shizuku. Check that the app or a browser is available.</string>
+    <string name="setup_root_retry_hint">If this phone is rooted, check your root manager and try again.</string>
+    <string name="setup_adb_ungranted">READ_LOGS not granted</string>
+    <string name="setup_adb_missing">READ_LOGS is still unavailable. Run the command and check again.</string>
+    <string name="setup_adb_prompt_hint">On Android 13 and later, keep LogSleuth on screen and approve the Android prompt when live logs open.</string>
+    <string name="setup_command_copied">ADB command copied</string>
     <string name="setup_shizuku_title">Shizuku (recommended)</string>
     <string name="setup_shizuku_desc">On Android 11+, use Wireless Debugging. No root or computer needed.</string>
     <string name="setup_shizuku_not_installed">Shizuku is not installed</string>
-    <string name="setup_shizuku_not_running">Shizuku is installed but not running</string>
-    <string name="setup_shizuku_needs_permission">Shizuku is running — permission needed</string>
+    <string name="setup_shizuku_not_running">Service not running</string>
+    <string name="setup_shizuku_needs_permission">Permission required</string>
     <string name="setup_shizuku_ready">Shizuku is ready</string>
     <string name="setup_get_shizuku">Get Shizuku</string>
     <string name="setup_open_shizuku">Open Shizuku</string>
@@ -20,13 +32,13 @@
     <string name="setup_root_denied">Root was denied</string>
     <string name="setup_root_unknown">Not requested</string>
     <string name="setup_root_checking">Waiting for the root manager…</string>
-    <string name="setup_adb_title">ADB one-time grant</string>
-    <string name="setup_adb_desc">Run this once on a computer. On Android 13+, keep LogSleuth open to approve the system prompt.</string>
+    <string name="setup_adb_title">ADB grant</string>
+    <string name="setup_adb_desc">Enable USB debugging, then connect this device to your computer and run the command in a terminal. Reopen LogSleuth if it closes after the grant.</string>
     <string name="setup_copy_command">Copy command</string>
-    <string name="setup_recheck">I ran it — re-check</string>
+    <string name="setup_recheck">Check access</string>
     <string name="setup_adb_granted">READ_LOGS granted</string>
     <string name="setup_skip">Continue without log access</string>
-    <string name="setup_continue">Open live logs</string>
+    <string name="setup_continue">Continue</string>
 
     <!-- Stream -->
     <string name="pause">Pause</string>
@@ -53,9 +65,18 @@
 
     <!-- Filters -->
     <string name="filters_title">Filter presets</string>
-    <string name="filters_empty">No saved presets yet. Save one from the stream screen or create it here.</string>
+    <string name="filters_empty">No saved presets yet.</string>
     <string name="filter_add">New preset</string>
     <string name="filter_edit">Edit preset</string>
+    <string name="filter_rules_help">How rules work</string>
+    <string name="filter_toggle_named">Enable %1$s</string>
+    <string name="filter_rule_settings">Preset settings</string>
+    <string name="filter_match_scope">Log scope</string>
+    <string name="filter_match_content">Message and tag</string>
+    <string name="filter_match_process">Process identifiers</string>
+    <string name="filter_unfilled_hint">Leave fields blank to skip those conditions.</string>
+    <string name="scope_every_app">All logs</string>
+    <string name="scope_confirm_count">%1$s (%2$d)</string>
     <string name="filter_query">Include (tag or message)</string>
     <string name="filter_tag">Tag</string>
     <string name="filter_tag_exact">Exact tag match</string>
@@ -233,6 +254,13 @@
     <string name="recording_banner_stop">Stop</string>
 
     <!-- Engine status -->
+    <string name="stream_record">Record</string>
+    <string name="stream_snapshot">Snapshot</string>
+    <string name="stream_access_needed">Log access required</string>
+    <string name="stream_pause_recording">Pause recording</string>
+    <string name="stream_resume_recording">Resume recording</string>
+    <string name="stream_stop_recording">Stop recording</string>
+    <string name="crashes_no_matches">No crashes or ANRs match the search</string>
     <string name="engine_streaming">Streaming</string>
     <string name="engine_connecting">Connecting…</string>
     <string name="engine_stopped">Stopped</string>
@@ -310,7 +338,7 @@
     <string name="tour_fields_title">Detail filters</string>
     <string name="tour_fields_desc">The bar just expanded — keyword, tag, exclude, regex toggle, and saving the combo as a preset.</string>
     <string name="tour_engine_title">Engine status</string>
-    <string name="tour_engine_desc">This chip shows the logcat connection: Streaming, Reconnecting or Stopped. The engine recovers on its own.</string>
+    <string name="tour_engine_desc">This panel shows the log source and connection status. LogSleuth reconnects automatically if the stream drops.</string>
     <string name="tour_pause_title">Pause</string>
     <string name="tour_pause_desc">Watch — the stream just paused: new lines keep buffering in the background while the display freezes.</string>
     <string name="tour_paused_title">While paused</string>
@@ -321,7 +349,7 @@
     <string name="tour_bubble_desc">Keep an eye on crashes while using other apps — a system-wide bubble shows a live indicator.</string>
     <string name="tour_scope_title">Clear &amp; save</string>
     <string name="tour_scope_desc">Save a snapshot here, or clear the buffer from More. Both let you select which apps are included.</string>
-    <string name="tour_scope_demo_desc">The scope picker opened by itself — All, or per-app with live log stats on the right.</string>
+    <string name="tour_scope_demo_desc">Choose all logs or select apps. The picker shows a log breakdown for each app.</string>
     <string name="tour_scope_demo_caption">Guided tour %1$d/%2$d · live demo — tap outside the dialog to continue</string>
     <string name="tour_select_title">Multi-select</string>
     <string name="tour_select_desc">Long-press just started — rows show checkmarks and this bar copies or dismisses the selection. Tapping a row expands its full text.</string>
@@ -332,7 +360,7 @@
     <string name="tour_report_title">Report</string>
     <string name="tour_report_desc">Choose an app, record while you reproduce the issue, then review and share the captured logs.</string>
     <string name="tour_crashes_title">Crashes</string>
-    <string name="tour_crashes_desc">Detected crashes and ANRs are collected automatically — expand a card for the full stack trace.</string>
+    <string name="tour_crashes_desc">Choose an app to see its event history, then open an event to read its log and surrounding activity.</string>
     <string name="tour_settings_title">Settings</string>
     <string name="tour_settings_desc">Find log sources, recording limits, crash notifications, and app preferences by category.</string>
     <string name="tour_done_title">You are all set</string>
@@ -383,7 +411,7 @@
     <string name="filter_rule_chip">%1$s · %2$s</string>
     <string name="filter_rule_off">Turn off %1$s</string>
     <string name="filter_rules_clear">Turn off rules</string>
-    <string name="filter_stack_hint">Turn a rule on to add it to the stack. Including rules keep a line when any of them match. Excluding rules drop a line when they match. The filter bar above still applies on top.</string>
+    <string name="filter_stack_hint">Enabled rules work with the active filters. When include rules are enabled, a log must match at least one of them. A matching exclude rule removes the log.</string>
     <string name="filter_including">Including</string>
     <string name="filter_excluding">Excluding</string>
     <string name="filter_enabled">On</string>
@@ -481,8 +509,8 @@
     <string name="search_prev">Previous match</string>
     <string name="search_next">Next match</string>
     <string name="navigate_back">Back</string>
-    <string name="crash_export_zip">Zip archive</string>
-    <string name="crash_export_text">Plain text</string>
+    <string name="crash_export_zip">Save ZIP archive</string>
+    <string name="crash_export_text">Save plain text</string>
     <string name="restart_logging">Restart logging</string>
     <string name="more">More</string>
 
@@ -534,7 +562,7 @@
     <string name="welcome_import">Import a log file</string>
     <string name="welcome_capture">Capture device logs</string>
     <string name="welcome_saved_sessions">View saved sessions</string>
-    <string name="welcome_opening">Opening report…</string>
+    <string name="welcome_opening">Opening logs…</string>
     <string name="example_report_name">Sample report · Checkout crash</string>
     <string name="example_report_bookmark">Tapped Pay</string>
     <string name="example_report_notice">Sample report with fictional data</string>
@@ -595,4 +623,14 @@
     <string name="mcp_revoke">Revoke pairing</string>
     <string name="mcp_active_calls">Active requests: %1$d</string>
     <string name="mcp_notification_recording">MCP is available and a recording is running</string>
+    <string name="welcome_sample_preview">Trace a checkout crash from the last tap to the error.</string>
+    <string name="tour_progress">Step %1$d of %2$d</string>
+    <string name="crash_event_log">Event log</string>
+    <string name="crash_history">Event history</string>
+    <string name="automation_match">Match incoming logs</string>
+    <string name="automation_delivery">Send broadcast</string>
+    <string name="automation_receiver">Receiving app</string>
+    <string name="automation_source">Source app</string>
+    <string name="crash_delete_all">Delete all events for this app</string>
+    <string name="crash_search_log">Search event logs</string>
 </resources>

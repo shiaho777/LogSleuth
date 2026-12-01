@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -36,13 +38,12 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -75,7 +76,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.foundation.BorderStroke
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.ui.components.SpringAlertDialog
@@ -88,6 +88,7 @@ import io.github.shiaho777.logsleuth.app.ui.components.SearchInputBar
 import io.github.shiaho777.logsleuth.app.ui.navigation.LocalSharedTransitionScope
 import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import kotlinx.coroutines.launch
+import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentCard
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentTopBar
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthGraphic
 
@@ -182,7 +183,7 @@ fun SessionsScreen(
                         IconButton(onClick = { searchOpen = true }) {
                             Icon(Icons.Default.Search, contentDescription = stringResource(R.string.sessions_search))
                         }
-                        IconButton(onClick = { importLauncher.launch(LogImporter.documentTypes()) }) {
+                        FilledTonalIconButton(onClick = { importLauncher.launch(LogImporter.documentTypes()) }) {
                             Icon(Icons.Default.FileUpload, contentDescription = stringResource(R.string.import_logs))
                         }
                     },
@@ -193,7 +194,8 @@ fun SessionsScreen(
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
-                .tourTarget("sessionsContent"),
+                .tourTarget("sessionsContent").wrapContentSize(Alignment.TopCenter)
+                .widthIn(max = 720.dp).fillMaxSize(),
         ) {
             if (categories.size > 2 || category != SessionCategory.ALL) {
                 LazyRow(
@@ -396,7 +398,7 @@ private fun SessionCard(
     }.takeIf { category == SessionCategory.CAPTURED && liveLines == null }
     val more = stringResource(R.string.more)
     var menuOpen by remember { mutableStateOf(false) }
-    Card(
+    InstrumentCard(
         onClick = onOpen,
         modifier = modifier.fillMaxWidth().then(
             if (sharedScope != null) {
@@ -410,8 +412,6 @@ private fun SessionCard(
                 Modifier
             },
         ),
-        border = BorderStroke(1.dp, colors.outlineVariant),
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
     ) {
         Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
