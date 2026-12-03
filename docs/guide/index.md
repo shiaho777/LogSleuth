@@ -74,4 +74,4 @@ From **Settings → About**, replay the guided tour to try the live controls.
 - [Recording & crashes](/guide/recording-and-crashes) — sessions and detection
 - [Automation broadcasts](/guide/automation) — log matches into Tasker/MacroDroid
 - [Remote device](/guide/remote-device) — read a second device over wireless ADB
-- [Local MCP](/guide/local-mcp) — record and analyze logs using an Agent in Termux
+- [Local MCP](/guide/local-mcp) — connect an MCP client on this phone to record and analyze logs

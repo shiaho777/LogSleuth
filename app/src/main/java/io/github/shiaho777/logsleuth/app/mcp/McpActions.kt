@@ -89,7 +89,6 @@ internal class McpActions @Inject constructor(
             val format = if (args.optString("format", "zip") == "txt") SessionExporter.Format.TXT else SessionExporter.Format.ZIP
             transfers.export(exporter.export(id, format).getOrThrow())
         }
-        "import_report" -> refuse("USE_LOCAL_BRIDGE", "Use the Termux MCP bridge to import a local file.")
         "list_crashes" -> {
             val id = args.optionalId("sessionId")
             val packageName = args.string("package")

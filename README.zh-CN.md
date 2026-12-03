@@ -68,7 +68,7 @@ LogSleuth 支持 **Android 8.0（API 26）及以上**。日常使用从 [GitHub 
 
 ## 本地 MCP
 
-同一台手机上的 Termux Agent 可以通过 MCP 操作 LogSleuth。在「设置 → 本地 MCP」启用并配对后，可以让 Agent 录制日志、按行号查询和导出 ZIP。[安装与配对指南](docs/zh/guide/local-mcp.md)
+在「设置 → 本地 MCP」启动本地端口，把连接地址复制到同一台手机上支持 Streamable HTTP 的 MCP 客户端，就可以让 Agent 录制日志、按行号查询和导出报告。[本地 MCP 连接指南](docs/zh/guide/local-mcp.md)
 
 ## 集成 SDK
 
