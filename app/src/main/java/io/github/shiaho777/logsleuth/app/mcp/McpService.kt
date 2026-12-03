@@ -19,13 +19,17 @@ import io.github.shiaho777.logsleuth.app.service.RecordingManager
 import io.github.shiaho777.logsleuth.app.service.startForegroundOrFalse
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -36,7 +40,6 @@ internal class McpService : Service() {
     @Inject lateinit var listener: McpListener
     @Inject lateinit var capture: McpCapture
     @Inject lateinit var files: McpFiles
-    @Inject lateinit var identity: McpIdentity
     @Inject lateinit var status: McpStatus
     @Inject lateinit var engine: LogcatEngine
     @Inject lateinit var recording: RecordingManager
@@ -48,6 +51,7 @@ internal class McpService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
@@ -55,24 +59,18 @@ internal class McpService : Service() {
                 run?.cancel()
                 if (run == null) stopSelf()
             }
-            ACTION_REVOKE -> scope.launch {
-                identity.revoke()
-                listener.disconnect()
-                files.clear()
-                status.paired(false)
-            }
             ACTION_START -> if (run == null) {
-                status.set(McpState(starting = true, paired = identity.isPaired()))
+                status.set(McpState(starting = true))
                 val manager = getSystemService(NotificationManager::class.java)
                 manager.createNotificationChannel(
                     NotificationChannel(CHANNEL, getString(R.string.mcp_title), NotificationManager.IMPORTANCE_LOW)
                 )
                 if (!startForegroundOrFalse(NOTIFICATION, notification(0L, false), FGS_TYPE_LONG_RUNNING)) {
-                    status.set(McpState(failed = true, paired = identity.isPaired()))
+                    status.set(McpState(failed = true))
                     stopSelf()
                     return START_NOT_STICKY
                 }
-                run = scope.launch { runServer(manager) }
+                run = scope.launch(start = CoroutineStart.ATOMIC) { runServer(manager) }
             }
             else -> stopSelf()
         }
@@ -83,12 +81,13 @@ internal class McpService : Service() {
         var acquired = false
         var failed = false
         try {
+            currentCoroutineContext().ensureActive()
             val socket = listener.start()
             files.clear()
             capture.enable()
             engine.acquireClient()
             acquired = true
-            status.set(McpState(active = true, paired = identity.isPaired()))
+            status.set(McpState(endpoint = listener.endpoint))
             coroutineScope {
                 launch {
                     engine.crashes.collect { capture.onCrash(it.packageName, it.remoteEndpoint, it.firstLine) }
@@ -111,7 +110,6 @@ internal class McpService : Service() {
         } finally {
             withContext(NonCancellable) {
                 listener.close()
-                identity.cancelPairing()
                 try {
                     capture.disable()
                 } finally {
@@ -120,7 +118,7 @@ internal class McpService : Service() {
                         files.clear()
                     } finally {
                         withContext(Dispatchers.Main) {
-                            status.set(McpState(failed = failed, paired = identity.isPaired()))
+                            status.set(McpState(failed = failed))
                             stopForeground(STOP_FOREGROUND_REMOVE)
                             stopSelf()
                         }
@@ -153,7 +151,6 @@ internal class McpService : Service() {
     companion object {
         const val ACTION_START = "mcp.start"
         const val ACTION_STOP = "mcp.stop"
-        const val ACTION_REVOKE = "mcp.revoke"
         private const val CHANNEL = "local_mcp"
         private const val NOTIFICATION = 1008
     }

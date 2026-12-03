@@ -1,54 +1,49 @@
-# Local MCP in Termux
+# Local MCP
 
-Use an Agent running in Termux on the same Android phone to work with LogSleuth. It can query live and saved logs, record a session, add bookmarks, inspect crashes, and move reports between LogSleuth and the Termux transfer directory.
+## Connect on this phone
 
-## Install and pair
+1. In LogSleuth, open **Settings → Local MCP** and tap **Start local port**. The app listens on `127.0.0.1:47137`.
+2. Tap **Copy connection URL**. In your MCP client on the same phone, add a **Streamable HTTP** server and paste the complete URL into its address field.
+3. Ask the Agent to check LogSleuth’s status. To explore without granting device log access, ask it to open the bundled example with `open_example` and find an error in that session.
 
-1. Install a LogSleuth APK that includes **Settings → Local MCP**. Use the APK and bridge from the same [GitHub Release](https://github.com/shiaho777/LogSleuth/releases), or build both from the same source revision.
-2. Install [Termux](https://github.com/termux/termux-app#installation) and Node.js 24 or later. In Termux, run `pkg upgrade` to update its runtime libraries, then `pkg install nodejs-lts` and check `node --version`. The release asset is named `logsleuth-mcp-<app-version>.tgz`. From the directory where you saved it, install it with `npm install --global ./logsleuth-mcp-<app-version>.tgz`, substituting the actual filename. Its runtime dependencies are bundled.
-3. Open **Settings → Local MCP**, tap **Enable MCP**, and generate a pairing code. In Termux, run `logsleuth-mcp pair` and paste the code at the prompt within two minutes. Open LogSleuth again if Android asks you to approve device log access.
-4. Run `logsleuth-mcp doctor` to check the connection, source, and recording state.
+The URL grants access to logs, settings and actions such as deleting saved sessions. Give it only to trusted clients. **Stop MCP** closes the port and saves any recording started through MCP. Each start issues a new URL. Update your client’s address after restarting the service.
 
-To build the bridge from a source checkout, use Node.js 24 and OpenSSL.
+## Work with logs
 
-```sh
-./scripts/package_mcp.sh /tmp/logsleuth-mcp-local.tgz
-```
+1. Ask “Start a recording and tell me its session ID.”
+2. Perform the actions you want to inspect. Ask “Add a bookmark called ‘Opened settings’ and finish the recording.”
+3. Ask “Find the errors in this session, cite their line numbers and show the lines around the most relevant one.”
 
-## Connect an Agent
+Saved-session references are file line numbers. Live references are sequence numbers within a source. Search results include the source ID and a cursor when more results are available.
 
-Configure a stdio MCP server with command `logsleuth-mcp` and the single argument `serve`. For example, add this entry to [Kopi Agent’s Termux configuration](https://kopiaiagent.com/docs/user-guide/features/mcp/). Use the full path printed by `command -v logsleuth-mcp` if the Agent has a separate command search path.
+HTTP clients can export a session or crash, read the returned transfer ID in chunks with `transfer_read`, and release it with `transfer_close`. To import a ZIP, TXT or LOG file, use `transfer_begin`, `transfer_write` and `transfer_commit`.
 
-If the Agent starts tools outside a normal Termux shell and reports a bad interpreter, use the full path from `command -v node` as the command. Use the installed `cli.mjs` and `serve` as its two arguments. `npm root -g` locates the directory containing `logsleuth-mcp/cli.mjs`.
+## Termux clients that use stdio
+
+Install [Termux](https://github.com/termux/termux-app#installation) and Node.js 24 or later. Run `pkg upgrade`, then `pkg install nodejs-lts`. Download the bridge from the same [GitHub Release](https://github.com/shiaho777/LogSleuth/releases) as the app, and run `npm install --global ./logsleuth-mcp-<app-version>.tgz` with the downloaded filename. To build the package from the source checkout, run `./scripts/package_mcp.sh /tmp/logsleuth-mcp-local.tgz`.
+
+If you previously paired the Termux bridge, install the matching updated package and replace the old configuration with the current connection URL. Set the URL in your Agent’s stdio server configuration, for example:
 
 ```yaml
 mcp_servers:
   logsleuth:
     command: logsleuth-mcp
     args: [serve]
+    env:
+      LOGSLEUTH_MCP_URL: "<paste the connection URL here>"
 ```
 
-Try these as separate instructions so you can operate the target app between steps.
+If the Agent cannot find the executable, use the full path from `command -v logsleuth-mcp`. If it cannot find the interpreter, use the full path from `command -v node` as the command and pass the installed `cli.mjs` path and `serve` as arguments. Find the package directory with `npm root -g`.
 
-1. “Check LogSleuth’s status and start a recording. Tell me the session ID.”
-2. Perform the actions you want to inspect, then ask “Add a bookmark called ‘Opened settings’ and finish the recording.”
-3. “Find the errors in this session. Cite the line number and read the surrounding lines for the most relevant one.”
-4. “Export that session as a ZIP and give me the local path.”
-
-For read-only exploration before granting device log access, ask the Agent to open the bundled example with `open_example` and query that session. Saved-session references are physical line numbers. Live references are sequence numbers in a particular source. Search results include the source ID and a cursor when more results are available.
-
-## Files and access
-
-- `logsleuth-mcp files` prints the private Termux transfer directory. Put a ZIP, TXT, or LOG there and pass its basename to `import_report`. Exports return their full local path. To share externally, move the file to a location you choose.
-- Pair only an Agent you trust. Pairing permits reading logs, changing settings, and deleting LogSleuth data. **Stop MCP** closes the listener and saves a recording started by it. **Revoke pairing** also invalidates the saved credential. Re-enable MCP from the app after a device or app restart.
-- The bridge uses the phone’s loopback address. Your Agent’s model configuration determines whether tool results are sent to a model provider. Use a locally running model for an offline analysis workflow.
+With the same environment variable set in your shell, `logsleuth-mcp doctor` checks the connection, source and recording state. `logsleuth-mcp files` prints the private transfer directory. Place a ZIP, TXT or LOG there and pass its basename to `import_report`. Exports through stdio return the full local path.
 
 ## Troubleshooting
 
 | Result | What to do |
 | --- | --- |
-| Disconnected | Open LogSleuth and enable MCP. For an interrupted write, run `doctor` or inspect the session before retrying. |
-| Pairing expired or certificate changed | Generate a fresh code on the settings screen and run `pair` again. |
-| Log access required or source unavailable | Return to LogSleuth, check [log access](/guide/log-access), and approve the Android prompt if shown. An already approved source can continue while you use another app. |
-| Foreground required or user action required | Open LogSleuth to start the requested Android service or complete the system permission prompt. |
-| Cursor expired | Run a new search against the active source. The live buffer retains a limited history. |
+| Disconnected or URL expired | Open Local MCP, make sure the service is running and copy its current URL. Check the session state before retrying an interrupted write. |
+| Log access required or source unavailable | Return to LogSleuth, check [log access](/guide/log-access) and approve the Android prompt if shown. |
+| Foreground or user action required | Open LogSleuth to start the requested Android service or complete the permission prompt. |
+| Cursor expired | Search the active source again. The live buffer retains a limited history. |
+
+Your Agent’s model configuration determines whether tool results are sent to a model provider. Use a local model for offline analysis.

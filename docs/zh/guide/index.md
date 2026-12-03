@@ -65,4 +65,4 @@ Android 13 及以上，通过 ADB 授权启动或重连日志流时，LogSleuth 
 - [录制与崩溃](/zh/guide/recording-and-crashes) —— 会话、侦测与导出
 - [自动化广播](/zh/guide/automation) —— 把匹配的日志送进 Tasker/MacroDroid
 - [远程设备](/zh/guide/remote-device) —— 通过无线 ADB 读取第二台设备
-- [本地 MCP](/zh/guide/local-mcp) —— 用 Termux 中的 Agent 录制和分析日志
+- [本地 MCP](/zh/guide/local-mcp) —— 连接本机 MCP 客户端，录制和分析日志

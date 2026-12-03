@@ -7,20 +7,47 @@ import javax.inject.Singleton
 import org.json.JSONArray
 import org.json.JSONObject
 
+internal const val MCP_PORT = 47137
+internal const val MCP_VERSION = 1
+
+internal class McpFailure(val code: String, message: String) : RuntimeException(message)
+
+internal fun refuse(code: String, message: String): Nothing = throw McpFailure(code, message)
+
+internal fun json(vararg values: Pair<String, Any?>): JSONObject =
+    JSONObject().apply { values.forEach { (key, value) -> put(key, value ?: JSONObject.NULL) } }
+
 @Singleton
 internal class McpContract @Inject constructor(@ApplicationContext context: Context) {
-    private val schemas by lazy {
+    private val tools by lazy {
         val catalog = context.assets.open("tools.json").bufferedReader().use { JSONObject(it.readText()) }
         check(catalog.getInt("version") == MCP_VERSION)
-        val tools = catalog.getJSONArray("tools")
-        (0 until tools.length()).associate {
-            val tool = tools.getJSONObject(it)
-            tool.getString("name") to (tool.getJSONObject("inputSchema") to (tool.getString("kind") == "read"))
-        }
+        val entries = catalog.getJSONArray("tools")
+        (0 until entries.length()).map(entries::getJSONObject)
+            .filterNot { it.optBoolean("stdioOnly") }
+            .associateBy { it.getString("name") }
+    }
+
+    val listing: JSONArray by lazy {
+        JSONArray(tools.values.map { tool ->
+            val kind = tool.getString("kind")
+            json(
+                "name" to tool.getString("name"),
+                "description" to tool.optString("httpDescription", tool.getString("description")),
+                "inputSchema" to tool.getJSONObject("inputSchema"),
+                "annotations" to json(
+                    "readOnlyHint" to (kind == "read"), "idempotentHint" to (kind == "read"),
+                    "destructiveHint" to (kind == "destructive"),
+                    "openWorldHint" to (kind == "external" || tool.getString("name").contains("automation")),
+                ),
+            )
+        })
     }
 
     fun validate(operation: String, arguments: JSONObject): Boolean {
-        val (schema, readOnly) = schemas[operation] ?: refuse("UNKNOWN_TOOL", "Unknown LogSleuth tool.")
+        val tool = tools[operation] ?: refuse("UNKNOWN_TOOL", "Unknown LogSleuth tool.")
+        val schema = tool.getJSONObject("inputSchema")
+        val readOnly = tool.getString("kind") == "read"
         checkValue(schema, arguments, "arguments")
         return readOnly
     }

@@ -590,7 +590,8 @@
         "required": [
           "filename"
         ]
-      }
+      },
+      "stdioOnly": true
     },
     {
       "name": "export_session",
@@ -616,7 +617,8 @@
         "required": [
           "sessionId"
         ]
-      }
+      },
+      "httpDescription": "Prepare an export and return its filename, size and transferId. Read it with transfer_read, then call transfer_close."
     },
     {
       "name": "list_crashes",
@@ -736,7 +738,8 @@
         "required": [
           "crashId"
         ]
-      }
+      },
+      "httpDescription": "Prepare an export and return its filename, size and transferId. Read it with transfer_read, then call transfer_close."
     },
     {
       "name": "start_report",
@@ -1404,6 +1407,130 @@
         "properties": {},
         "additionalProperties": false,
         "required": []
+      }
+    },
+    {
+      "name": "transfer_begin",
+      "kind": "write",
+      "description": "Begin importing a ZIP, TXT or LOG. Supply a basename and the total size in bytes.",
+      "httpOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 154
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 268435456
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "filename",
+          "size"
+        ]
+      }
+    },
+    {
+      "name": "transfer_write",
+      "kind": "write",
+      "description": "Append a base64 chunk of up to 32768 decoded bytes at the next offset.",
+      "httpOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 268435456
+          },
+          "data": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 43692
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "transferId",
+          "offset",
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "transfer_commit",
+      "kind": "write",
+      "description": "Import the completed upload and return its session ID.",
+      "httpOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "transferId"
+        ]
+      }
+    },
+    {
+      "name": "transfer_read",
+      "kind": "read",
+      "description": "Read up to 32768 bytes from an export as base64 at a byte offset.",
+      "httpOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "transferId",
+          "offset"
+        ]
+      }
+    },
+    {
+      "name": "transfer_close",
+      "kind": "write",
+      "description": "Discard a temporary upload or export.",
+      "httpOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "transferId"
+        ]
       }
     }
   ]
