@@ -47,7 +47,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,7 +71,8 @@ import io.github.shiaho777.logsleuth.app.core.apps.AppChoice
 import io.github.shiaho777.logsleuth.app.core.filter.LogFilter
 import io.github.shiaho777.logsleuth.app.core.filter.andAbove
 import io.github.shiaho777.logsleuth.app.core.logcat.LogLevel
-import io.github.shiaho777.logsleuth.app.ui.guide.LocalTourController
+import io.github.shiaho777.logsleuth.app.ui.guide.LocalTour
+import io.github.shiaho777.logsleuth.app.ui.guide.TourStep
 import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,27 +88,12 @@ fun FilterBar(
     onDisableRule: ((LogFilter) -> Unit)? = null,
     onManageFilters: (() -> Unit)? = null,
 ) {
+    val tour = LocalTour.current
     var expanded by rememberSaveable { mutableStateOf(false) }
     var showSaveDialog by remember { mutableStateOf(false) }
     var showAppPicker by remember { mutableStateOf(false) }
     fun editFilter(updated: LogFilter) {
         if (updated != filter) onFilterChange(updated.copy(id = 0, name = ""))
-    }
-
-    // Tour hooks: let the guided tour expand the detail row itself.
-    val tour = LocalTourController.current
-    DisposableEffect(Unit) {
-        var expandedByTour = false
-        tour.actions["filterExpand"] = {
-            if (!expanded) { expanded = true; expandedByTour = true }
-        }
-        tour.actions["filterCollapse"] = {
-            if (expandedByTour) expanded = false
-        }
-        onDispose {
-            tour.actions.remove("filterExpand")
-            tour.actions.remove("filterCollapse")
-        }
     }
 
     val selectedPackage = filter.packageName
@@ -163,12 +148,15 @@ fun FilterBar(
                 val expandState = stringResource(if (expanded) R.string.filter_state_expanded else R.string.filter_state_collapsed)
                 IconToggleButton(
                     checked = expanded,
-                    onCheckedChange = { expanded = it },
+                    onCheckedChange = {
+                        expanded = it
+                        if (it) tour?.complete(TourStep.FILTER)
+                    },
                     colors = IconButtonDefaults.iconToggleButtonColors(
                         checkedContainerColor = colors.primaryContainer,
                         checkedContentColor = colors.onPrimaryContainer,
                     ),
-                    modifier = Modifier.semantics {
+                    modifier = Modifier.tourTarget(TourStep.FILTER).semantics {
                         contentDescription = expandLabel
                         stateDescription = expandState
                     },
@@ -291,7 +279,6 @@ fun FilterBar(
             ) {
                 Column(
                     Modifier.fillMaxWidth().heightIn(max = formHeight)
-                        .tourTarget("filterFields")
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 4.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),

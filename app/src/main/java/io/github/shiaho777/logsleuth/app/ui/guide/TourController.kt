@@ -1,85 +1,91 @@
 package io.github.shiaho777.logsleuth.app.ui.guide
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import io.github.shiaho777.logsleuth.app.R
 
-/**
- * Owns the coach-mark tour: whether it is showing, plus a live map of
- * target-key → on-screen bounds (root coordinates). Screens register
- * targets via [Modifier.tourTarget]; the overlay reads them to place
- * the spotlight hole and the tooltip.
- */
-class TourController {
-    var active by mutableStateOf(false)
+internal enum class TourStep(@get:StringRes val title: Int, @get:StringRes val instruction: Int) {
+    PAUSE(R.string.tour_pause_title, R.string.tour_pause_desc),
+    RESUME(R.string.tour_resume_title, R.string.tour_resume_desc),
+    FILTER(R.string.tour_filter_title, R.string.tour_filter_desc),
+    SESSIONS(R.string.tour_sessions_title, R.string.tour_sessions_desc),
+    SAMPLE(R.string.tour_sample_title, R.string.tour_sample_desc),
+    BOOKMARKS(R.string.tour_bookmarks_title, R.string.tour_bookmarks_desc),
+    JUMP(R.string.tour_jump_title, R.string.tour_jump_desc),
+    CRASHES(R.string.tour_crashes_title, R.string.tour_crashes_desc),
+    OPEN_CRASH(R.string.tour_event_title, R.string.tour_event_desc),
+    RESULT(R.string.tour_result_title, R.string.tour_result_desc),
+}
+
+internal class TourAnchor(val step: TourStep) {
+    var bounds by mutableStateOf<Rect?>(null)
+}
+
+internal class TourController(origin: String, step: TourStep? = null) {
+    var origin by mutableStateOf(origin)
+        private set
+    var step by mutableStateOf(step)
+        private set
+    var anchor by mutableStateOf<TourAnchor?>(null)
+    var message by mutableStateOf<Int?>(null)
         private set
 
-    /**
-     * Current beat index / total steps, published by the overlay as each
-     * step starts. Hands-free beats hide the overlay card, so a screen's
-     * own demo UI (the scope dialog) reads this to badge itself as tour
-     * content — "step 10/17, live demo".
-     */
-    var stepIndex by mutableIntStateOf(0)
-        private set
-    var stepCount by mutableIntStateOf(0)
-        private set
-
-    fun publishStep(index: Int, count: Int) {
-        stepIndex = index
-        stepCount = count
+    fun start(from: String) {
+        origin = from
+        step = TourStep.PAUSE
+        message = null
     }
 
-    /** Key → bounds in root coordinates, updated on every layout pass. */
-    val targets = mutableStateMapOf<String, Rect>()
-
-    /**
-     * Key → side-effect hook registered by screens (open the search bar,
-     * toggle pause, show the scope dialog…). The tour fires these so a
-     * step can actually drive the UI it is explaining.
-     */
-    val actions = mutableMapOf<String, () -> Unit>()
-
-    fun fire(key: String) = actions[key]?.invoke()
-
-    /** Fire every action whose key starts with [prefix] (teardown hooks). */
-    fun fireAll(prefix: String) {
-        actions.filterKeys { it.startsWith(prefix) }
-            .values.toList()
-            .forEach { it() }
+    fun complete(action: TourStep) {
+        if (step == action && action != TourStep.RESULT) {
+            step = TourStep.entries[action.ordinal + 1]
+            message = null
+        }
     }
 
-    fun start() {
-        targets.clear()
-        active = true
+    fun explain(action: TourStep, @StringRes reason: Int) {
+        if (step == action) message = reason
     }
 
     fun stop() {
-        active = false
+        step = null
+        message = null
+    }
+
+    companion object {
+        val Saver = listSaver<TourController, String>(
+            save = { listOf(it.origin, it.step?.name.orEmpty()) },
+            restore = { TourController(it[0], TourStep.entries.find { step -> step.name == it[1] }) },
+        )
     }
 }
 
-val LocalTourController = compositionLocalOf { TourController() }
+internal val LocalTour = compositionLocalOf<TourController?> { null }
 
-/**
- * Marks this element as a tour highlight target. The controller is read
- * through the composition local, so targets work on any screen, in any
- * slot (top bar actions, bottom nav, FABs), with no plumbing.
- */
 @Composable
-fun Modifier.tourTarget(key: String): Modifier {
-    val controller = LocalTourController.current
-    DisposableEffect(key) {
-        onDispose { controller.targets.remove(key) }
+internal fun Modifier.tourTarget(step: TourStep, area: Rect? = null): Modifier {
+    val tour = LocalTour.current ?: return this
+    if (tour.step != step) return this
+    val anchor = remember(tour, step) { TourAnchor(step) }
+    DisposableEffect(anchor) {
+        tour.anchor = anchor
+        onDispose { if (tour.anchor === anchor) tour.anchor = null }
     }
-    return onGloballyPositioned { controller.targets[key] = it.boundsInRoot() }
+    return onGloballyPositioned {
+        val visible = it.boundsInRoot()
+        val bounds = area?.translate(it.localToRoot(Offset.Zero))?.intersect(visible) ?: visible
+        anchor.bounds = bounds.takeUnless { rect -> rect.isEmpty }
+    }
 }

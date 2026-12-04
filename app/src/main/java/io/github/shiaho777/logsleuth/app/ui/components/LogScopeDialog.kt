@@ -29,7 +29,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
@@ -80,15 +79,8 @@ fun LogScopeDialog(
     groups: List<AppLogGroup>?,
     onDismiss: () -> Unit,
     onConfirm: (Set<Int?>?) -> Unit,
-    // Opens straight into the per-app two-column view — used by the tour
-    // to demo the rich layout instead of the plain "All" mode.
-    initialPerApp: Boolean = false,
-    // Non-null while this dialog IS the tour beat: a banner pinned under
-    // the title, since the overlay's card/scrim sits in the activity
-    // window behind this Dialog and can't show tour chrome itself.
-    tourCaption: String? = null,
 ) {
-    var perApp by remember { mutableStateOf(initialPerApp) }
+    var perApp by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(setOf<Int?>()) }
     var focusedUid by remember { mutableStateOf<Int?>(null) }
     val focused = groups?.firstOrNull { it.uid == focusedUid } ?: groups?.firstOrNull()
@@ -111,21 +103,6 @@ fun LogScopeDialog(
                     Icon(icon, contentDescription = null, tint = confirmTint)
                     Spacer(Modifier.width(10.dp))
                     Text(title, style = MaterialTheme.typography.titleMedium)
-                }
-
-                if (tourCaption != null) {
-                    Spacer(Modifier.height(10.dp))
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(10.dp),
-                    ) {
-                        Text(
-                            text = tourCaption,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                        )
-                    }
                 }
 
                 Spacer(Modifier.height(12.dp))

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.shiaho777.logsleuth.app.core.sessions.SessionDeleter
 import io.github.shiaho777.logsleuth.app.core.export.SessionExporter
+import io.github.shiaho777.logsleuth.app.core.importer.ExampleReportStore
 import io.github.shiaho777.logsleuth.app.core.importer.LogImporter
 import io.github.shiaho777.logsleuth.app.data.db.SessionDao
 import io.github.shiaho777.logsleuth.app.data.db.SessionEntity
@@ -35,6 +36,7 @@ class SessionsViewModel @Inject constructor(
     private val sessionDeleter: SessionDeleter,
     private val exporter: SessionExporter,
     private val importer: LogImporter,
+    private val example: ExampleReportStore,
     private val recordingManager: RecordingManager,
 ) : ViewModel() {
 
@@ -88,6 +90,8 @@ class SessionsViewModel @Inject constructor(
             if (!sessionDeleter.delete(session.id)) _deleteFailed.update { it + 1 }
         }
     }
+
+    suspend fun openExample(): Long = example.open()
 
     fun rename(session: SessionEntity, name: String) {
         val trimmed = name.trim()

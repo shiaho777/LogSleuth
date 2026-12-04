@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FiberManualRecord
@@ -86,7 +87,10 @@ import io.github.shiaho777.logsleuth.app.data.db.SessionEntity
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyState
 import io.github.shiaho777.logsleuth.app.ui.components.SearchInputBar
 import io.github.shiaho777.logsleuth.app.ui.navigation.LocalSharedTransitionScope
+import io.github.shiaho777.logsleuth.app.ui.guide.LocalTour
+import io.github.shiaho777.logsleuth.app.ui.guide.TourStep
 import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentCard
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentTopBar
@@ -136,6 +140,9 @@ fun SessionsScreen(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
+    val tour = LocalTour.current
+    var openingExample by remember { mutableStateOf(false) }
+    val exampleError = stringResource(R.string.example_report_error)
     val importFailed = stringResource(R.string.import_failed)
     val deletedMessage = stringResource(R.string.session_deleted)
     val deleteFailedMessage = stringResource(R.string.session_delete_failed)
@@ -180,6 +187,34 @@ fun SessionsScreen(
                 InstrumentTopBar(
                     title = { Text(stringResource(R.string.sessions_title)) },
                     actions = {
+                        IconButton(
+                            onClick = {
+                                if (!openingExample) {
+                                    openingExample = true
+                                    scope.launch {
+                                        val id = try {
+                                            viewModel.openExample()
+                                        } catch (cancelled: CancellationException) {
+                                            throw cancelled
+                                        } catch (_: Exception) {
+                                            if (tour != null) tour.explain(TourStep.SAMPLE, R.string.example_report_error)
+                                            else snackbar.showSnackbar(exampleError)
+                                            return@launch
+                                        } finally {
+                                            openingExample = false
+                                        }
+                                        if (tour == null || tour.step == TourStep.SAMPLE) {
+                                            tour?.complete(TourStep.SAMPLE)
+                                            onOpenSession(id)
+                                        }
+                                    }
+                                }
+                            },
+                            enabled = !openingExample,
+                            modifier = Modifier.tourTarget(TourStep.SAMPLE),
+                        ) {
+                            Icon(Icons.AutoMirrored.Outlined.Article, stringResource(R.string.welcome_example))
+                        }
                         IconButton(onClick = { searchOpen = true }) {
                             Icon(Icons.Default.Search, contentDescription = stringResource(R.string.sessions_search))
                         }
@@ -193,8 +228,7 @@ fun SessionsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
-                .tourTarget("sessionsContent").wrapContentSize(Alignment.TopCenter)
+            Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding().wrapContentSize(Alignment.TopCenter)
                 .widthIn(max = 720.dp).fillMaxSize(),
         ) {
             if (categories.size > 2 || category != SessionCategory.ALL) {

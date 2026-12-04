@@ -89,6 +89,8 @@ import io.github.shiaho777.logsleuth.app.core.logcat.LogcatEngine
 import io.github.shiaho777.logsleuth.app.data.db.SessionEntity
 import io.github.shiaho777.logsleuth.app.ui.components.SearchInputBar
 import io.github.shiaho777.logsleuth.app.ui.components.SpringBottomSheet
+import io.github.shiaho777.logsleuth.app.ui.guide.LocalTour
+import io.github.shiaho777.logsleuth.app.ui.guide.TourStep
 import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentPanel
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentTopBar
@@ -187,6 +189,7 @@ internal fun StreamCapturePanel(
 ) {
     val colors = MaterialTheme.colorScheme
     val levels = LocalLevelColors.current
+    val tour = LocalTour.current
     val (label, tint) = when {
         access?.granted == false -> R.string.stream_access_needed to levels.V
         adbHeld -> R.string.engine_adb_waiting to levels.W
@@ -211,8 +214,7 @@ internal fun StreamCapturePanel(
     InstrumentPanel(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp)) {
         Column(Modifier.fillMaxWidth()) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 9.dp, end = 12.dp, bottom = 9.dp)
-                    .tourTarget("engineStatus"),
+                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 9.dp, end = 12.dp, bottom = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -244,14 +246,16 @@ internal fun StreamCapturePanel(
                     StreamActionButton(
                         icon = if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
                         label = stringResource(if (paused) R.string.resume else R.string.pause),
-                        onClick = onPauseToggle,
-                        modifier = Modifier.tourTarget("pause"),
+                        onClick = {
+                            onPauseToggle()
+                            tour?.complete(if (paused) TourStep.RESUME else TourStep.PAUSE)
+                        },
+                        modifier = Modifier.tourTarget(if (paused) TourStep.RESUME else TourStep.PAUSE),
                     )
                     StreamActionButton(
                         icon = Icons.Default.Save,
                         label = stringResource(R.string.stream_snapshot),
                         onClick = onSave,
-                        modifier = Modifier.tourTarget("scopeActions"),
                     )
                     if (!recording) {
                         Button(onClick = onStartRecording, enabled = access?.granted == true) {
@@ -301,13 +305,12 @@ internal fun StreamTopBar(
             }
         },
         actions = {
-            IconButton(onClick = onSearch, modifier = Modifier.tourTarget("search")) {
+            IconButton(onClick = onSearch) {
                 Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search_hint))
             }
             IconToggleButton(
                 checked = bubbleEnabled,
                 onCheckedChange = { onBubbleToggle() },
-                modifier = Modifier.tourTarget("bubble"),
                 colors = IconButtonDefaults.iconToggleButtonColors(
                     checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -468,7 +471,7 @@ internal fun JumpFabs(
     Column(
         // Clear of the progress rail hugging the right edge, and of the
         // line-count caption that sits at its foot.
-        modifier = Modifier.tourTarget("fab").padding(end = 12.dp, bottom = 22.dp),
+        modifier = Modifier.padding(end = 12.dp, bottom = 22.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         AnimatedVisibility(
@@ -573,8 +576,7 @@ internal fun SelectionBar(
 @Composable
 private fun PausedBanner(incoming: Int, onResume: () -> Unit, showResume: Boolean) {
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, bottom = 4.dp)
-            .tourTarget("pausedBanner"),
+        modifier = Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, bottom = 4.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         shape = MaterialTheme.shapes.medium,
