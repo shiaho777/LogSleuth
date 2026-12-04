@@ -69,7 +69,6 @@ import io.github.shiaho777.logsleuth.app.ui.components.LocalAppIconCache
 import io.github.shiaho777.logsleuth.app.ui.components.SearchField
 import io.github.shiaho777.logsleuth.app.ui.components.levelColor
 import io.github.shiaho777.logsleuth.app.ui.components.onColorFor
-import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentCard
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentTopBar
 
@@ -134,8 +133,7 @@ fun CrashesScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
-                .tourTarget("crashesContent").wrapContentSize(Alignment.TopCenter)
+            Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding().wrapContentSize(Alignment.TopCenter)
                 .widthIn(max = 720.dp).fillMaxSize(),
         ) {
             SearchField(

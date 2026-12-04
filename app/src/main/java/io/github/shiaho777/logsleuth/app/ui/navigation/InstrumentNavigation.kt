@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.shiaho777.logsleuth.app.ui.guide.TourStep
 import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMotion
 import io.github.shiaho777.logsleuth.app.ui.theme.instrumentSurface
@@ -92,7 +93,6 @@ private fun NavigationPlate(
             .padding(horizontal = 10.dp, vertical = 6.dp)
             .widthIn(max = 600.dp)
             .fillMaxWidth()
-            .tourTarget("navBar")
             .instrumentSurface()
             .padding(4.dp)
             .selectionPlate(destinations.size, { position.value }, colors.primaryContainer, 15.dp)
@@ -127,7 +127,7 @@ private fun NavigationTab(
     val colors = MaterialTheme.colorScheme
     val foreground = lerp(colors.onSurfaceVariant, colors.onPrimaryContainer, coverage)
     Column(
-        modifier = modifier
+        modifier = (if (destination.route == Routes.SESSIONS) modifier.tourTarget(TourStep.SESSIONS) else modifier)
             .heightIn(min = 52.dp)
             .clip(MaterialTheme.shapes.medium)
             .selectable(selected = selected, role = Role.Tab, onClick = onSelect)

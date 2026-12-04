@@ -38,7 +38,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.core.logcat.AccessKind
-import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentTopBar
 
 internal enum class SettingsPage(
@@ -67,7 +66,6 @@ internal fun SettingsScreen(
 
     SettingsScaffold(
         title = stringResource(R.string.settings_title),
-        modifier = Modifier.tourTarget("settingsContent"),
     ) {
         SettingsGroup(R.string.settings_group_diagnostics) {
             SettingsPanel {

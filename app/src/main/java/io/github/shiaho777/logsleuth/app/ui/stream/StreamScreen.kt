@@ -28,7 +28,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -68,8 +67,6 @@ import io.github.shiaho777.logsleuth.app.core.logcat.LogcatEntry
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyFilterActions
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyState
 import io.github.shiaho777.logsleuth.app.ui.components.FilterBar
-import io.github.shiaho777.logsleuth.app.ui.guide.LocalTourController
-import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import io.github.shiaho777.logsleuth.app.ui.filters.FilterEditorDialog
 import io.github.shiaho777.logsleuth.app.ui.components.LogEntryDetail
 import io.github.shiaho777.logsleuth.app.ui.components.LogRow
@@ -177,129 +174,12 @@ fun StreamScreen(
     // Clear / save scope picker — one shared dialog, two actions.
     var scopeDialog by remember { mutableStateOf<ScopeAction?>(null) }
     var scopeGroups by remember { mutableStateOf<List<AppLogGroup>?>(null) }
-    // Tour demo opens the picker straight into per-app mode.
-    var scopeStartPerApp by remember { mutableStateOf(false) }
-    // True while the picker on screen was opened by the tour — dismiss or
-    // confirm then means "done looking" and moves the beat forward, and
-    // confirm never mutates the buffer during the demo. Cleared on every
-    // close path so a later user-opened dialog behaves normally.
-    var scopeByTour by remember { mutableStateOf(false) }
     LaunchedEffect(ui.remoteEndpoint) {
         scopeDialog = null
         scopeGroups = null
     }
     LaunchedEffect(scopeDialog) {
         scopeGroups = if (scopeDialog == null) null else viewModel.appGroups()
-    }
-
-    // Coach-mark hooks: the tour overlay fires these to demo features
-    // live — pause for real, open the search bar, pop the scope dialog,
-    // nudge the list so the jump FABs appear. Each "off" action only
-    // undoes what its "on" partner actually did, so pre-existing user
-    // state (e.g. already paused) is preserved.
-    val tour = LocalTourController.current
-    DisposableEffect(Unit) {
-        var pausedByTour = false
-        var searchByTour = false
-        tour.actions["pauseOn"] = {
-            if (!viewModel.ui.value.paused) {
-                viewModel.setPaused(true)
-                pausedByTour = true
-            }
-        }
-        tour.actions["pauseOff"] = {
-            if (pausedByTour) viewModel.setPaused(false)
-        }
-        var selectedByTour = false
-        var peekedByTour = false
-        tour.actions["searchOpen"] = {
-            if (!viewModel.ui.value.searching) {
-                viewModel.setSearching(true)
-                // Type a real query so hits and the jump buttons light up —
-                // "logsleuth" always matches our own lines in the buffer.
-                viewModel.setSearchQuery("logsleuth")
-                searchByTour = true
-            }
-        }
-        tour.actions["searchClose"] = {
-            if (searchByTour) {
-                viewModel.setSearchQuery("")
-                viewModel.setSearching(false)
-            }
-        }
-        tour.actions["scopeOpenPerApp"] = {
-            if (scopeDialog == null) {
-                scopeStartPerApp = true
-                scopeDialog = ScopeAction.CLEAR
-                scopeByTour = true
-            }
-        }
-        tour.actions["scopeClose"] = {
-            if (scopeByTour) {
-                scopeByTour = false
-                scopeDialog = null
-                scopeStartPerApp = false
-            }
-        }
-        tour.actions["selectDemo"] = {
-            val visible = viewModel.entries
-            if (visible.size > 4 && !selecting) {
-                val i = (listState.firstVisibleItemIndex + 1)
-                    .coerceIn(0, visible.size - 3)
-                selAnchor = visible[i].seq
-                selEnd = visible[i + 2].seq
-                selectedByTour = true
-            }
-        }
-        tour.actions["selectOff"] = {
-            if (selectedByTour) {
-                selAnchor = -1L
-                selEnd = -1L
-            }
-        }
-        tour.actions["fabPeek"] = {
-            if (viewModel.entries.isNotEmpty()) {
-                followTail = false
-                peekedByTour = true
-                scope.launch { listState.scroll { scrollBy(600f) } }
-            }
-        }
-        tour.actions["fabBack"] = {
-            if (peekedByTour) {
-                followTail = true
-                scope.launch {
-                    listState.scrollToItem(
-                        viewModel.entries.lastIndex.coerceAtLeast(0),
-                    )
-                }
-            }
-        }
-        // Skip at ANY step must undo whatever the tour turned on —
-        // per-step leave actions only fire for the step being left.
-        tour.actions["leave.stream"] = {
-            if (pausedByTour) viewModel.setPaused(false)
-            if (searchByTour) {
-                viewModel.setSearchQuery("")
-                viewModel.setSearching(false)
-            }
-            if (scopeByTour) {
-                scopeByTour = false
-                scopeDialog = null
-                scopeStartPerApp = false
-            }
-            if (selectedByTour) {
-                selAnchor = -1L
-                selEnd = -1L
-            }
-            if (peekedByTour) followTail = true
-        }
-        onDispose {
-            listOf(
-                "pauseOn", "pauseOff", "searchOpen", "searchClose",
-                "scopeOpenPerApp", "scopeClose", "selectDemo", "selectOff",
-                "fabPeek", "fabBack", "leave.stream",
-            ).forEach { tour.actions.remove(it) }
-        }
     }
 
     val startRecordingFailed = stringResource(R.string.recording_start_failed)
@@ -315,20 +195,18 @@ fun StreamScreen(
     Scaffold(
         topBar = {
             if (ui.searching) {
-                Box(Modifier.tourTarget("searchBar")) {
-                    SearchTopBar(
-                        query = ui.searchQuery,
-                        hits = ui.searchHits.size,
-                        hitIndex = ui.searchHitIndex,
-                        pending = ui.searchPending,
-                        caseSensitive = ui.searchCaseSensitive,
-                        onQueryChange = viewModel::setSearchQuery,
-                        onCaseSensitiveChange = viewModel::setSearchCaseSensitive,
-                        onPrev = { viewModel.nextSearchHit(-1) },
-                        onNext = { viewModel.nextSearchHit(1) },
-                        onClose = { viewModel.setSearching(false) },
-                    )
-                }
+                SearchTopBar(
+                    query = ui.searchQuery,
+                    hits = ui.searchHits.size,
+                    hitIndex = ui.searchHitIndex,
+                    pending = ui.searchPending,
+                    caseSensitive = ui.searchCaseSensitive,
+                    onQueryChange = viewModel::setSearchQuery,
+                    onCaseSensitiveChange = viewModel::setSearchCaseSensitive,
+                    onPrev = { viewModel.nextSearchHit(-1) },
+                    onNext = { viewModel.nextSearchHit(1) },
+                    onClose = { viewModel.setSearching(false) },
+                )
             } else {
                 StreamTopBar(
                     bubbleEnabled = ui.bubbleEnabled,
@@ -404,19 +282,17 @@ fun StreamScreen(
                 )
             }
 
-            Box(Modifier.tourTarget("filterBar")) {
-                FilterBar(
-                    filter = ui.filter,
-                    regexInvalid = ui.regexInvalid,
-                    apps = ui.apps,
-                    presets = ui.presets,
-                    onFilterChange = viewModel::setFilter,
-                    onSavePreset = viewModel::savePreset,
-                    onApplyPreset = viewModel::applyPreset,
-                    onDisableRule = { viewModel.setRuleEnabled(it, false) },
-                    onManageFilters = { onNavigate(Routes.FILTERS) },
-                )
-            }
+            FilterBar(
+                filter = ui.filter,
+                regexInvalid = ui.regexInvalid,
+                apps = ui.apps,
+                presets = ui.presets,
+                onFilterChange = viewModel::setFilter,
+                onSavePreset = viewModel::savePreset,
+                onApplyPreset = viewModel::applyPreset,
+                onDisableRule = { viewModel.setRuleEnabled(it, false) },
+                onManageFilters = { onNavigate(Routes.FILTERS) },
+            )
 
             StreamListPane(
                 ui = ui,
@@ -540,36 +416,9 @@ fun StreamScreen(
                 MaterialTheme.colorScheme.primary
             },
             groups = scopeGroups,
-            initialPerApp = scopeStartPerApp,
-            // Step 10 hides the overlay card, and this Dialog's own window
-            // covers the scrim anyway — the only place tour chrome can
-            // show is inside the demo dialog itself.
-            tourCaption = if (scopeByTour) {
-                stringResource(
-                    R.string.tour_scope_demo_caption,
-                    tour.stepIndex + 1,
-                    tour.stepCount,
-                )
-            } else {
-                null
-            },
-            onDismiss = {
-                // A tour-opened demo dialog that the user closes counts
-                // as "next step" — the dialog window eats the tap that
-                // dismissed it, so without this nudge the beat looks dead.
-                if (scopeByTour) tour.fire("nextStep")
-                scopeByTour = false
-                scopeDialog = null
-                scopeStartPerApp = false
-            },
+            onDismiss = { scopeDialog = null },
             onConfirm = { uids ->
-                val tourDemo = scopeByTour
-                scopeByTour = false
-                if (tourDemo) {
-                    // Demo mode: closing the picker advances the tour;
-                    // it must never actually wipe or save the buffer.
-                    tour.fire("nextStep")
-                } else if (action == ScopeAction.CLEAR) {
+                if (action == ScopeAction.CLEAR) {
                     if (uids == null) viewModel.clear() else viewModel.clearApps(uids)
                 } else {
                     viewModel.saveToSession(uids) { result ->
@@ -577,7 +426,6 @@ fun StreamScreen(
                     }
                 }
                 scopeDialog = null
-                scopeStartPerApp = false
             },
         )
     }
@@ -791,8 +639,7 @@ private fun StreamListPane(
                 onClear = onClearSelection,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(start = 8.dp, end = 22.dp, bottom = 10.dp)
-                    .tourTarget("selectionBar"),
+                    .padding(start = 8.dp, end = 22.dp, bottom = 10.dp),
             )
         }
         if (entries.isNotEmpty()) StreamListFooter(entries.size)

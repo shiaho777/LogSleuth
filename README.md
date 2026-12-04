@@ -19,7 +19,7 @@
 
 LogSleuth runs on **Android 8.0 (API 26) and newer**. For a regular installation, download the `LogSleuth-*.APK` asset from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest).
 
-See [what changed in 0.5.0](docs/releases/v0.5.0.md), including how to migrate an existing Termux MCP client.
+Try the hands-on crash investigation tour from the welcome screen. [What changed in 0.5.1](docs/releases/v0.5.1.md)
 
 ## Screenshots
 
@@ -85,7 +85,7 @@ maven { url = uri("https://shiaho777.github.io/LogSleuth/maven/") }
 Add the SDK to your app module’s dependencies.
 
 ```kotlin
-implementation("io.github.shiaho777.logsleuth:logsleuth-sdk:0.5.0")
+implementation("io.github.shiaho777.logsleuth:logsleuth-sdk:0.5.1")
 ```
 
 The Maven archive is also available on [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest). See the [sample app](sample/) for a complete integration.
