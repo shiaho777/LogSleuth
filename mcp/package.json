@@ -1,6 +1,6 @@
 {
   "name": "logsleuth-mcp",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "description": "On-device MCP bridge for the LogSleuth Android viewer",
   "license": "Apache-2.0",
   "type": "module",

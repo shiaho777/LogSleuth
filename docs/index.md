@@ -52,6 +52,8 @@ opens those zips directly.
 
 ## Install
 
+See the [0.5.0 release notes](/releases/v0.5.0) for changes since 0.4.4 and MCP upgrade instructions.
+
 [Download the APK from GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest). F-Droid and Google Play distribution are planned.
 
 ## Community

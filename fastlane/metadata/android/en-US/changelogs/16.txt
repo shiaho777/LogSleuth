@@ -1,0 +1,9 @@
+Added
+• Connect a local MCP client with a URL from Settings. Termux stdio users can upgrade the bridge and set LOGSLEUTH_MCP_URL.
+• Preview log fields and timestamps in Settings.
+
+Improved
+• Capture controls, filters, session replay and crash search share a clearer layout. Setup shows the status of each access method.
+
+Fixed
+• Automation rule drafts survive rotation. Remote ADB settings catch invalid ports before saving.
