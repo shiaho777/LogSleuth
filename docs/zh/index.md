@@ -50,6 +50,8 @@ features:
 
 ## 安装
 
+[0.5.0 更新内容](/releases/v0.5.0#更新内容)列出了从 0.4.4 以来的改动，以及旧版 MCP 客户端的升级方法。
+
 从 [GitHub Releases 下载 APK](https://github.com/shiaho777/LogSleuth/releases/latest)。F-Droid 和 Google Play 上架仍在计划中。
 
 ## 社区
