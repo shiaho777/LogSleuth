@@ -19,7 +19,7 @@
 
 LogSleuth 支持 **Android 8.0（API 26）及以上**。日常使用从 [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) 下载名为 `LogSleuth-*.APK` 的安装包。
 
-[查看 0.5.0 更新内容](docs/releases/v0.5.0.md#更新内容)，包括旧版 Termux MCP 客户端的迁移方法。
+在欢迎页打开「使用引导」，跟着高亮控件亲手排查一次崩溃。[查看 0.5.1 更新内容](docs/releases/v0.5.1.md#更新内容)
 
 ## 截图
 
@@ -85,7 +85,7 @@ maven { url = uri("https://shiaho777.github.io/LogSleuth/maven/") }
 在应用模块中添加 SDK 依赖。
 
 ```kotlin
-implementation("io.github.shiaho777.logsleuth:logsleuth-sdk:0.5.0")
+implementation("io.github.shiaho777.logsleuth:logsleuth-sdk:0.5.1")
 ```
 
 也可从 [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) 下载 Maven 归档包。完整接入流程见[示例应用](sample/)。
