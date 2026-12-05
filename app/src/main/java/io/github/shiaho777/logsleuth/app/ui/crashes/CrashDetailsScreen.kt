@@ -78,9 +78,6 @@ import io.github.shiaho777.logsleuth.app.data.db.CrashEventEntity
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyState
 import io.github.shiaho777.logsleuth.app.ui.components.LocalAppIconCache
 import io.github.shiaho777.logsleuth.app.ui.components.SearchInputBar
-import io.github.shiaho777.logsleuth.app.ui.guide.LocalTour
-import io.github.shiaho777.logsleuth.app.ui.guide.TourStep
-import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentPanel
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentTopBar
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthGraphic
@@ -263,7 +260,6 @@ fun CrashDetailsScreen(
                 }
                 CrashLogText(
                     text = crash.snippet,
-                    locateFrame = LocalTour.current?.step == TourStep.RESULT,
                     ranges = ui.searchRanges,
                     currentHit = currentHit?.takeIf { it.section == CrashSearchSection.SNIPPET },
                     wrap = ui.wrap,
@@ -336,8 +332,6 @@ private fun CrashIdentity(crash: CrashEventEntity) {
     }
 }
 
-private val frameLocation = Regex("""\(([\w.$-]+\.(?:kt|java):\d+)\)""")
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CrashLogText(
@@ -346,19 +340,9 @@ private fun CrashLogText(
     currentHit: CrashSearchHit?,
     wrap: Boolean,
     fontSize: TextUnit,
-    locateFrame: Boolean = false,
 ) {
     val requester = remember { BringIntoViewRequester() }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val frame = remember(locateFrame, text, layout) {
-        val result = layout
-        if (!locateFrame || result == null || result.layoutInput.text.text != text) null else {
-            frameLocation.find(text)?.groups?.get(1)?.range?.let { range ->
-                result.getPathForRange(range.first, range.last + 1).getBounds()
-            }
-        }
-    }
-    LaunchedEffect(frame) { if (frame != null) requester.bringIntoView(frame) }
     val currentRange = currentHit?.range
     LaunchedEffect(currentRange, layout, text) {
         val range = currentRange ?: return@LaunchedEffect
@@ -380,8 +364,7 @@ private fun CrashLogText(
                 onTextLayout = { layout = it },
                 modifier = Modifier
                     .then(if (wrap) Modifier.fillMaxWidth() else Modifier.horizontalScroll(hScroll))
-                    .bringIntoViewRequester(requester)
-                    .then(if (locateFrame) Modifier.tourTarget(TourStep.RESULT, frame) else Modifier),
+                    .bringIntoViewRequester(requester),
             )
         }
     }

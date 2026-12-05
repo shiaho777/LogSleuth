@@ -50,9 +50,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,6 +83,8 @@ import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.core.apps.AppChoice
 import io.github.shiaho777.logsleuth.app.core.export.SessionExporter
 import io.github.shiaho777.logsleuth.app.ui.components.LocalAppIconCache
+import io.github.shiaho777.logsleuth.app.ui.guide.LocalTourController
+import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import kotlinx.coroutines.launch
 import io.github.shiaho777.logsleuth.app.ui.components.SearchField
 import io.github.shiaho777.logsleuth.app.ui.theme.InstrumentPanel
@@ -108,6 +112,31 @@ fun ReportScreen(
     val shareFailedMsg = stringResource(R.string.share_failed)
     val launchFailedMsg = stringResource(R.string.report_open_target_failed)
 
+    // Tour hook: the overlay picks the first app and steps the wizard
+    // forward so the user sees the reproduce stage, then backs out.
+    val tour = LocalTourController.current
+    DisposableEffect(Unit) {
+        var steppedByTour = false
+        tour.actions["reportDemo"] = {
+            val s = viewModel.ui.value
+            if (s.step == 1 && s.selectedApp == null && s.apps.isNotEmpty()) {
+                viewModel.selectApp(s.apps.first())
+                viewModel.nextStep()
+                steppedByTour = true
+            }
+        }
+        tour.actions["reportUndemo"] = {
+            if (steppedByTour) viewModel.prevStep()
+        }
+        tour.actions["leave.report"] = {
+            if (steppedByTour) viewModel.prevStep()
+        }
+        onDispose {
+            listOf("reportDemo", "reportUndemo", "leave.report")
+                .forEach { tour.actions.remove(it) }
+        }
+    }
+
     Scaffold(
         topBar = {
             InstrumentTopBar(title = { Text(stringResource(R.string.nav_report)) })
@@ -120,6 +149,7 @@ fun ReportScreen(
                 .padding(padding)
                 .consumeWindowInsets(padding)
                 .imePadding()
+                .tourTarget("reportContent")
                 .wrapContentSize(Alignment.TopCenter)
                 .widthIn(max = 720.dp)
                 .fillMaxSize()

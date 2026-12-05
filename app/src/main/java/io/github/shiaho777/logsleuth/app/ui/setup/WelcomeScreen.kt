@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,9 +28,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,7 +55,6 @@ import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMark
 fun WelcomeScreen(
     onOpenSession: (Long) -> Unit,
     onOpenSetup: () -> Unit,
-    onOpenGuide: () -> Unit,
     onOpenSessions: () -> Unit,
     viewModel: WelcomeViewModel = hiltViewModel(),
 ) {
@@ -107,21 +104,14 @@ fun WelcomeScreen(
                         )
                         SleuthGraphic(R.drawable.sleuth_welcome, Modifier.size(72.dp))
                     }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = viewModel::openExample,
-                            enabled = !state.opening,
-                            modifier = Modifier.heightIn(min = 48.dp),
-                        ) {
-                            Icon(Icons.AutoMirrored.Outlined.Article, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.welcome_example))
-                        }
-                        TextButton(
-                            onClick = onOpenGuide,
-                            enabled = !state.opening,
-                            modifier = Modifier.heightIn(min = 48.dp),
-                        ) { Text(stringResource(R.string.tour_title)) }
+                    Button(
+                        onClick = viewModel::openExample,
+                        enabled = !state.opening,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Icon(Icons.AutoMirrored.Outlined.Article, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.welcome_example))
                     }
                 }
             }
