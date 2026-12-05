@@ -67,9 +67,6 @@ import io.github.shiaho777.logsleuth.app.core.export.SessionExporter
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyFilterActions
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyState
 import io.github.shiaho777.logsleuth.app.core.filter.LogFilter
-import io.github.shiaho777.logsleuth.app.ui.guide.LocalTour
-import io.github.shiaho777.logsleuth.app.ui.guide.TourStep
-import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import io.github.shiaho777.logsleuth.app.ui.navigation.LocalSharedTransitionScope
 import kotlinx.coroutines.launch
 import io.github.shiaho777.logsleuth.app.ui.components.FilterBar
@@ -96,7 +93,6 @@ fun SessionDetailScreen(
     onOpenCrash: (Long) -> Unit = {},
     viewModel: SessionDetailViewModel = hiltViewModel(),
 ) {
-    val tour = LocalTour.current
     val sharedScope = LocalSharedTransitionScope.current
     val ui by viewModel.ui.collectAsState()
     val listState = rememberLazyListState()
@@ -119,23 +115,6 @@ fun SessionDetailScreen(
         if (pagerState.settledPage != 0 && viewModel.ui.value.searching) {
             keyboard?.hide()
             viewModel.setSearching(false)
-        }
-    }
-
-    LaunchedEffect(tour?.step, pagerState.settledPage, ui.session, ui.loading, ui.bookmarks.size, ui.crashes.size) {
-        if (ui.session?.accessKind != EXAMPLE_SESSION_KIND || ui.loading) return@LaunchedEffect
-        when (pagerState.settledPage) {
-            2 -> {
-                tour?.complete(TourStep.BOOKMARKS)
-                if (ui.bookmarks.isEmpty()) tour?.complete(TourStep.JUMP)
-            }
-            1 -> {
-                tour?.complete(TourStep.CRASHES)
-                if (ui.crashes.isEmpty()) {
-                    tour?.complete(TourStep.OPEN_CRASH)
-                    tour?.explain(TourStep.RESULT, R.string.crashes_empty)
-                }
-            }
         }
     }
 
@@ -235,13 +214,6 @@ fun SessionDetailScreen(
                     stringResource(R.string.tab_crashes, ui.crashes.size),
                     stringResource(R.string.tab_bookmarks, ui.bookmarks.size),
                 ),
-                tabModifier = { index ->
-                    when (index) {
-                        1 -> Modifier.tourTarget(TourStep.CRASHES)
-                        2 -> Modifier.tourTarget(TourStep.BOOKMARKS)
-                        else -> Modifier
-                    }
-                },
             )
 
             HorizontalPager(
@@ -314,11 +286,8 @@ fun SessionDetailScreen(
                             items(ui.crashes.size, key = { ui.crashes[it].id }) { i ->
                                 CrashCard(
                                     ui.crashes[i],
-                                    onOpen = {
-                                        tour?.complete(TourStep.OPEN_CRASH)
-                                        onOpenCrash(ui.crashes[i].id)
-                                    },
-                                    modifier = if (i == 0) Modifier.animateItem().tourTarget(TourStep.OPEN_CRASH) else Modifier.animateItem(),
+                                    onOpen = { onOpenCrash(ui.crashes[i].id) },
+                                    modifier = Modifier.animateItem(),
                                 )
                             }
                         }
@@ -348,22 +317,18 @@ fun SessionDetailScreen(
                                         },
                                         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
                                         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                                        modifier = (if (index == 0) Modifier.tourTarget(TourStep.JUMP) else Modifier).clickable(onClickLabel = jumpLabel) {
+                                        modifier = Modifier.clickable(onClickLabel = jumpLabel) {
                                             scope.launch {
                                                 val seq = viewModel.bookmarkLine(bookmark)
                                                 val entries = viewModel.ui.value.entries
                                                 val line = seq?.let { entries.binarySearchBy(it) { row -> row.seq } } ?: -1
                                                 if (line < 0) {
-                                                    if (tour?.step == TourStep.JUMP) {
-                                                        tour.complete(TourStep.JUMP)
-                                                        tour.explain(TourStep.CRASHES, R.string.tour_bookmark_hidden)
-                                                    } else snackbar.showSnackbar(noBookmarkLog)
+                                                    snackbar.showSnackbar(noBookmarkLog)
                                                 } else {
                                                     viewModel.setSearching(false)
                                                     bookmarkedLine = seq
                                                     listState.requestScrollToItem(line)
                                                     pagerState.animateScrollToPage(0, animationSpec = SleuthMotion.spatial())
-                                                    tour?.complete(TourStep.JUMP)
                                                 }
                                             }
                                         },

@@ -35,7 +35,6 @@ internal fun SpringPagerTabs(
     pager: PagerState,
     labels: List<String>,
     modifier: Modifier = Modifier,
-    tabModifier: @Composable (Int) -> Modifier = { Modifier },
 ) {
     val colors = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
@@ -56,7 +55,7 @@ internal fun SpringPagerTabs(
                 }
             }
             Box(
-                Modifier.weight(1f).heightIn(min = 48.dp).then(tabModifier(index)).clip(MaterialTheme.shapes.medium)
+                Modifier.weight(1f).heightIn(min = 48.dp).clip(MaterialTheme.shapes.medium)
                     .selectable(
                         selected = pager.currentPage == index,
                         role = Role.Tab,

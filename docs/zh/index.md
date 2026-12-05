@@ -50,7 +50,7 @@ features:
 
 ## 安装
 
-跟随操作引导，从暂停实时日志一路找到示例崩溃对应的源码行。[查看 0.5.1 更新内容](/releases/v0.5.1#更新内容)。
+[0.5.0 更新内容](/releases/v0.5.0#更新内容)列出了从 0.4.4 以来的改动，以及旧版 MCP 客户端的升级方法。
 
 从 [GitHub Releases 下载 APK](https://github.com/shiaho777/LogSleuth/releases/latest)。F-Droid 和 Google Play 上架仍在计划中。
 

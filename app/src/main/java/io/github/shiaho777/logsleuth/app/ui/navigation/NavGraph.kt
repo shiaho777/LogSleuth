@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
+
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -21,10 +22,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -45,10 +45,9 @@ import io.github.shiaho777.logsleuth.app.ui.crashes.AppCrashesScreen
 import io.github.shiaho777.logsleuth.app.ui.crashes.CrashDetailsScreen
 import io.github.shiaho777.logsleuth.app.ui.crashes.CrashesScreen
 import io.github.shiaho777.logsleuth.app.ui.filters.FiltersScreen
-import io.github.shiaho777.logsleuth.app.ui.guide.LocalTour
+import io.github.shiaho777.logsleuth.app.ui.guide.LocalTourController
 import io.github.shiaho777.logsleuth.app.ui.guide.TourController
 import io.github.shiaho777.logsleuth.app.ui.guide.TourOverlay
-import io.github.shiaho777.logsleuth.app.ui.guide.TourStep
 import io.github.shiaho777.logsleuth.app.ui.report.ReportScreen
 import io.github.shiaho777.logsleuth.app.ui.sessiondetail.SessionDetailScreen
 import io.github.shiaho777.logsleuth.app.ui.sessions.SessionsScreen
@@ -120,54 +119,20 @@ fun LogSleuthNavHost(
     navController: NavHostController,
     startDestination: String,
 ) {
-    val tour = rememberSaveable(saver = TourController.Saver) { TourController("") }
-    fun openGuide() {
-        val origin = navController.currentDestination?.route ?: return
-        tour.start(origin)
-        navController.navigate(Routes.STREAM)
-    }
-    fun exitGuide() {
-        navController.popBackStack(tour.origin, inclusive = false)
-        tour.stop()
-    }
-    CompositionLocalProvider(LocalTour provides tour.takeIf { it.step != null }) {
-        Box(Modifier.fillMaxSize()) {
-            AppScaffold(navController, startDestination, tour, ::openGuide)
-            TourOverlay(tour, ::exitGuide)
-        }
-    }
-}
-
-@Composable
-private fun AppScaffold(
-    navController: NavHostController,
-    startDestination: String,
-    tour: TourController,
-    onOpenGuide: () -> Unit,
-) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    LaunchedEffect(backStackEntry) {
-        val step = tour.step ?: return@LaunchedEffect
-        val route = navController.currentDestination?.route ?: return@LaunchedEffect
-        val expected = when (step) {
-            TourStep.PAUSE, TourStep.RESUME, TourStep.FILTER, TourStep.SESSIONS -> route == Routes.STREAM
-            TourStep.SAMPLE -> route == Routes.SESSIONS
-            TourStep.BOOKMARKS, TourStep.JUMP, TourStep.CRASHES, TourStep.OPEN_CRASH -> route == Routes.SESSION_DETAIL
-            TourStep.RESULT -> route == Routes.CRASH_DETAIL || route == Routes.SESSION_DETAIL
-        }
-        if (!expected) {
-            if (route == Routes.STREAM || route == Routes.SESSIONS || route == Routes.SESSION_DETAIL) {
-                navController.popBackStack(tour.origin, inclusive = false)
-            }
-            tour.stop()
-        }
-    }
     val layoutSign = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
     val tabTravel = with(LocalDensity.current) { 48.dp.roundToPx() } * layoutSign
     val pageTravel = with(LocalDensity.current) { 32.dp.roundToPx() } * layoutSign
 
-    Scaffold(
+    // Coach-mark tour: one controller for the whole graph. Screens mark
+    // their highlight elements with Modifier.tourTarget; the overlay sits
+    // above everything (nav bar included) inside this Box.
+    val tour = remember { TourController() }
+
+    CompositionLocalProvider(LocalTourController provides tour) {
+        Box(Modifier.fillMaxSize()) {
+            Scaffold(
         // Exclude the status-bar inset: screens' TopAppBar consumes it
         // itself — applying it here too produced a double-height top gap.
         // Keep horizontal (cutouts) and bottom (gesture bar on screens
@@ -177,11 +142,7 @@ private fun AppScaffold(
         ),
         bottomBar = {
             InstrumentNavigation(topLevelDestinations, currentRoute ?: startDestination) { destination ->
-                if (tour.step == null) navController.openTab(destination.route)
-                else if (tour.step == TourStep.SESSIONS && destination.route == Routes.SESSIONS) {
-                    tour.complete(TourStep.SESSIONS)
-                    navController.navigate(Routes.SESSIONS)
-                }
+                navController.openTab(destination.route)
             }
         },
     ) { padding ->
@@ -208,7 +169,6 @@ private fun AppScaffold(
                                 navController.navigate(Routes.SESSIONS)
                                 navController.navigate(Routes.sessionDetail(id))
                             },
-                            onOpenGuide = onOpenGuide,
                             onOpenSetup = { navController.navigate(Routes.SETUP) },
                             onOpenSessions = { navController.navigate(Routes.SESSIONS) },
                         )
@@ -310,11 +270,31 @@ private fun AppScaffold(
                                 onOpenSetup = { navController.navigate(Routes.SETUP) },
                                 onOpenAutomation = { navController.navigate(Routes.AUTOMATION) },
                                 onOpenWelcome = { navController.navigate(Routes.WELCOME) },
-                                onOpenGuide = onOpenGuide,
+                                onOpenGuide = {
+                                    navController.navigate(Routes.STREAM) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = false
+                                        }
+                                        launchSingleTop = true
+                                    }
+                                    tour.start()
+                                },
                             )
                         }
                     }
                 }
+            }
+        }
+    }
+
+            // Coach-mark overlay — above the whole Scaffold, nav bar
+            // included, so targets anywhere can be highlighted.
+            if (tour.active) {
+                TourOverlay(
+                    controller = tour,
+                    onNavigate = navController::openTab,
+                    onFinished = tour::stop,
+                )
             }
         }
     }

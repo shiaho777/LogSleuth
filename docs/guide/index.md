@@ -38,7 +38,7 @@ background. See [Log access](/guide/log-access).
 
 ## Take the tour
 
-Start **Guided tour** on the welcome screen, or choose **Settings → About → Replay guided tour**. Tap each highlighted control in the app to pause and resume live logs, expand the filters and open **Sessions**. Open the sample report, follow its bookmark back to the logs and inspect the crash stack. You can exit at any step to return to where you started. The sample works without device log access.
+From **Settings → About**, replay the guided tour to try the live controls.
 
 ## Reading the list
 

@@ -1,8 +1,0 @@
-Added
-• Start the guided tour from Welcome or open the sample crash report directly from Sessions.
-
-Improved
-• Tap the real controls to pause logs, expand filters, follow a bookmark and locate the source line in a crash.
-
-Fixed
-• Rotation keeps your place. Exiting the tour returns to the screen that opened it.
