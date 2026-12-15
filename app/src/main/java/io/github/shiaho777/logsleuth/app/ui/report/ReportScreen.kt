@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BugReport
@@ -79,6 +81,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.core.apps.AppChoice
 import io.github.shiaho777.logsleuth.app.core.export.SessionExporter
@@ -107,6 +111,7 @@ fun ReportScreen(
     viewModel: ReportViewModel = hiltViewModel(),
 ) {
     val ui by viewModel.ui.collectAsState()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshApps() }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val shareFailedMsg = stringResource(R.string.share_failed)
@@ -299,6 +304,11 @@ private fun androidx.compose.foundation.layout.ColumnScope.StepPickApp(
                     modifier = Modifier.padding(16.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+        if (!ui.appsLoading && query.isBlank() && ui.recentApps.isNotEmpty()) {
+            item(key = "recent-apps") {
+                RecentAppRow(ui.recentApps, ui.selectedApp, ui.sourceEndpoint == null, onSelect)
             }
         }
         items(filtered.size, key = { filtered[it].packageName }) { i ->
@@ -573,6 +583,60 @@ private fun ReportNotice(text: String, action: String, onAction: () -> Unit) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
             Text(text, style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = onAction) { Text(action) }
+        }
+    }
+}
+
+@Composable
+private fun RecentAppRow(
+    apps: List<AppChoice>,
+    selectedApp: AppChoice?,
+    local: Boolean,
+    onSelect: (AppChoice) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                stringResource(R.string.report_recent_apps),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (selectedApp != null && selectedApp in apps) {
+                Text(
+                    selectedApp.label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(apps, key = { it.packageName }) { app ->
+                val selected = app == selectedApp
+                val shape = MaterialTheme.shapes.large
+                val colors = MaterialTheme.colorScheme
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(shape)
+                        .background(if (selected) colors.primaryContainer else colors.surfaceContainerLow)
+                        .border(1.dp, if (selected) colors.primary else colors.outlineVariant, shape)
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(app) })
+                        .semantics { contentDescription = if (local) "${app.label}, ${app.packageName}" else app.packageName },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (local) {
+                        ReportAppIcon(app, local = true)
+                    } else {
+                        Text(
+                            app.packageName.substringAfterLast('.').take(2).uppercase(),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.onSurface,
+                        )
+                    }
+                }
+            }
         }
     }
 }

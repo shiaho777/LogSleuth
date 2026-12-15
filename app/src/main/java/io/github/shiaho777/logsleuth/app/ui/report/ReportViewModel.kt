@@ -14,11 +14,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.shiaho777.logsleuth.app.core.apps.AppChoice
 import io.github.shiaho777.logsleuth.app.core.apps.InstalledApps
+import io.github.shiaho777.logsleuth.app.core.apps.RecentReportApps
 import io.github.shiaho777.logsleuth.app.core.export.SessionExporter
 import io.github.shiaho777.logsleuth.app.core.filter.LogFilter
 import io.github.shiaho777.logsleuth.app.core.logcat.LogcatEngine
 import io.github.shiaho777.logsleuth.app.data.db.SessionDao
 import io.github.shiaho777.logsleuth.app.data.db.SessionEntity
+import io.github.shiaho777.logsleuth.app.data.prefs.SettingsRepository
 import io.github.shiaho777.logsleuth.app.service.RecordService
 import io.github.shiaho777.logsleuth.app.service.RecordingManager
 import io.github.shiaho777.logsleuth.app.service.RecordingState
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -37,6 +40,7 @@ import kotlinx.coroutines.launch
 data class ReportUiState(
     val step: Int = 1,
     val apps: List<AppChoice> = emptyList(),
+    val recentApps: List<AppChoice> = emptyList(),
     val selectedApp: AppChoice? = null,
     val hasAccess: Boolean = false,
     val appsLoading: Boolean = true,
@@ -56,6 +60,7 @@ data class ReportUiState(
 class ReportViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val installedApps: InstalledApps,
+    private val settingsRepository: SettingsRepository,
     private val recordingManager: RecordingManager,
     private val engine: LogcatEngine,
     private val sessionDao: SessionDao,
@@ -65,6 +70,7 @@ class ReportViewModel @Inject constructor(
     private val _ui = MutableStateFlow(ReportUiState())
     val ui: StateFlow<ReportUiState> = _ui.asStateFlow()
 
+    private val appRefresh = MutableStateFlow(0)
     private var requestId: String? = null
     private var stopRequested = false
     private var selectedEndpoint: String? = null
@@ -74,13 +80,32 @@ class ReportViewModel @Inject constructor(
             engine.access.collect { access -> _ui.update { it.copy(hasAccess = access.granted) } }
         }
         viewModelScope.launch {
-            engine.access.map { it.remoteEndpoint }.distinctUntilChanged().collectLatest { endpoint ->
-                _ui.update { state ->
-                    if (requestId != null || state.finishedSession != null) state.copy(appsLoading = true)
-                    else state.copy(apps = emptyList(), selectedApp = null, step = 1, appsLoading = true)
+            val source = engine.access.map { it.remoteEndpoint }.distinctUntilChanged()
+            source.combine(appRefresh) { endpoint, _ -> endpoint }.collectLatest { endpoint ->
+                if (endpoint != _ui.value.sourceEndpoint) {
+                    _ui.update { state ->
+                        val loading = state.copy(apps = emptyList(), recentApps = emptyList(), appsLoading = true)
+                        if (requestId != null || state.finishedSession != null) loading
+                        else loading.copy(selectedApp = null, step = 1)
+                    }
                 }
-                val apps = installedApps.loadForCapture(endpoint?.let(engine::remotePackages))
-                _ui.update { it.copy(apps = apps, appsLoading = false, sourceEndpoint = endpoint) }
+                val apps = if (endpoint == null) installedApps.load(refresh = true)
+                else installedApps.loadForCapture(engine.remotePackages(endpoint))
+                settingsRepository.recentReportApps(endpoint).distinctUntilChanged().collect { history ->
+                    val recent = RecentReportApps.resolve(history, apps)
+                    _ui.update { state ->
+                        val selected = if (state.step == 1) {
+                            apps.find { it.packageName == state.selectedApp?.packageName }
+                        } else state.selectedApp
+                        state.copy(
+                            apps = apps,
+                            recentApps = recent,
+                            selectedApp = selected,
+                            appsLoading = false,
+                            sourceEndpoint = endpoint,
+                        )
+                    }
+                }
             }
         }
         viewModelScope.launch {
@@ -100,6 +125,10 @@ class ReportViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun refreshApps() {
+        if (!_ui.value.appsLoading) appRefresh.update { it + 1 }
     }
 
     fun selectApp(app: AppChoice) {
@@ -137,6 +166,7 @@ class ReportViewModel @Inject constructor(
                 if (requestId != token) return
                 val id = resultData?.getLong(RecordService.EXTRA_SESSION_ID) ?: 0L
                 if (resultCode == RecordService.STARTED && id > 0L) {
+                    settingsRepository.rememberReportApp(access.remoteEndpoint, app.packageName)
                     awaitSession(id)
                 } else {
                     failRecording()

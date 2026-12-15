@@ -29,8 +29,8 @@ class InstalledApps @Inject constructor(
     @Volatile
     private var cached: List<AppChoice>? = null
 
-    suspend fun load(): List<AppChoice> {
-        cached?.let { return it }
+    suspend fun load(refresh: Boolean = false): List<AppChoice> {
+        if (!refresh) cached?.let { return it }
         return withContext(Dispatchers.IO) {
             val pm = context.packageManager
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)

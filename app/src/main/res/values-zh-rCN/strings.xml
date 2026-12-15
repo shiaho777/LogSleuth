@@ -285,6 +285,7 @@
 
     <!-- 上报向导 -->
     <string name="nav_report">上报</string>
+    <string name="report_recent_apps">最近使用</string>
     <string name="report_step1_title">选择要录制的应用</string>
     <string name="report_step2_title">复现问题</string>
     <string name="report_search_apps">搜索应用…</string>

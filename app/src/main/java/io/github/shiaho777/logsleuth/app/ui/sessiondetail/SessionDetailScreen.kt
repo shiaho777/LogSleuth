@@ -64,6 +64,7 @@ import io.github.shiaho777.logsleuth.app.ui.components.SpringAlertDialog
 import io.github.shiaho777.logsleuth.app.ui.components.SpringBottomSheet
 import io.github.shiaho777.logsleuth.app.ui.components.SpringPagerTabs
 import io.github.shiaho777.logsleuth.app.core.export.SessionExporter
+import io.github.shiaho777.logsleuth.app.core.export.sessionFileName
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyFilterActions
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyState
 import io.github.shiaho777.logsleuth.app.core.filter.LogFilter
@@ -430,7 +431,7 @@ fun SessionDetailScreen(
                 TextButton(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
-                        val filename = "${ui.session?.name ?: "session"}.zip"
+                        val filename = sessionFileName(ui.session?.name)
                         close {
                             showShare = false
                             saveZipLauncher.launch(filename)

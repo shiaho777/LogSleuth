@@ -285,6 +285,7 @@
 
     <!-- Report wizard -->
     <string name="nav_report">Report</string>
+    <string name="report_recent_apps">Recently used</string>
     <string name="report_step1_title">Choose an app</string>
     <string name="report_step2_title">Reproduce the problem</string>
     <string name="report_search_apps">Search apps…</string>

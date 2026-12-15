@@ -80,6 +80,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.ui.components.SpringAlertDialog
 import io.github.shiaho777.logsleuth.app.core.export.SessionExporter
+import io.github.shiaho777.logsleuth.app.core.export.sessionFileName
 import io.github.shiaho777.logsleuth.app.core.importer.LogImporter
 import io.github.shiaho777.logsleuth.app.data.db.EXAMPLE_SESSION_KIND
 import io.github.shiaho777.logsleuth.app.data.db.SessionEntity
@@ -351,7 +352,7 @@ fun SessionsScreen(
                         close {
                             exportSessionId = session.id
                             shareTarget = null
-                            saveZipLauncher.launch("${session.name}.zip")
+                            saveZipLauncher.launch(sessionFileName(session.name))
                         }
                     }) { Text(stringResource(R.string.save_to)) }
                 }
