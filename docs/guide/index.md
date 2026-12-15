@@ -1,77 +1,46 @@
 # Getting started
 
-## Install
+Install `LogSleuth-*.APK` from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) on Android 8.0 (API 26) or newer. Choose an entry point on the welcome screen.
 
-Download the APK from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest).
-Requires Android 8.0 (API 26) or newer.
+| Goal | Welcome screen action | Device log access |
+| --- | --- | --- |
+| Investigate a fictional crash | Open sample report | None |
+| Read a ZIP, TXT, or LOG file | Import a log file | None |
+| Watch other apps’ live logs | Capture device logs | [Choose a log source](./log-access.md) |
+
+To reopen the welcome screen, go to **Settings → About → Quick start**.
 
 ## Open a report
 
-Tap **Open sample report**. Open **Bookmarks** to find when Pay was tapped, then
-open **Crashes** to see what failed. Use **Import a log file** to replay a ZIP,
-TXT, or LOG from someone else. Both paths work without log access.
-**Settings → About → Quick start** reopens the welcome screen.
+The sample checkout app crashes after the user taps Pay. Follow the bookmark to find out what happened.
+
+1. Choose **Open sample report**. In **Bookmarks**, tap **Tapped Pay** to jump to the log near `User tapped Pay`.
+2. Look for the next `Network` warning, `Quote response was missing total`. The main thread throws an exception 50 milliseconds later.
+3. Open the event under **Crashes**. The exception says `Checkout total is missing`. The stack points to line 47 in `CheckoutActivity.confirm`.
+
+You now have the user action, the missing response field, and the failing line of code. Reopen the sample or an imported file from **Sessions**.
 
 ## Capture device logs
 
-On the start screen, choose **Capture device logs**. You can also open
-**Settings → Log source → Open setup guide**.
+1. Choose **Capture device logs** on the welcome screen or go to **Settings → Log source → Open setup guide**.
+2. On an unrooted phone, start with Shizuku. With a computer you can also grant access over ADB. For a second device, follow the [remote setup guide](./remote-device.md).
+3. In **Logs**, check the active source and stream status. Filter by app or level and confirm that the expected lines appear.
 
-Android does not let an app read other apps' logs without a deliberate
-grant. LogSleuth supports three, and you can change later in
-**Settings → Log source**:
-
-| Path | What it needs | What you get |
-| --- | --- | --- |
-| **Shizuku** | The Shizuku app, restarted after a reboot | Everything, on and off screen |
-| **Root** | A rooted phone, with root switched on inside LogSleuth | Everything, on and off screen |
-| **ADB grant** | `adb shell pm grant io.github.shiaho777.logsleuth.app android.permission.READ_LOGS` | Everything while LogSleuth is on screen |
-
-**Shizuku is the recommended path** for an unrooted phone: it needs no
-system modification, and it survives reboots if you restart it yourself.
-LogSleuth's default *Auto* mode tries Shizuku first, then root, then the ADB
-grant, so an existing Shizuku setup never triggers a root prompt.
-
-On Android 13 and later, the ADB-granted stream must start or reconnect while
-LogSleuth is on screen. An already approved stream can continue in the
-background. See [Log access](/guide/log-access).
-
-## Take the tour
-
-From **Settings → About**, replay the guided tour to try the live controls.
+To send a developer a report, open **Report**, pick an app, and tap **Start recording**. Switch to the target app to reproduce the issue. If LogSleuth detects the selected app crashing, the report recording ends automatically. Otherwise, return to LogSleuth and tap **Finish recording**. Choose **Preview logs** to review the contents before sharing a ZIP or TXT file.
 
 ## Reading the list
 
-- **The right edge is a rail, not a scrollbar.** It draws the whole buffer as
-  a stack of coloured bands — one per slice, coloured by the worst level in
-  that slice — so an error cluster is visible without scrolling. Drag the
-  thumb to jump, or tap a spot on the rail. While you drag, a pill shows
-  `Line 1,234 of 20,000` and the percentage.
-- **The badge at the rail's foot** is the total number of buffered lines.
-- **The capture panel** shows the active log source and stream status, with
-  **Pause**, **Snapshot**, and **Record** below it. The top bar holds search,
-  floating controls, and **More**. Open **More** to clear the buffer or restart
-  logging from the last position.
-- **The filter bar** narrows the stream: level, app, and the rule stack. See
-  [Filters & rules](/guide/filters).
-
-## Everyday actions
-
-| You want to… | Do this |
+| Action | Result |
 | --- | --- |
-| Stop the stream without losing the buffer | Tap **Pause**. The banner counts the lines that are waiting, filtered the same way the list is |
-| Find something | Tap the magnifier. `Enter` jumps to the next hit |
-| Copy what you see | Long-press to select a range, then copy the visible columns |
-| Keep a session | Tap **Snapshot** for the current logs, or **Record** to capture new logs |
-| Read a crash | The **Crashes** tab, or a notification when one is detected |
-| Start over with clean settings | **Settings → App preferences → Restore defaults**. It asks first, and says what it keeps |
-| Report a problem | [Tell us which step got you stuck](https://github.com/shiaho777/LogSleuth/issues/new?template=bug_report.yml) |
+| Tap a row | Inspect the message and raw line or [create a filter](./filters.md) |
+| Long-press one row, then tap another | Select a range to copy or save |
+| Drag the thumb on the right | Jump by line number. Each colored band shows the highest severity in that section |
+| Tap the magnifier and enter a query | Search visible columns. Press Enter to jump to the next match |
+| Tap **Pause** | Freeze the list while capture continues. Use **Pause recording** separately to pause file writes |
+| Tap **Snapshot** or **Record** | Save existing logs or keep capturing new activity. See [Recording & crashes](./recording-and-crashes.md) |
+
+Replay the tour from **Settings → About**. To reset preferences, go to **Settings → App preferences → Restore defaults**. This keeps saved sessions, crashes, and imported logs.
 
 ## Next
 
-- [Log access](/guide/log-access) — what each path can and cannot do
-- [Filters & rules](/guide/filters) — narrowing a busy stream
-- [Recording & crashes](/guide/recording-and-crashes) — sessions and detection
-- [Automation broadcasts](/guide/automation) — log matches into Tasker/MacroDroid
-- [Remote device](/guide/remote-device) — read a second device over wireless ADB
-- [Local MCP](/guide/local-mcp) — connect an MCP client on this phone to record and analyze logs
+[Automation broadcasts](./automation.md) · [Local MCP](./local-mcp.md) · [Embed the SDK](./sdk.md) · [Report a problem](https://github.com/shiaho777/LogSleuth/issues/new?template=bug_report.yml)

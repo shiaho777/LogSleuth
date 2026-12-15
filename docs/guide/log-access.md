@@ -1,92 +1,69 @@
 # Log access
 
-Android treats the device log as private. An app can read its own logs
-freely; reading anyone else's needs a grant that the user gives on purpose.
-LogSleuth supports three, and they are not equivalent.
+Opening the sample, importing files, and replaying sessions need no device log access. To read other apps’ live logs, go to **Settings → Log source → Open setup guide**.
 
-## The three paths
+## Choose a local access method
 
 ### Shizuku
 
-Shizuku is a service that keeps ADB's privileges alive outside of a
-computer. LogSleuth talks to it over a normal binder service.
+A good choice for an unrooted phone when you want per-app filtering or background monitoring.
 
-- Needs the Shizuku app, started (it stops on reboot — start it again, or set
-  up Shizuku's own auto-start).
-- Reads **every** buffer, including other apps' logs.
-- Keeps working when LogSleuth is in the background, so the crash watch and
-  the floating controls both work.
-- No system modification, so it is the right choice on an unrooted phone.
+1. Install and start Shizuku. Confirm its service is running.
+2. Tap **Grant permission** in the LogSleuth setup guide and accept the Shizuku prompt.
+3. Check the source on the **Logs** screen. After rebooting, start Shizuku again if its service has stopped.
 
 ### Root
 
-LogSleuth can run a shell as `su` through [libsu](https://github.com/topjohnwu/libsu).
-
-- Opt-in, and off by default: the app never executes `su` until you switch it
-  on in **Settings → Log source**.
-- Reads everything, and keeps working off screen.
-- The *Auto* mode prefers Shizuku, so an existing Shizuku setup never opens a
-  root shell.
+On a rooted phone, enable **Use root** in **Settings → Log source** and grant access in your root manager. The switch is off by default. LogSleuth only runs `su` after you opt in.
 
 ### ADB grant
 
-With a computer attached, or from a terminal on the device:
+Enable USB debugging on the phone, connect it to your computer, and accept the debugging prompt. In a terminal on the computer, run the command for your installed build.
+
+**GitHub Releases build**
 
 ```bash
 adb shell pm grant io.github.shiaho777.logsleuth.app android.permission.READ_LOGS
 ```
 
-- No root, no Shizuku, but the grant is tied to the installed build.
-- **Android 13 and later:** a logcat started as an app only reads while the
-  app is on screen. The system declines a background start and remembers the
-  decline for about a minute, which is why the approval prompt can seem to
-  appear late. Shizuku and root are not affected.
-- On Android 12 and earlier the stream keeps running in the background.
+**Debug build from source**
 
-## Choosing one
+```bash
+adb shell pm grant io.github.shiaho777.logsleuth.app.debug android.permission.READ_LOGS
+```
 
-Open **Settings → Log source → Preferred access** to see the available paths
-and the current choice.
+Return to LogSleuth. On **Android 13 and later**, keep it on screen when starting or reconnecting an ADB-granted stream so Android can show the approval prompt. An approved stream can continue in the background. If it disconnects, LogSleuth waits until you return to reconnect. Shizuku and root are exempt from this restriction.
 
-- **Auto** — try Shizuku, then root, then the ADB grant. This is the default
-  and the right answer for most people.
-- **Shizuku** — force Shizuku. Use it when you want the app to stay quiet
-  instead of ever suggesting root.
-- **Root** — force a root shell.
-- **ADB grant** — use only the system grant.
+## Check the active source
+
+Set the order in **Settings → Log source → Preferred access**. Check the **Logs** screen to see which source is actually running.
+
+- **Auto** tries Shizuku, then root if enabled and granted, then the ADB grant.
+- Selecting a local method gives it priority. If unavailable, LogSleuth tries the other granted methods.
+- Selecting a [remote device](./remote-device.md) gives that device priority while connected. A disconnect ends and saves the recording. Live logs switch to the local device if a local grant is available.
+
+The viewer reads four buffers, `main`, `system`, `crash`, and `events`. App filtering depends on the UID in each entry and available package information. Use Shizuku or root for local attribution. Remote capture uses the remote device’s packages.
 
 ## When the stream does not start
 
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| "Waiting for logs" forever, no other app's lines | The grant is missing or was declined | Check **Settings → Log source**; a declined background start is remembered for about a minute, so wait and try again |
-| Own logs only | Running on the ADB grant on Android 13+ while off screen | Bring LogSleuth to the foreground, or switch to Shizuku or root |
-| Shizuku shows as disconnected after a reboot | Shizuku stops with the phone | Start Shizuku again, then pull LogSleuth back to the foreground |
-| "Permission denied" from a root shell | Root is not granted to LogSleuth | Grant it in your root manager, then toggle root off and on in LogSleuth |
-
-## What is read
-
-LogSleuth streams the stock logcat buffer set:
-
-```text
--b main -b system -b crash -b events
-```
-
-`radio` stays out — it is noisy and rarely useful. Each line carries the uid
-column, which is what lets the app group lines by app. Turning a uid into a
-package name needs a shell, so package labels appear on the Shizuku and root
-paths.
-
-## Permissions the app itself asks for
-
-| Permission | Why |
+| Symptom | What to check |
 | --- | --- |
-| `READ_LOGS` | Reading the device log (optional, via the ADB grant) |
-| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | The crash watch and the recording service |
-| `POST_NOTIFICATIONS` | Crash notifications and the two foreground notifications |
-| `SYSTEM_ALERT_WINDOW` | The optional floating controls |
-| `RECEIVE_BOOT_COMPLETED` | Restarting the crash watch after a reboot, if you left it on |
-| `INTERNET`, `REQUEST_INSTALL_PACKAGES` | The in-app update check and the APK download |
+| Empty stream after granting access | Check the package name against the installed build. Clear app, level, and rule filters and return to LogSleuth to check for prompts |
+| Missing approval prompt on Android 13+ | Android may remember a recent denial for about a minute. Retry with LogSleuth on screen |
+| Shizuku disconnected after a reboot | Start Shizuku again, then reopen LogSleuth |
+| Root reports `Permission denied` | Grant access in your root manager and toggle **Use root** off and on |
+| Missing app names | Check for a UID in the log. When several packages share a remote UID, LogSleuth shows the UID alone |
 
-The SDK (`logsleuth-sdk`) asks for **none** of them. It only ever reads its
-own host app's logs.
+## Viewer permissions
+
+| Permission | Purpose |
+| --- | --- |
+| `READ_LOGS`, `moe.shizuku.manager.permission.API_V23` | ADB and Shizuku grants respectively |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Foreground services including recording, crash monitoring, automation, and local MCP |
+| `POST_NOTIFICATIONS` | Crash alerts and service notifications |
+| `SYSTEM_ALERT_WINDOW` | Optional floating controls over other apps |
+| `RECEIVE_BOOT_COMPLETED` | Attempt to restore enabled crash monitoring and automation after reboot |
+| `INTERNET` | Update checks and downloads, remote ADB, and the local MCP listener |
+| `REQUEST_INSTALL_PACKAGES` | Request installation of a downloaded APK update |
+
+The [embedded SDK](./sdk.md) reads only its host process’s logs and declares none of these permissions.

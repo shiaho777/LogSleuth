@@ -1,37 +1,22 @@
-# Reading a second device (wireless ADB)
+# Read logs from a second device
 
-LogSleuth can stream logs from *another* Android device — a TV, a spare
-phone, a tablet — over wireless ADB. The remote device needs no LogSleuth
-install and no root: its own `adbd` serves the log stream, exactly like
-`adb logcat` from a PC does.
+Use LogSleuth on your phone to read logs from another phone, tablet, or TV. The remote device needs neither root nor a LogSleuth installation.
+
+Both devices must be reachable on a trusted network. The connection uses classic TCP ADB. Android wireless debugging pairing codes and TLS pairing ports are unsupported.
 
 ## Setup
 
-1. **On the remote device**: connect it to a PC and run `adb tcpip 5555`
-   to enable the legacy TCP listener. Note the device's IP address.
-2. **In LogSleuth**: **Settings → Log source → Remote device**. Enter the
-   host and port, tap **Save**, then tap **Test connection**.
-3. The remote screen may show **"Allow USB debugging?"** — accept it there
-   (tick *Always allow* to skip it next time). LogSleuth presents its own
-   key, kept in app-private storage.
-4. Once the status says *Connected*, pick **Remote device (wireless ADB)**
-   under **Preferred access**. The stream, filters, recordings and crash
-   detection now work on the remote device's logs.
+1. Connect the remote device to your computer over USB and approve debugging. Run `adb tcpip 5555` on the computer. Note the remote device’s local IP address.
+2. On the phone running LogSleuth, open **Settings → Log source → Remote device**. Enter that IP address and port `5555`. Tap **Save**, then **Test connection**.
+3. If the remote device asks **Allow USB debugging?**, approve the request after confirming it corresponds to this connection. LogSleuth uses its own key stored in app-private storage.
+4. When the status shows **Connected**, choose **Remote device via wireless ADB** under **Preferred access**. Open **Logs** and check that the source shows the remote address.
 
-## What you get
+## Confirm the source
 
-- Logs and UID-to-package attribution come from the remote device. An
-  ambiguous UID stays unattributed. The stream, session and export show
-  the remote endpoint.
-- Recordings, crash detection and automation work with remote logs. A
-  source change ends the current recording and saves it. When the remote
-  link drops, the live view shows the fallback to local access if available.
-  To resume remote capture, test the connection again in Settings.
+The live view, session, and export identify the remote address. App filters use package information from the remote device. When several packages share a UID, the log shows only the UID.
 
-## Limits
+Recordings, crash and ANR detection, and [automation rules](./automation.md) follow the active device. LogSleuth captures one device at a time.
 
-- Capture follows one device at a time.
-- Remote capture uses the classic TCP ADB listener. Android's TLS pairing
-  port and pairing codes require a separate implementation.
-- Both devices must be reachable over the network. The connection goes
-  directly between the devices.
+## After a disconnect
+
+Switching devices or losing the remote connection ends and saves the recording. If [local log access](./log-access.md) is available, the live view indicates it has switched back to this phone. Test the connection again and check the source before starting a new remote recording.

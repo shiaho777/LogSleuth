@@ -1,82 +1,69 @@
 # 日志权限
 
-Android 把设备日志当作隐私。一个 App 随便读自己的日志没问题，读别人的必须
-由用户明确授权。LogSleuth 支持三种，它们并不等价。
+打开示例、导入文件和回放会话都不需要读取设备日志。要采集其他应用的实时日志，请在 **设置 → 日志来源 → 打开设置向导** 中选择一种授权方式。
 
-## 三条路径
+## 选择本机授权方式
 
 ### Shizuku
 
-Shizuku 是一个在电脑之外维持 ADB 权限的服务，LogSleuth 通过普通的 binder
-服务与它通信。
+适合未 Root 且需要按应用筛选或在后台持续监听的手机。
 
-- 需要安装 Shizuku；它会随手机重启而停止（自己再启动一次，或配置自动启动）。
-- 能读**所有**缓冲区，包括别的 App 的日志。
-- LogSleuth 退到后台后依然有效，所以崩溃监看和悬浮控件都能工作。
-- 不改动系统，因此是未 Root 手机上的首选。
+1. 安装并启动 Shizuku，确认服务正在运行。
+2. 在 LogSleuth 设置向导中点 **授权**，同意 Shizuku 的请求。
+3. 回到 **日志** 页确认来源。重启手机后，如果 Shizuku 未运行，请先重新启动它。
 
 ### Root
 
-LogSleuth 可以通过 [libsu](https://github.com/topjohnwu/libsu) 以 `su` 身份
-执行 shell 命令。
-
-- 默认关闭、需要手动打开：**设置 → 日志来源** 里的 root 开关。没打开之前，
-  App 绝不会执行 `su`。
-- 能读全部日志，退到后台也有效。
-- *自动* 模式优先 Shizuku，所以已经配好 Shizuku 的设备不会打开 root shell。
+如果手机已 Root，在 **设置 → 日志来源** 开启 **使用 Root**，并在 Root 管理器中授权。此开关默认关闭。开启前，LogSleuth 不会执行 `su`。
 
 ### ADB 授权
 
-接上电脑，或者在手机上用终端执行：
+在手机上启用 USB 调试，连接电脑并确认调试请求。在电脑终端为对应的安装包执行一条命令。
+
+**从 GitHub Releases 安装的版本**
 
 ```bash
 adb shell pm grant io.github.shiaho777.logsleuth.app android.permission.READ_LOGS
 ```
 
-- 不需要 root，也不需要 Shizuku，但授权只对当前安装的这一份有效。
-- **Android 13 及以后：** 以 App 身份启动的 logcat 只在 App 位于前台时才有
-  数据。系统在后台启动时会拒绝，并且把这次拒绝记约一分钟，所以授权弹窗有时
-  会「迟到」。Shizuku 和 root 不受这条限制。
-- Android 12 及更早版本上，退到后台后流仍然继续。
+**从源码构建的 debug 版本**
 
-## 怎么选
-
-打开 **设置 → 日志来源 → 优先使用**，查看可选路径和当前选择。
-
-- **自动** —— 依次尝试 Shizuku、root、ADB 授权。默认选项，多数人用它就好。
-- **Shizuku** —— 强制使用 Shizuku。想让 App 保持安静、永远不提 root 时选它。
-- **Root** —— 强制使用 root shell。
-- **ADB 授权** —— 只用系统授权。
-
-## 流起不来时
-
-| 现象 | 原因 | 处理 |
-| --- | --- | --- |
-| 一直显示「正在等待日志」，看不到别的 App 的行 | 授权缺失，或刚才被拒绝了 | 检查 **设置 → 日志来源**；后台启动的拒绝会记约一分钟，等一分钟再试 |
-| 只有自己的日志 | 在 Android 13+ 上用 ADB 授权，且 App 已退到后台 | 把 LogSleuth 切回前台，或者改用 Shizuku / root |
-| 重启后 Shizuku 显示未连接 | Shizuku 随手机重启停止了 | 重新启动 Shizuku，再把 LogSleuth 切回前台 |
-| root shell 报 Permission denied | root 没有授予 LogSleuth | 在你的 root 管理器里授权，再把 LogSleuth 里的 root 开关关掉重开 |
-
-## 读了哪些缓冲区
-
-LogSleuth 使用的是 logcat 的默认组合：
-
-```text
--b main -b system -b crash -b events
+```bash
+adb shell pm grant io.github.shiaho777.logsleuth.app.debug android.permission.READ_LOGS
 ```
 
-`radio` 不在其中——它太吵，通常没用。每行都带 uid 列，App 用它来按应用分组。
-把 uid 变成包名需要 shell，因此只有 Shizuku 和 root 路径才显示应用名。
+授权后回到 LogSleuth。**Android 13 及以上**通过这种方式启动或重连日志流时，应用需要在前台，以便系统显示确认弹窗。已批准的日志流可以在后台继续运行。如果断开，LogSleuth 会等你回到前台再尝试重连。Shizuku 和 Root 不受此限制。
 
-## App 自己索取的权限
+## 如何确认正在使用的来源
+
+在 **设置 → 日志来源 → 优先使用** 选择优先顺序，在 **日志** 页查看实际来源。
+
+- **自动** 依次尝试 Shizuku、已启用且获授权的 Root、ADB 授权。
+- 指定一种本机方式后，LogSleuth 会先尝试它。如果不可用，会继续尝试其他已授权方式。
+- 选择[远程设备](./remote-device.md)后，优先读取已连接设备。远程断开时，当前录制结束并保存。若本机已有授权，实时列表会切回本机。
+
+查看器读取 `main`、`system`、`crash` 和 `events` 四个缓冲区。按应用筛选依赖日志中的 UID 和可用的包名信息。本机建议使用 Shizuku 或 Root。远程采集使用远程设备的应用信息。
+
+## 排查常见问题
+
+| 现象 | 先检查什么 |
+| --- | --- |
+| 授权后仍然没有日志 | 确认授权命令中的包名对应已安装的版本，清除应用、级别和规则限制，再回到前台确认系统提示 |
+| Android 13 及以上没出现确认弹窗 | 如果刚拒绝过请求，系统可能会记住约一分钟。稍后在前台重试 |
+| 重启后 Shizuku 未连接 | 先确认 Shizuku 正在运行，再打开 LogSleuth |
+| Root 提示 `Permission denied` | 在 Root 管理器中授权，然后关闭再开启 **使用 Root** |
+| 日志有内容但缺少应用名 | 检查日志是否包含 UID。远程设备上多个包共用同一 UID 时，只显示 UID |
+
+## 查看器声明的权限
 
 | 权限 | 用途 |
 | --- | --- |
-| `READ_LOGS` | 读取设备日志（可选，走 ADB 授权） |
-| `FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_SPECIAL_USE` | 崩溃监看与录制服务 |
-| `POST_NOTIFICATIONS` | 崩溃通知和两个前台通知 |
-| `SYSTEM_ALERT_WINDOW` | 可选的悬浮控件 |
-| `RECEIVE_BOOT_COMPLETED` | 开机后恢复崩溃监看（前提是你打开了它） |
-| `INTERNET`、`REQUEST_INSTALL_PACKAGES` | 应用内检查更新与下载 APK |
+| `READ_LOGS`、`moe.shizuku.manager.permission.API_V23` | 分别用于 ADB 授权和 Shizuku 授权 |
+| `FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_SPECIAL_USE` | 录制、崩溃监听、自动化和本地 MCP 等前台服务 |
+| `POST_NOTIFICATIONS` | 崩溃提醒与运行中的服务通知 |
+| `SYSTEM_ALERT_WINDOW` | 在其他应用上方显示可选的悬浮控件 |
+| `RECEIVE_BOOT_COMPLETED` | 重启后尝试恢复已开启的崩溃监听和自动化 |
+| `INTERNET` | 检查和下载更新、连接远程 ADB、提供本地 MCP 服务 |
+| `REQUEST_INSTALL_PACKAGES` | 请求安装下载的 APK 更新 |
 
-SDK（`logsleuth-sdk`）**一个都不申请**。它只读宿主 App 自己的日志。
+[内嵌 SDK](./sdk.md) 只读取宿主进程的日志，不声明这些权限。
