@@ -6,14 +6,13 @@ const base = process.env.DOCS_BASE || '/LogSleuth/'
 
 export default defineConfig({
   title: 'LogSleuth',
-  description:
-    'Root-free Android logcat viewer and embeddable zero-permission logging SDK',
+  description: 'A modern, powerful and intuitive Android log viewer.',
   base,
   lastUpdated: true,
   cleanUrls: true,
   ignoreDeadLinks: false,
   head: [
-    ['meta', { name: 'theme-color', content: '#2f6f4e' }]
+    ['meta', { name: 'theme-color', content: '#006a60' }]
   ],
   themeConfig: {
     siteTitle: 'LogSleuth',
@@ -91,6 +90,7 @@ export default defineConfig({
     zh: {
       label: '简体中文',
       lang: 'zh-CN',
+      description: '现代、强大、易用的 Android 日志查看器。',
       themeConfig: {
         nav: [
           { text: '指南', link: '/zh/guide/', activeMatch: '/zh/guide/' },
