@@ -11,10 +11,10 @@
 </div>
 
 <p align="center">
-  <a href="docs/screenshots/viewer-340642d/zh-recording.png"><img src="docs/screenshots/viewer-340642d/zh-recording.png" width="23%" alt="按 Trail 标签筛选并录制实时日志"></a>
-  <a href="docs/screenshots/viewer-340642d/zh-search.png"><img src="docs/screenshots/viewer-340642d/zh-search.png" width="23%" alt="搜索 Retry，定位两条重试日志"></a>
-  <a href="docs/screenshots/viewer-340642d/zh-saved.png"><img src="docs/screenshots/viewer-340642d/zh-saved.png" width="23%" alt="录制完成后预览日志或分享 ZIP、TXT 文件"></a>
-  <a href="docs/screenshots/viewer-340642d/zh-replay.png"><img src="docs/screenshots/viewer-340642d/zh-replay.png" width="23%" alt="在深色模式下回放带有书签的会话"></a>
+  <a href="docs/screenshots/viewer-340642d/zh-recording.jpg"><img src="docs/screenshots/viewer-340642d/preview/zh-recording.jpg" width="23%" alt="按 Trail 标签筛选并录制实时日志"></a>
+  <a href="docs/screenshots/viewer-340642d/zh-search.jpg"><img src="docs/screenshots/viewer-340642d/preview/zh-search.jpg" width="23%" alt="搜索 Retry，定位两条重试日志"></a>
+  <a href="docs/screenshots/viewer-340642d/zh-saved.jpg"><img src="docs/screenshots/viewer-340642d/preview/zh-saved.jpg" width="23%" alt="录制完成后预览日志或分享 ZIP、TXT 文件"></a>
+  <a href="docs/screenshots/viewer-340642d/zh-replay.jpg"><img src="docs/screenshots/viewer-340642d/preview/zh-replay.jpg" width="23%" alt="在深色模式下回放带有书签的会话"></a>
 </p>
 <p align="center">实时录制 · 搜索重试记录 · 保存与分享 · 回放会话 &nbsp; <a href="docs/screenshots/README.md">全部截图 ↗</a></p>
 

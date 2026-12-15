@@ -11,10 +11,10 @@
 </div>
 
 <p align="center">
-  <a href="docs/screenshots/viewer-340642d/en-recording.png"><img src="docs/screenshots/viewer-340642d/en-recording.png" width="23%" alt="Record logs matching the Trail tag filter"></a>
-  <a href="docs/screenshots/viewer-340642d/en-search.png"><img src="docs/screenshots/viewer-340642d/en-search.png" width="23%" alt="Find both retries in the live log stream"></a>
-  <a href="docs/screenshots/viewer-340642d/en-saved.png"><img src="docs/screenshots/viewer-340642d/en-saved.png" width="23%" alt="Preview the saved recording or share it as ZIP or TXT"></a>
-  <a href="docs/screenshots/viewer-340642d/en-replay.png"><img src="docs/screenshots/viewer-340642d/en-replay.png" width="23%" alt="Replay the bookmarked trail session in dark mode"></a>
+  <a href="docs/screenshots/viewer-340642d/en-recording.jpg"><img src="docs/screenshots/viewer-340642d/preview/en-recording.jpg" width="23%" alt="Record logs matching the Trail tag filter"></a>
+  <a href="docs/screenshots/viewer-340642d/en-search.jpg"><img src="docs/screenshots/viewer-340642d/preview/en-search.jpg" width="23%" alt="Find both retries in the live log stream"></a>
+  <a href="docs/screenshots/viewer-340642d/en-saved.jpg"><img src="docs/screenshots/viewer-340642d/preview/en-saved.jpg" width="23%" alt="Preview the saved recording or share it as ZIP or TXT"></a>
+  <a href="docs/screenshots/viewer-340642d/en-replay.jpg"><img src="docs/screenshots/viewer-340642d/preview/en-replay.jpg" width="23%" alt="Replay the bookmarked trail session in dark mode"></a>
 </p>
 <p align="center">Record live logs · Find a retry · Save and share · Replay &nbsp; <a href="docs/screenshots/README.md">All screenshots ↗</a></p>
 
