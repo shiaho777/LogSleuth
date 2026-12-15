@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: LogSleuth
-  text: 在手机上录制并回放安卓崩溃
-  tagline: 保存故障前后的日志和书签，发一份别人能打开的报告。支持 Android 8.0 及以上。
+  text: 录制与回放 Android 日志
+  tagline: 标记故障发生的时刻，查看前后日志，把可回放的报告发给开发者。支持 Android 8.0 及以上。
   actions:
     - theme: brand
       text: 下载 Android APK
@@ -14,45 +14,48 @@ hero:
       link: /zh/guide/
     - theme: alt
       text: 集成 SDK
-      link: https://github.com/shiaho777/LogSleuth/blob/main/README.zh-CN.md#集成-sdk
+      link: /zh/guide/sdk
 
 features:
   - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
-    title: 面向整个缓冲区的轨道
-    details: 右侧把缓冲区画成一列彩色色带——每段取该段里最高的级别——错误聚集一眼可见，不必滚动也不必搜索。拖动滑块即可跳转，拖动时气泡会显示「第 1,234 行 / 共 20,000 行」和百分比。
+    title: 从书签回到现场
+    details: 打开示例报告，找到「点击支付」书签，顺着警告定位到异常堆栈。
+    link: /zh/guide/
   - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7z"/></svg>
-    title: 不需要 Root
-    details: Shizuku、可选的 root shell，或者一条 ADB 授权。自动模式优先 Shizuku，未 Root 的手机不会看到没主动要过的授权弹窗。
+    title: 选择日志来源
+    details: 未 Root 的手机可用 Shizuku 或 ADB 授权。已有 Root 的设备也可以手动开启。
+    link: /zh/guide/log-access
   - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4l3-9 4 13 2-6h3"/></svg>
-    title: 崩溃与 ANR 侦测
-    details: Java 崩溃、native tombstone 和 ANR 都会被捕获，并连同上下文日志一起保存。
+    title: 在日志中定位错误
+    details: 按应用、级别和关键词缩小范围，沿右侧色带跳到错误集中的位置。
+    link: /zh/guide/filters
   - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
     title: 录制与回放
-    details: 录制沿用你当前看到的过滤条件，重启后依然保留，并且可以逐行回放。
+    details: 保存当前日志或录下复现过程，查看 Java 崩溃、原生崩溃和 ANR。
+    link: /zh/guide/recording-and-crashes
   - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg>
-    title: 零权限 SDK
-    details: logsleuth-sdk 在你的 App 内部记录日志、崩溃与 ANR，不申请任何权限、不联网，最后打包成 zip 交给用户发给你。
+    title: 让 Agent 查询日志
+    details: 把同一部手机上的 MCP 客户端连接到 LogSleuth，按行号查看错误前后的日志。
+    link: /zh/guide/local-mcp
   - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    title: 为阅读而生
-    details: 逐帧追加而不是整表复制，2 万行环形缓冲，可切换显示列，级别集合、规则栈，导出的内容与你看到的完全一致。
+    title: 在应用中集成 SDK
+    details: 只采集宿主应用的日志、Java 崩溃和 ANR。无需申请权限，SDK 不联网。
+    link: /zh/guide/sdk
 ---
 
 <div class="wta-home">
 
-## 两个互相配合的部分
+## 下载与升级
 
-**阅读器 App** 用来读整台设备的日志。授权一次——Shizuku、root 或者 ADB
-授权——就能实时看到手机写入的所有缓冲区：`main`、`system`、`crash`、`events`。
+从 [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) 下载 `LogSleuth-*.APK`。如果之前通过 Termux 连接 MCP，请查看 [0.5.0 迁移说明](/releases/v0.5.0#更新内容)。
 
-**`logsleuth-sdk`** 是反过来的那一半。嵌进你自己的 App，它会记录该 App 的
-日志、崩溃与 ANR，**零权限、零网络**，最后打包成 zip 交给用户发给你。LogSleuth
-可以直接打开这些 zip。
+[查看应用截图](/screenshots/README)
 
-## 安装
+## 更多用法
 
-[0.5.0 更新内容](/releases/v0.5.0#更新内容)列出了从 0.4.4 以来的改动，以及旧版 MCP 客户端的升级方法。
-
-从 [GitHub Releases 下载 APK](https://github.com/shiaho777/LogSleuth/releases/latest)。F-Droid 和 Google Play 上架仍在计划中。
+- [读取另一台设备的日志](/zh/guide/remote-device) · 使用传统 TCP ADB 连接手机、平板或电视。
+- [自动化广播](/zh/guide/automation) · 把匹配的日志发送给 Tasker 或 MacroDroid。
+- [开发者文档（英文）](/developer/) · 了解项目架构、构建和发布流程。
 
 ## 社区
 
@@ -61,15 +64,5 @@ features:
 | GitHub | [github.com/shiaho777/LogSleuth](https://github.com/shiaho777/LogSleuth) |
 | 哔哩哔哩 | [space.bilibili.com/2127032909](https://space.bilibili.com/2127032909) |
 | QQ 群 | 1127256026 —— [点击加入群聊](https://qm.qq.com/q/Gzj7CpirAs) |
-
-## 接下来读什么
-
-- [快速开始](/zh/guide/) —— 打开现成报告，或采集设备日志
-- [日志权限](/zh/guide/log-access) —— Shizuku、root 与 ADB 授权的差别
-- [过滤与规则](/zh/guide/filters) —— 级别、查询、规则栈
-- [录制与崩溃](/zh/guide/recording-and-crashes) —— 会话、侦测、导出
-- [自动化广播](/zh/guide/automation) —— 把匹配的日志送进 Tasker/MacroDroid
-- [远程设备](/zh/guide/remote-device) —— 通过无线 ADB 读取第二台设备
-- [开发者文档](/developer/) —— 架构、改动配方与发版手册
 
 </div>

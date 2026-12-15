@@ -42,7 +42,7 @@ With the same environment variable set in your shell, `logsleuth-mcp doctor` che
 | Result | What to do |
 | --- | --- |
 | Disconnected or URL expired | Open Local MCP, make sure the service is running and copy its current URL. Check the session state before retrying an interrupted write. |
-| Log access required or source unavailable | Return to LogSleuth, check [log access](/guide/log-access) and approve the Android prompt if shown. |
+| Log access required or source unavailable | Return to LogSleuth, check [log access](./log-access.md) and approve the Android prompt if shown. |
 | Foreground or user action required | Open LogSleuth to start the requested Android service or complete the permission prompt. |
 | Cursor expired | Search the active source again. The live buffer retains a limited history. |
 

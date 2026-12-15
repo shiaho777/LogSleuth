@@ -32,7 +32,10 @@ export default defineConfig({
             { text: 'Log access', link: '/guide/log-access' },
             { text: 'Filters & rules', link: '/guide/filters' },
             { text: 'Recording & crashes', link: '/guide/recording-and-crashes' },
-            { text: 'Local MCP', link: '/guide/local-mcp' }
+            { text: 'Remote device', link: '/guide/remote-device' },
+            { text: 'Automation', link: '/guide/automation' },
+            { text: 'Local MCP', link: '/guide/local-mcp' },
+            { text: 'Embed the SDK', link: '/guide/sdk' }
           ]
         }
       ],
@@ -105,9 +108,12 @@ export default defineConfig({
               items: [
                 { text: '快速开始', link: '/zh/guide/' },
                 { text: '日志权限', link: '/zh/guide/log-access' },
-                { text: '过滤与规则', link: '/zh/guide/filters' },
+                { text: '筛选与规则', link: '/zh/guide/filters' },
                 { text: '录制与崩溃', link: '/zh/guide/recording-and-crashes' },
-                { text: '本地 MCP', link: '/zh/guide/local-mcp' }
+                { text: '远程设备', link: '/zh/guide/remote-device' },
+                { text: '自动化广播', link: '/zh/guide/automation' },
+                { text: '本地 MCP', link: '/zh/guide/local-mcp' },
+                { text: '集成 SDK', link: '/zh/guide/sdk' }
               ]
             }
           ]

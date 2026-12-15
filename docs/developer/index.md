@@ -1,60 +1,50 @@
 # Developer docs
 
-These pages are for people working on LogSleuth itself: contributors, and
-coding agents. They explain how the two halves fit together and how to change
-them without breaking the other one.
+Working on the viewer or SDK? Start with the [architecture](./architecture.md), then follow the [change recipes](./recipes.md) and [release runbook](./release.md). To add LogSleuth to another Android app, use the [SDK integration guide](../guide/sdk.md).
 
-::: tip Authoritative reference
-[`AGENTS.md`](https://github.com/shiaho777/LogSleuth/blob/main/AGENTS.md) at
-the repository root is the authoritative guide for coding agents. These pages
-expand on it with more context.
-:::
+## Build locally
 
-## Local MCP
+Use JDK 21 and Android SDK Platform 36. From the repository root, run the following checks.
 
-The viewer runs the authenticated loopback service and uses the same log engine, recording manager, and storage as its UI. The Android listener serves MCP over Streamable HTTP at a per-start URL on the IPv4 loopback interface. The optional Termux package connects stdio clients to that URL and moves reports to and from its private transfer directory. The shared tool schema is in `mcp/contract/tools.json`. Change it together with Android dispatch and test with `scripts/package_mcp.sh /tmp/logsleuth-mcp-local.tgz`.
+```bash
+python3 scripts/check_string_parity.py
+./gradlew test lint assembleDebug
+```
 
-Use the [English setup guide](/guide/local-mcp) or [中文接入指南](/zh/guide/local-mcp) for same-device testing.
+The debug viewer installs as `io.github.shiaho777.logsleuth.app.debug`. The release build uses `io.github.shiaho777.logsleuth.app`. Use the [ADB grant for the installed build](../guide/log-access.md#adb-grant).
 
 ## Repository layout
 
-| Path | Role |
+| Path | Responsibility |
 | --- | --- |
-| `app/` | The viewer app: logcat engine, Compose UI, recording, crash detection, settings. |
-| `sdk/` | `logsleuth-sdk` — the embeddable logging library. Permission-free, network-free, no libsu. |
-| `sample/` | Demo app consuming `:sdk`; used to verify the SDK loop by hand. |
-| `scripts/` | Repository gates and release helpers. |
-| `docs/` | This documentation site, and the per-release notes in `docs/releases/`. |
-| `fastlane/metadata/` | Store listing copy, shared by F-Droid and Play. |
+| `app/` | Viewer, Compose UI, log sources, recordings, crash detection, automation, and local MCP |
+| `sdk/` | Host-process logging library with no permissions, networking, or root dependencies |
+| `sample/` | Android app for testing SDK capture, crash recovery, and report sharing |
+| `mcp/` | Shared tool contract and optional Termux bridge for stdio clients |
+| `scripts/` | Repository checks and release tooling |
+| `docs/` | VitePress site, screenshots, and bilingual release notes |
+| `fastlane/metadata/` | Store listing copy for F-Droid and Google Play |
 
-The SDK is a separate Gradle module on purpose: it must stay small enough to
-paste into somebody else's app, and it must never gain a dependency that
-would change what the host app asks for.
+## Local MCP
 
-## The three Gradle modules
+The Android service listens on IPv4 loopback and issues a fresh Streamable HTTP URL at each start. It shares the UI’s engine, recorder, and storage. The Termux bridge connects stdio clients to that URL and moves reports through its private transfer directory.
 
-- **`:app`** — the viewer. `applicationId = io.github.shiaho777.logsleuth`,
-  `compileSdk 36`, `targetSdk 36`, `minSdk 26`.
-- **`:sdk`** — the embeddable library. It reads only its own host app's logs
-  (`logcat --pid=self`), chains an `UncaughtExceptionHandler`, watches the
-  main looper for ANRs, and writes redacted ring files.
-- **`:sample`** — a host app for `:sdk`. It exists so the SDK loop can be
-  checked on a device without building a second test harness.
+Keep `mcp/contract/tools.json` in sync with Android dispatch. Use Node.js 24 or newer to test and package the bridge.
 
-## The mental model
+```bash
+scripts/package_mcp.sh /tmp/logsleuth-mcp-local.tgz
+```
 
-Two rules explain most of the code:
+For same-device testing, follow the [English setup guide](../guide/local-mcp.md) or [中文接入指南](../zh/guide/local-mcp.md).
 
-1. **The engine owns the only `logcat` process.** The UI, the recording
-   service and the crash watcher all consume the same
-   `SharedFlow<LogcatEntry>`. If you need another source of lines, you almost
-   certainly need a new `LogcatSource`, not a second process.
-2. **Pure logic lives in `core/`, and it is unit tested.** Parsing, filtering,
-   detection, export and the geometry behind the scroll rail have no Android
-   dependencies, so they can be tested in milliseconds.
+## Documentation
 
-## Where to go next
+Run the following from the repository root. Use `npm run dev` inside `docs/` for a local preview.
 
-- [Architecture](/developer/architecture) — the data flow, end to end
-- [Change recipes](/developer/recipes) — the everyday changes and their steps
-- [Releasing](/developer/release) — the release runbook
+```bash
+cd docs
+npm ci
+npm run build
+```
+
+See [CONTRIBUTING.md](https://github.com/shiaho777/LogSleuth/blob/main/CONTRIBUTING.md) for the contribution workflow and [AGENTS.md](https://github.com/shiaho777/LogSleuth/blob/main/AGENTS.md) for coding agent instructions.

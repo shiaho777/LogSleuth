@@ -4,22 +4,23 @@
 
 ```text
 LogcatSource (local / Shizuku / root / remote ADB)
-  → LogcatEngine (singleton, owns THE logcat process)
-      SharedFlow<LogcatEntry> ─┬→ StreamViewModel (per-frame batches) → UI list
-                                ├→ RecordingManager → session file + Room row
-                                └→ CrashDetector → CrashRecorder → crash_events + notification
+  → LogcatEngine (singleton, owns the viewer’s logcat process)
+      ├→ LogHistory → snapshots and recording recovery
+      ├→ SharedFlow<LogcatEntry> ─┬→ StreamViewModel → LogListPipeline → UI
+      │                           ├→ RecordingManager → session file + Room row
+      │                           └→ AutomationManager → targeted broadcasts
+      └→ CrashDetector → CrashRecorder → crash_events + notification
 
 logsleuth-sdk (inside a host app, no permissions):
-  Sleuth.init → LogcatCaptureThread (logcat --pid=self)
-              + CrashHandler (chained UncaughtExceptionHandler)
+  Sleuth.init → LogcatCaptureThread (logcat --pid=<host PID>)
+              + SleuthCrashHandler (chained UncaughtExceptionHandler)
               + AnrWatchdog (main-looper heartbeat)
                 → LogFileStore (ring files, redaction) → LogSharer (zip share)
 ```
 
 ## The engine
 
-`LogcatEngine` is a `@Singleton` that owns the only `logcat` process on the
-device. It is reference counted: the UI, the recording service and the crash
+`LogcatEngine` is a `@Singleton` that owns the viewer’s single `logcat` process. It is reference counted: the UI, recording, automation, and the crash
 watch each hold a client, and the process lives while at least one does.
 
 - **Access** — `AccessPolicy` decides the path: `auto` tries Shizuku, then
@@ -74,11 +75,12 @@ the drag mapping is unit tested; the rail itself only reports an index.
 
 ## Crash handling
 
-`CrashDetector` is a pure state machine over the log stream. It decides
-*that* a crash happened and hands over a buffer snapshot;
-`CrashRecorder` (in `core/crashes/`) owns persistence, the surrounding-log
-capture and the notification. Keeping the split means the engine file stays
-about the process.
+The engine feeds each assembled entry directly to `CrashDetector`, a pure
+state machine. Detection runs independently of UI filters and the shared
+flow’s overflow policy. For a new signal, the engine identifies a recording
+on the same device and passes `CrashRecorder` a way to read that device’s
+history. The recorder applies the save and notification policies, persists
+events and context, and sends notifications.
 
 ## The SDK
 
@@ -86,8 +88,8 @@ The SDK runs in a different process entirely — the host app's — and may only
 read its own logs. It must never assume the viewer app is installed, never
 ask for a permission, and never touch the network.
 
-- `LogcatCaptureThread` reads `logcat --pid=self`.
-- `CrashHandler` chains the host's existing `UncaughtExceptionHandler`.
+- `LogcatCaptureThread` reads `logcat --pid=<host PID>`.
+- `SleuthCrashHandler` chains the host's existing `UncaughtExceptionHandler`.
 - `AnrWatchdog` watches the main looper's heartbeat.
 - `LogFileStore` keeps redacted ring files; `LogSharer` zips them for the
   user to share.

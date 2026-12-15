@@ -1,0 +1,18 @@
+import { dataSymbol, useData, type Theme } from 'vitepress'
+import DefaultTheme from 'vitepress/theme'
+import { computed, h, provide } from 'vue'
+
+export default {
+  extends: DefaultTheme,
+  Layout: {
+    setup() {
+      const data = useData()
+      const theme = computed(() => ({
+        ...data.theme.value,
+        i18nRouting: /^(zh\/)?(index\.md$|guide\/)/.test(data.page.value.relativePath)
+      }))
+      provide(dataSymbol, { ...data, theme })
+      return () => h(DefaultTheme.Layout)
+    }
+  }
+} satisfies Theme
