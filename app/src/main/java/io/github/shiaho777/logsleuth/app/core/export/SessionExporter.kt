@@ -197,8 +197,7 @@ class SessionExporter @Inject constructor(
 
     private fun exportFile(session: SessionEntity, ext: String): File {
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val safeName = session.name.replace(Regex("""[^\w.-]+"""), "_")
-        return File(dir, "${safeName}_${session.id}.$ext")
+        return File(dir, sessionFileName(session.name, ext, session.id))
     }
 
     /**

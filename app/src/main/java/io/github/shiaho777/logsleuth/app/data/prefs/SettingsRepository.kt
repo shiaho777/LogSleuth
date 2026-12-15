@@ -1,6 +1,7 @@
 package io.github.shiaho777.logsleuth.app.data.prefs
 
 import android.content.Context
+import io.github.shiaho777.logsleuth.app.core.apps.RecentReportApps
 import io.github.shiaho777.logsleuth.app.core.logcat.AccessPolicy
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -195,6 +196,18 @@ class SettingsRepository(private val context: Context) {
             remoteAdbHost = p[Keys.REMOTE_ADB_HOST] ?: "",
             remoteAdbPort = p[Keys.REMOTE_ADB_PORT] ?: 5555,
         )
+    }
+
+    internal fun recentReportApps(endpoint: String?): Flow<String?> {
+        val key = stringPreferencesKey(RecentReportApps.key(endpoint))
+        return context.dataStore.data.map { it[key] }
+    }
+
+    internal fun rememberReportApp(endpoint: String?, packageName: String) {
+        val key = stringPreferencesKey(RecentReportApps.key(endpoint))
+        writeScope.launch {
+            context.dataStore.edit { it[key] = RecentReportApps.record(it[key], packageName) }
+        }
     }
 
     suspend fun setBufferSize(value: Int) =
