@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="brand">
+  <title id="brand">LogSleuth</title>
+  <defs>
+    <clipPath id="panel">
+      <rect width="1200" height="320" rx="48"/>
+    </clipPath>
+    <path id="spark" d="M0-28Q3-3 28 0Q3 3 0 28Q-3 3-28 0Q-3-3 0-28Z"/>
+    <circle id="petal" cy="-118" r="63"/>
+  </defs>
+  <g clip-path="url(#panel)">
+    <rect width="1200" height="320" fill="#d8f7ec"/>
+    <g transform="translate(72 108)" fill="none" stroke="#073f39" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0v86h49"/>
+      <ellipse cx="91" cy="55" rx="30" ry="33"/>
+      <path d="M198 24v63c0 30-30 41-53 25"/>
+      <ellipse cx="169" cy="55" rx="29" ry="32"/>
+      <path d="M276 10C260-8 222-3 222 19c0 29 58 16 58 45 0 26-42 33-62 12M303-3v89"/>
+      <path d="M382 55h-58c0-44 58-44 58 0m-58 0c0 31 29 42 53 25"/>
+      <path d="M403 24v39c0 35 52 32 52-3m0-36v62M490 4v64q0 23 21 18m-37-61h36M533-3v89m0-35c0-35 52-41 52-6v41"/>
+    </g>
+    <g transform="translate(984 158) rotate(-8)">
+      <g fill="#97e2c4">
+        <circle r="133"/>
+        <use href="#petal"/>
+        <use href="#petal" transform="rotate(36)"/>
+        <use href="#petal" transform="rotate(72)"/>
+        <use href="#petal" transform="rotate(108)"/>
+        <use href="#petal" transform="rotate(144)"/>
+        <use href="#petal" transform="rotate(180)"/>
+        <use href="#petal" transform="rotate(216)"/>
+        <use href="#petal" transform="rotate(252)"/>
+        <use href="#petal" transform="rotate(288)"/>
+        <use href="#petal" transform="rotate(324)"/>
+      </g>
+      <rect x="-199" y="-103" width="318" height="205" rx="38" fill="#006a60"/>
+      <g fill="none" stroke-width="13" stroke-linecap="round">
+        <path d="M-133-61h55m26 0H66M-133 20h75m28 0h60" stroke="#8ddacc"/>
+        <path d="M-133-21h115m29 0h44M-133 60h34m28 0H58" stroke="#fff"/>
+      </g>
+      <circle cx="-165" cy="-61" r="10" fill="#93d4ff"/>
+      <circle cx="-165" cy="-21" r="10" fill="#dbfa7e"/>
+      <circle cx="-165" cy="20" r="10" fill="#ffcd77"/>
+      <circle cx="-165" cy="60" r="10" fill="#ff9988"/>
+    </g>
+    <path d="m1055 192 82 79" stroke="#073f39" stroke-width="44" stroke-linecap="round"/>
+    <circle cx="1018" cy="153" r="87" fill="#e1fc83" stroke="#073f39" stroke-width="21"/>
+    <path d="m1018 94 18 37 41 6-30 29 7 41-36-19-36 19 7-41-30-29 41-6Z" fill="#006a60"/>
+    <use href="#spark" x="756" y="75" fill="#008477"/>
+    <use href="#spark" x="1140" y="63" fill="#fff"/>
+    <use href="#spark" transform="translate(745 255) scale(.62)" fill="#008477"/>
+  </g>
+</svg>

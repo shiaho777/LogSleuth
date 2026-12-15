@@ -3,66 +3,64 @@ layout: home
 
 hero:
   name: LogSleuth
-  text: Record and replay Android logs
-  tagline: Bookmark a failure, inspect the surrounding logs, and share a report another person can open. Android 8.0 and newer.
+  text: A modern, powerful and intuitive Android log viewer.
+  tagline: Record app logs right on your phone. Watch Logcat live, bookmark a moment and replay or share the session.
   actions:
     - theme: brand
-      text: Download Android APK
+      text: Download APK
       link: https://github.com/shiaho777/LogSleuth/releases/latest
     - theme: alt
-      text: Open your first report
-      link: /guide/
+      text: Record logs
+      link: '#record-your-first-session'
     - theme: alt
-      text: Embed the SDK
-      link: /guide/sdk
+      text: Guide
+      link: /guide/
 
 features:
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
-    title: Follow a bookmark
-    details: Open the sample checkout report and follow the Pay action from a warning to the stack trace.
-    link: /guide/
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7z"/></svg>
-    title: Choose a log source
-    details: Use Shizuku or an ADB grant on an unrooted phone. On rooted devices, you can opt into root access.
-    link: /guide/log-access
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4l3-9 4 13 2-6h3"/></svg>
-    title: Find an error
-    details: Filter by app, level, or keyword. Use the colored rail to jump to clusters of errors.
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h9M4 15h6M4 20h9M16 12l5 3-5 3z"/></svg>
+    title: Live Logcat
+    details: Drag the colored rail to a burst of warnings. Pause the list to read a message while recording continues.
+    link: /guide/#reading-the-list
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h9m4 0h5M3 12h3m4 0h11M3 18h12m4 0h2M12 4v4M10 10v4M15 16v4"/></svg>
+    title: Filters and search
+    details: Tap a line to build a filter. Save it as a preset, then search within the results without changing the recording.
     link: /guide/filters
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
-    title: Record and replay
-    details: Save a snapshot or record a reproduction. Review Java crashes, native crashes, and ANRs.
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>
+    title: Snapshots and recordings
+    details: Save the lines already on screen or keep recording as you switch apps. Mark key moments from the notification.
     link: /guide/recording-and-crashes
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg>
-    title: Query logs with an agent
-    details: Connect an MCP client on the same phone and ask for the lines surrounding an error.
-    link: /guide/local-mcp
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    title: Embed the SDK
-    details: Capture your app’s own logs, Java crashes, and ANRs without adding permissions or network calls.
-    link: /guide/sdk
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8q2 0 2 2v14q0 2-2 2H8q-2 0-2-2V5q0-2 2-2M11 18h2"/></svg>
+    title: Log access
+    details: Use Shizuku for per-app logs on an unrooted phone. You can also use an ADB grant or opt into root access.
+    link: /guide/log-access
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+    title: Crashes and ANRs
+    details: Review Java crashes, native crashes and ANRs alongside nearby logs. Choose which events trigger a notification.
+    link: /guide/recording-and-crashes#crash-and-anr-detection
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v17l-7-5-7 5zM9 9h6"/></svg>
+    title: Session playback
+    details: Jump to a bookmark and read the lines before and after it. Import a ZIP, TXT or LOG file without granting log access.
+    link: /guide/
 ---
 
-<div class="wta-home">
+## Record your first session
 
-## Download and upgrade
+Install `LogSleuth-*.APK` from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) on Android 8.0 or newer.
 
-Install `LogSleuth-*.APK` from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest). If you already use MCP through Termux, see the [0.5.0 migration notes](/releases/v0.5.0).
+1. Choose **Capture device logs** on the welcome screen and [connect a log source](/guide/log-access).
+2. In **Logs**, tap **All apps** and select your app. Check that its logs appear, then tap **Record**.
+3. Switch to the app. Add a bookmark from the recording notification to mark an action.
+4. Stop recording. Open **Sessions** to jump to a bookmark or export the recording as TXT or ZIP.
 
-[Browse the screenshot gallery](/screenshots/README)
+[Browse the screenshots](/screenshots/README) · [Try the sample without granting access](/guide/#open-a-report)
 
-## More workflows
+## More ways to use LogSleuth
 
-- [Read a second device](/guide/remote-device) · Connect a phone, tablet, or TV over classic TCP ADB.
-- [Automation broadcasts](/guide/automation) · Send matching lines to Tasker or MacroDroid.
-- [Developer docs](/developer/) · Explore the architecture, build, and release process.
+- [Remote devices](/guide/remote-device) · Record logs from another phone, tablet or TV over classic TCP ADB on a trusted network.
+- [Automation](/guide/automation) · Trigger a Tasker or MacroDroid action when a line matches your rule.
+- [Local MCP](/guide/local-mcp) · Connect an AI client on the same phone to search logs by keyword or line number. [Termux migration notes](/releases/v0.5.0)
+- [Embed the SDK](/guide/sdk) · Let users share logs from your app. The SDK needs no Android permissions and makes no network calls.
 
 ## Community
 
-| Platform | Link |
-| --- | --- |
-| GitHub | [github.com/shiaho777/LogSleuth](https://github.com/shiaho777/LogSleuth) |
-| Bilibili | [space.bilibili.com/2127032909](https://space.bilibili.com/2127032909) |
-| QQ Group | 1127256026 — [tap to join](https://qm.qq.com/q/Gzj7CpirAs) |
-
-</div>
+[Developer docs](/developer/) · [GitHub](https://github.com/shiaho777/LogSleuth) · [Bilibili](https://space.bilibili.com/2127032909) · [QQ group 1127256026](https://qm.qq.com/q/Gzj7CpirAs)

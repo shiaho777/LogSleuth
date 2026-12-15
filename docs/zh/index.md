@@ -3,66 +3,64 @@ layout: home
 
 hero:
   name: LogSleuth
-  text: 录制与回放 Android 日志
-  tagline: 标记故障发生的时刻，查看前后日志，把可回放的报告发给开发者。支持 Android 8.0 及以上。
+  text: 现代、强大、易用的 Android 日志查看器。
+  tagline: 在手机上实时查看和录制应用日志。<br>用书签标记操作，随时回放和分享。
   actions:
     - theme: brand
-      text: 下载 Android APK
+      text: 下载 APK
       link: https://github.com/shiaho777/LogSleuth/releases/latest
     - theme: alt
-      text: 打开第一份报告
-      link: /zh/guide/
+      text: 第一次录制
+      link: '#第一次录制'
     - theme: alt
-      text: 集成 SDK
-      link: /zh/guide/sdk
+      text: 使用指南
+      link: /zh/guide/
 
 features:
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
-    title: 从书签回到现场
-    details: 打开示例报告，找到「点击支付」书签，顺着警告定位到异常堆栈。
-    link: /zh/guide/
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7z"/></svg>
-    title: 选择日志来源
-    details: 未 Root 的手机可用 Shizuku 或 ADB 授权。已有 Root 的设备也可以手动开启。
-    link: /zh/guide/log-access
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4l3-9 4 13 2-6h3"/></svg>
-    title: 在日志中定位错误
-    details: 按应用、级别和关键词缩小范围，沿右侧色带跳到错误集中的位置。
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h9M4 15h6M4 20h9M16 12l5 3-5 3z"/></svg>
+    title: 实时查看日志
+    details: 拖动右侧色带，跳到警告集中的位置。暂停列表，慢慢读完一条长消息，录制仍在继续。
+    link: /zh/guide/#阅读实时日志
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h9m4 0h5M3 12h3m4 0h11M3 18h12m4 0h2M12 4v4M10 10v4M15 16v4"/></svg>
+    title: 筛选与搜索
+    details: 点一行日志创建筛选，把常用条件存成预设。在结果中搜索关键词，不会改变录制内容。
     link: /zh/guide/filters
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
-    title: 录制与回放
-    details: 保存当前日志或录下复现过程，查看 Java 崩溃、原生崩溃和 ANR。
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>
+    title: 快照与录制
+    details: 用快照保存已有日志，或开始录制后切到其他应用。遇到关键操作，从通知添加书签。
     link: /zh/guide/recording-and-crashes
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg>
-    title: 让 Agent 查询日志
-    details: 把同一部手机上的 MCP 客户端连接到 LogSleuth，按行号查看错误前后的日志。
-    link: /zh/guide/local-mcp
-  - icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    title: 在应用中集成 SDK
-    details: 只采集宿主应用的日志、Java 崩溃和 ANR。无需申请权限，SDK 不联网。
-    link: /zh/guide/sdk
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8q2 0 2 2v14q0 2-2 2H8q-2 0-2-2V5q0-2 2-2M11 18h2"/></svg>
+    title: 选择日志来源
+    details: 未 Root 的手机推荐用 Shizuku 按应用采集日志。也可以通过 ADB 授权，或手动开启 Root。
+    link: /zh/guide/log-access
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+    title: 崩溃与 ANR 检测
+    details: 对照附近日志查看 Java 崩溃、原生崩溃和 ANR，按类型决定哪些事件需要通知。
+    link: /zh/guide/recording-and-crashes#崩溃与-anr-检测
+  - icon: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v17l-7-5-7 5zM9 9h6"/></svg>
+    title: 会话回放
+    details: 点书签回到某次操作，查看前后的日志。也能导入 ZIP、TXT 或 LOG 文件，无需设备日志权限。
+    link: /zh/guide/
 ---
 
-<div class="wta-home">
+## 第一次录制
 
-## 下载与升级
+从 [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) 下载 `LogSleuth-*.APK`，安装到 Android 8.0 及以上设备。
 
-从 [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) 下载 `LogSleuth-*.APK`。如果之前通过 Termux 连接 MCP，请查看 [0.5.0 迁移说明](/releases/v0.5.0#更新内容)。
+1. 在欢迎页点 **采集设备日志**，按提示[选择日志来源](/zh/guide/log-access)。
+2. 在 **日志** 页点 **全部应用**，选中目标应用。确认能看到日志后，点 **录制**。
+3. 切到目标应用。在想要记下的时刻，从录制通知添加书签。
+4. 结束录制，打开 **会话**，点书签查看操作前后的日志，或导出 TXT、ZIP 文件。
 
-[查看应用截图](/screenshots/README)
+[浏览应用截图](/screenshots/README) · [无需授权，先体验示例报告](/zh/guide/#打开报告)
 
-## 更多用法
+## 进阶用法
 
-- [读取另一台设备的日志](/zh/guide/remote-device) · 使用传统 TCP ADB 连接手机、平板或电视。
-- [自动化广播](/zh/guide/automation) · 把匹配的日志发送给 Tasker 或 MacroDroid。
-- [开发者文档（英文）](/developer/) · 了解项目架构、构建和发布流程。
+- [远程设备](/zh/guide/remote-device) · 在可信网络中通过传统 TCP ADB 录制另一台手机、平板或电视的日志。
+- [自动化规则](/zh/guide/automation) · 日志命中规则时，触发 Tasker 或 MacroDroid 任务。
+- [本地 MCP](/zh/guide/local-mcp) · 让同一部手机上的 AI 客户端按关键词或行号查询日志。[Termux 迁移说明](/releases/v0.5.0#更新内容)
+- [集成 SDK](/zh/guide/sdk) · 让用户直接从你的应用分享日志。SDK 不申请 Android 权限，不联网。
 
 ## 社区
 
-| 平台 | 入口 |
-| --- | --- |
-| GitHub | [github.com/shiaho777/LogSleuth](https://github.com/shiaho777/LogSleuth) |
-| 哔哩哔哩 | [space.bilibili.com/2127032909](https://space.bilibili.com/2127032909) |
-| QQ 群 | 1127256026 —— [点击加入群聊](https://qm.qq.com/q/Gzj7CpirAs) |
-
-</div>
+[开发者文档（英文）](/developer/) · [GitHub](https://github.com/shiaho777/LogSleuth) · [哔哩哔哩](https://space.bilibili.com/2127032909) · [QQ 群 1127256026](https://qm.qq.com/q/Gzj7CpirAs)

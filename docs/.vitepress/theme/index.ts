@@ -1,6 +1,8 @@
 import { dataSymbol, useData, type Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { computed, h, provide } from 'vue'
+import HomePreview from './HomePreview.vue'
+import './style.css'
 
 export default {
   extends: DefaultTheme,
@@ -12,7 +14,9 @@ export default {
         i18nRouting: /^(zh\/)?(index\.md$|guide\/)/.test(data.page.value.relativePath)
       }))
       provide(dataSymbol, { ...data, theme })
-      return () => h(DefaultTheme.Layout)
+      return () => h(DefaultTheme.Layout, null, {
+        'home-hero-image': () => h(HomePreview)
+      })
     }
   }
 } satisfies Theme

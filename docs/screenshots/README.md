@@ -2,6 +2,17 @@
 
 Open any capture at full size. 点击链接查看原图。
 
+## Recording a trail map session · 录制离线地图同步过程
+
+The same session shows a map download, a retry and a successful sync. The English and Chinese captures use the same test data.
+
+从地图下载、请求重试到同步成功，以下中英文截图展示了同一段录制。
+
+| Language · 语言 | Record · 录制 | Search · 搜索 | Share · 分享 | Replay · 回放 |
+| --- | --- | --- | --- | --- |
+| English | [<img src="./viewer-340642d/en-recording.png" alt="Live recording" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/en-recording.png)<br>Live recording | [<img src="./viewer-340642d/en-search.png" alt="Find a retry" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/en-search.png)<br>Find a retry | [<img src="./viewer-340642d/en-saved.png" alt="Saved session" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/en-saved.png)<br>Saved session | [<img src="./viewer-340642d/en-replay.png" alt="Dark mode" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/en-replay.png)<br>Dark mode |
+| 简体中文 | [<img src="./viewer-340642d/zh-recording.png" alt="实时录制" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/zh-recording.png)<br>实时录制 | [<img src="./viewer-340642d/zh-search.png" alt="查找重试日志" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/zh-search.png)<br>查找重试日志 | [<img src="./viewer-340642d/zh-saved.png" alt="录制已保存" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/zh-saved.png)<br>录制已保存 | [<img src="./viewer-340642d/zh-replay.png" alt="深色回放" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/zh-replay.png)<br>深色回放 |
+
 ## Setup · 开始使用
 
 | [<img src="./viewer-fd19e78/01-welcome.png" alt="Welcome 欢迎页" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/01-welcome.png)<br>Welcome 欢迎页 | [<img src="./viewer-fd19e78/02-log-access.png" alt="Log access 日志权限" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/02-log-access.png)<br>Log access 日志权限 | [<img src="./viewer-fd19e78/03-android-approval.png" alt="Android approval 系统授权" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/03-android-approval.png)<br>Android approval 系统授权 |
@@ -52,4 +63,6 @@ Open any capture at full size. 点击链接查看原图。
 
 ## Capture details
 
-Captured on November 26, 2026 from debug builds of commit `fd19e78` on a Pixel 7 emulator running Android 15 (API 35). The interface is in English. The status bar is in demo mode. Checkout and SDK logs contain test data.
+The trail map session was captured on December 15, 2026 with the debug build of `340642d` on a Pixel 7 emulator running Android 15 (API 35). The viewer recorded synthetic Logcat messages with the tag filter `Trail`. Both locales use a larger log font, hidden process and thread IDs, and a demo status bar.
+
+The remaining screens were captured on November 26, 2026 from debug builds of commit `fd19e78` on a Pixel 7 emulator running Android 15 (API 35). The interface is in English. The status bar is in demo mode. Checkout and SDK logs contain test data.
