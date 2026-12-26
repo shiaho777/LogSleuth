@@ -35,6 +35,7 @@ class BubbleView(context: Context) : LinearLayout(context) {
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
     private var themeMode = "system"
+    private var dynamicColor = false
     private val pill = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
         cornerRadius = 28f * density
@@ -61,9 +62,10 @@ class BubbleView(context: Context) : LinearLayout(context) {
         updatePalette()
     }
 
-    fun setThemeMode(mode: String) {
-        if (themeMode == mode) return
+    fun setTheme(mode: String, dynamicColor: Boolean) {
+        if (themeMode == mode && this.dynamicColor == dynamicColor) return
         themeMode = mode
+        this.dynamicColor = dynamicColor
         updatePalette()
     }
 
@@ -78,7 +80,7 @@ class BubbleView(context: Context) : LinearLayout(context) {
             "light" -> false
             else -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         }
-        val colors = sleuthColors(context, dark)
+        val colors = sleuthColors(context, dark, dynamicColor)
         pill.setColor(colors.surfaceContainerHigh.toArgb())
         pill.setStroke(density.toInt().coerceAtLeast(1), (if (recording) colors.error else colors.outline).toArgb())
         recordButton.setColorFilter((if (recording) colors.onError else colors.error).toArgb())

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="38" viewBox="0 0 140 38" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <rect width="140" height="38" rx="19" fill="#ffebc6"/>
+  <path transform="translate(24 9) scale(.83)" d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18" fill="none" stroke="#653c05" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="51" y="24" fill="#653c05" font-size="14" font-weight="650">进阶用法</text>
+</svg>

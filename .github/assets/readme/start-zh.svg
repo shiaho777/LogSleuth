@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="38" viewBox="0 0 140 38" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <rect width="140" height="38" rx="19" fill="#e1fc83"/>
+  <path transform="translate(24 9) scale(.83)" d="M7 4.5v15L19 12Z" fill="none" stroke="#264600" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="51" y="24" fill="#264600" font-size="14" font-weight="650">快速上手</text>
+</svg>

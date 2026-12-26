@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="38" viewBox="0 0 140 38" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <rect width="140" height="38" rx="19" fill="#d8f7ec"/>
+  <path transform="translate(24 9) scale(.83)" d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 5-6 4 5M10 8a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0Z" fill="none" stroke="#073f39" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="51" y="24" fill="#073f39" font-size="14" font-weight="650">界面截图</text>
+</svg>

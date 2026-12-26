@@ -203,6 +203,8 @@
     <string name="bubble_controls">悬浮控件</string>
     <string name="bubble_hide">隐藏悬浮控件</string>
     <string name="settings_theme">主题</string>
+    <string name="settings_dynamic_color">动态取色</string>
+    <string name="settings_dynamic_color_desc">开启后使用系统配色，关闭时使用 LogSleuth 青绿色。</string>
     <string name="theme_system">跟随系统</string>
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>

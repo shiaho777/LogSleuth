@@ -39,6 +39,12 @@ The five destinations are **Logs**, **Sessions**, **Report**, **Crashes** and **
 | **Settings → App preferences** | Change **Theme** or **Language**. |
 | **Settings → About** | Choose **Check for updates**, **Quick start** or **Replay guided tour**. |
 
+### Theme and color
+
+Open **Settings → App preferences**. **Theme** controls brightness. Choose **System** to follow your device, or select **Light** or **Dark**.
+
+The development build uses teal by default. On Android 12 and later, turn on **Dynamic color** to use your system palette for the viewer and floating controls. Turn it off to return to teal without changing the brightness setting. Version 0.6.0 always uses system colors on these devices.
+
 ## Reading the list
 
 | Action | Result |

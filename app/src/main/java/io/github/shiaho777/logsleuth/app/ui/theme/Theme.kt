@@ -34,15 +34,15 @@ import ui.feice.mochi.theme.MochiMaterials
 private val SleuthMaterials = MochiMaterials(bar = null, scrollEdge = null)
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF006B5E),
+    primary = Color(0xFF006A60),
     onPrimary = Color.White,
     primaryContainer = Color(0xFF9FF3DA),
     onPrimaryContainer = Color(0xFF002F28),
     inversePrimary = Color(0xFF80D7BF),
-    secondary = Color(0xFF6452A0),
+    secondary = Color(0xFF40655D),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE9DDFF),
-    onSecondaryContainer = Color(0xFF27134F),
+    secondaryContainer = Color(0xFFC0EDE0),
+    onSecondaryContainer = Color(0xFF062F28),
     tertiary = Color(0xFF934B2D),
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFFFDBCB),
@@ -53,7 +53,7 @@ private val LightColors = lightColorScheme(
     onSurface = Color(0xFF17201C),
     surfaceVariant = Color(0xFFDAE5DE),
     onSurfaceVariant = Color(0xFF3F4943),
-    surfaceTint = Color(0xFF006B5E),
+    surfaceTint = Color(0xFF006A60),
     inverseSurface = Color(0xFF2C3530),
     inverseOnSurface = Color(0xFFEBF3ED),
     error = Color(0xFFBA1A1A),
@@ -76,11 +76,11 @@ private val DarkColors = darkColorScheme(
     onPrimary = Color(0xFF00382F),
     primaryContainer = Color(0xFF005145),
     onPrimaryContainer = Color(0xFF9FF3DA),
-    inversePrimary = Color(0xFF006B5E),
-    secondary = Color(0xFFCDBDFF),
-    onSecondary = Color(0xFF352366),
-    secondaryContainer = Color(0xFF4C3B83),
-    onSecondaryContainer = Color(0xFFE9DDFF),
+    inversePrimary = Color(0xFF006A60),
+    secondary = Color(0xFFA4D1C5),
+    onSecondary = Color(0xFF11372F),
+    secondaryContainer = Color(0xFF294E46),
+    onSecondaryContainer = Color(0xFFC0EDE0),
     tertiary = Color(0xFFFFB599),
     onTertiary = Color(0xFF552006),
     tertiaryContainer = Color(0xFF74351A),
@@ -176,8 +176,8 @@ val DarkLevelPalette = LevelPalette(
 val LocalLevelColors = compositionLocalOf { DarkLevelPalette }
 internal val LocalThemeReveal = staticCompositionLocalOf<MochiThemeRevealState?> { null }
 
-internal fun sleuthColors(context: Context, dark: Boolean): ColorScheme =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+internal fun sleuthColors(context: Context, dark: Boolean, dynamicColor: Boolean): ColorScheme =
+    if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
         if (dark) DarkColors else LightColors
@@ -186,6 +186,7 @@ internal fun sleuthColors(context: Context, dark: Boolean): ColorScheme =
 @Composable
 fun LogSleuthTheme(
     themeSetting: String = "system",
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeSetting) {
@@ -194,7 +195,7 @@ fun LogSleuthTheme(
         else -> isSystemInDarkTheme()
     }
     val context = LocalContext.current
-    val colors = sleuthColors(context, dark)
+    val colors = sleuthColors(context, dark, dynamicColor)
     MaterialExpressiveTheme(
         colorScheme = colors.copy(background = if (dark) colors.background else colors.surfaceContainer),
         motionScheme = SleuthMotion,

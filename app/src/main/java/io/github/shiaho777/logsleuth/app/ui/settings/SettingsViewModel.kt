@@ -124,6 +124,10 @@ class SettingsViewModel @Inject constructor(
         settingsRepository.setIncludeAppInfoInZip(value)
     }
 
+    fun setDynamicColor(value: Boolean) = viewModelScope.launch {
+        settingsRepository.setDynamicColor(value)
+    }
+
     fun setTheme(value: String) = viewModelScope.launch {
         settingsRepository.setTheme(value)
     }

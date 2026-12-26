@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="68" viewBox="0 0 256 68" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <rect width="256" height="68" rx="22" fill="#d8f7ec"/>
+  <circle cx="36" cy="34" r="22" fill="#073f39"/>
+  <g fill="none" stroke="#d8f7ec" stroke-width="2.4" stroke-linejoin="round">
+    <path d="m36 21 12 6v14l-12 6-12-6V27zM24 27l12 6 12-6M36 33v14M30 24l12 6v6"/>
+  </g>
+  <text x="72" y="31" font-size="19" font-weight="700" fill="#073f39">GitHub 发布页</text>
+  <text x="73" y="51" font-size="13" font-weight="500" fill="#125a51">全部版本 · SDK · MCP</text>
+</svg>

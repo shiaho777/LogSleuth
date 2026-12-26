@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            LogSleuthTheme(themeSetting = preferences.theme) {
+            LogSleuthTheme(themeSetting = preferences.theme, dynamicColor = preferences.dynamicColor) {
                 val lightSystemBars = MaterialTheme.colorScheme.surface.luminance() > 0.5f
                 SideEffect {
                     WindowCompat.getInsetsController(window, window.decorView).apply {

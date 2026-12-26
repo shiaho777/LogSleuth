@@ -203,6 +203,8 @@
     <string name="bubble_controls">Floating controls</string>
     <string name="bubble_hide">Hide floating controls</string>
     <string name="settings_theme">Theme</string>
+    <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_dynamic_color_desc">Use system colors instead of LogSleuth teal.</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

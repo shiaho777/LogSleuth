@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="38" viewBox="0 0 140 38" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <rect width="140" height="38" rx="19" fill="#d9edff"/>
+  <path transform="translate(24 9) scale(.83)" d="M4 5h1M10 5h10M4 12h1M10 12h10M4 19h1M10 19h10" fill="none" stroke="#133f62" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="51" y="24" fill="#133f62" font-size="14" font-weight="650">功能速查</text>
+</svg>

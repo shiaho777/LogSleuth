@@ -1,18 +1,43 @@
 <div align="center">
-  <h1><img src="docs/brand/logsleuth.svg" width="100%" alt="LogSleuth"></h1>
-  <p><strong>Capture Android logs and track down app crashes</strong></p>
-  <p>Pick an app, reproduce the problem and send the developer a log file. You can also open a report on your phone or tablet.</p>
+  <h1><a href="https://shiaho777.github.io/LogSleuth/"><img src="docs/brand/logsleuth.svg" width="100%" alt="LogSleuth"></a></h1>
+  <h3>Record Android logs and trace&nbsp;crashes</h3>
+  <p>Pick an app, reproduce the issue and share the logs. Replay reports on your phone or tablet.</p>
+  <p><b>English</b> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a></p>
   <p>
-    <a href="https://github.com/shiaho777/LogSleuth/releases/latest"><strong>Download APK</strong></a> ·
-    <a href="#quick-start">Quick start</a> ·
-    <a href="https://shiaho777.github.io/LogSleuth/guide/">User guide</a> ·
-    <a href="#embedding-the-sdk">SDK</a>&nbsp;·&nbsp;<a href="#local-mcp">MCP</a>&nbsp;·&nbsp;<a href="README.zh-CN.md">简体中文</a>
+    <a href="https://github.com/shiaho777/LogSleuth/stargazers"><img src="https://img.shields.io/github/stars/shiaho777/LogSleuth?style=flat&amp;logo=github&amp;color=006a60" height="20" alt="GitHub Stars"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/forks"><img src="https://img.shields.io/github/forks/shiaho777/LogSleuth?style=flat&amp;color=37658a" height="20" alt="GitHub Forks"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-37658a" height="20" alt="Apache 2.0 license"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/shiaho777/LogSleuth/ci.yml?branch=main&amp;label=CI" height="20" alt="Build and tests"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/releases/latest"><img src="https://img.shields.io/github/v/release/shiaho777/LogSleuth?color=006a60" height="20" alt="Latest release"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/releases"><img src="https://img.shields.io/badge/Android-8.0%2B-006a60?logo=android&amp;logoColor=white" height="20" alt="Android 8.0+"></a>
+  </p>
+  <p>
+    <a href="https://github.com/shiaho777/LogSleuth/releases/download/v0.6.0/LogSleuth-0.6.0.APK"><img src=".github/assets/readme/download-en.svg" width="256" alt="Download LogSleuth 0.6.0 APK for Android 8.0+"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/releases"><img src=".github/assets/readme/releases-en.svg" width="256" alt="GitHub Releases · All versions, SDK and MCP"></a>
+  </p>
+  <p>
+    <a href="https://shiaho777.github.io/LogSleuth/guide/"><b>User&nbsp;guide</b></a> &nbsp;·&nbsp;
+    <a href="#local-mcp"><b>Local&nbsp;MCP</b></a> &nbsp;·&nbsp;
+    <a href="#embedding-the-sdk"><b>SDK</b></a>
   </p>
 </div>
 
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <a href="#quick-start"><img src=".github/assets/readme/start-en.svg" width="140" height="38" alt="Quick start"></a>
+      <a href="#screenshots"><img src=".github/assets/readme/screens-en.svg" width="140" height="38" alt="Screenshots"></a>
+    </td>
+    <td align="center" width="50%">
+      <a href="#find-the-right-tool"><img src=".github/assets/readme/tools-en.svg" width="140" height="38" alt="Features"></a>
+      <a href="#advanced-features"><img src=".github/assets/readme/advanced-en.svg" width="140" height="38" alt="Advanced"></a>
+    </td>
+  </tr>
+</table>
+
 ## Quick start
 
-Install [LogSleuth 0.6.0](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0) on Android 8.0 or newer. Choose `LogSleuth-0.6.0.APK` under **Assets**. The SDK and Termux downloads are optional.
+On **Android 8.0 or later**, tap **Download APK** above and install the file. If you use the [0.6.0 release page](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0), select `LogSleuth-0.6.0.APK` under **Assets**. The SDK and Termux downloads are optional.
 
 ### Try a checkout crash without granting access
 
@@ -27,21 +52,43 @@ Install [LogSleuth 0.6.0](https://github.com/shiaho777/LogSleuth/releases/tag/v0
 3. Reproduce the problem. Tap **Bookmark** in the recording notification to mark an action. Back in **Logs**, use the square stop button on the recording bar.
 4. Tap **Preview logs**. Search for a message or open **Bookmarks** to check the surrounding lines. To share later, open **Sessions → ⋮ → Share logs** on that recording.
 
-The screenshots below use a separate map download example. The search for `Retry` highlights two attempts after HTTP 503.
+## Screenshots
 
-<p align="center">
-  <a href="docs/screenshots/v0.6.0/en-phone/recording.png"><img src="docs/screenshots/v0.6.0/en-phone/preview/recording.jpg" width="23%" alt="Phone · Record logs with the Trail tag filter"></a>
-  <a href="docs/screenshots/v0.6.0/en-phone/search.png"><img src="docs/screenshots/v0.6.0/en-phone/preview/search.jpg" width="23%" alt="Phone · Find both retries in the live stream"></a>
-  <a href="docs/screenshots/v0.6.0/en-phone/saved.png"><img src="docs/screenshots/v0.6.0/en-phone/preview/saved.jpg" width="23%" alt="Phone · Preview a recording or share it as ZIP or TXT"></a>
-  <a href="docs/screenshots/v0.6.0/en-phone/dark.png"><img src="docs/screenshots/v0.6.0/en-phone/preview/dark.jpg" width="23%" alt="Phone · Replay the offline map update in dark mode"></a>
-</p>
-<p align="center">Phone · Record, search, share and replay</p>
+These screenshots show the development build with the new teal theme. On Android 12 and later, version 0.6.0 uses system colors.
 
-<p align="center">
-  <a href="docs/screenshots/v0.6.0/en-tablet/filters.png"><img src="docs/screenshots/v0.6.0/en-tablet/preview/filters.jpg" width="47%" alt="Tablet · Expand the filter fields"></a>
-  <a href="docs/screenshots/v0.6.0/en-tablet/inspector.png"><img src="docs/screenshots/v0.6.0/en-tablet/preview/inspector.jpg" width="47%" alt="Tablet · Inspect a line beside the log list in landscape"></a>
-</p>
-<p align="center">Tablet · Filter logs and inspect a line in landscape</p>
+An offline map update returns HTTP 503. Search for `Retry` to find both attempts, then replay the saved session. Select any screenshot for the full image.
+
+### Phone
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <b>Record · Find</b><br>
+      <a href="docs/screenshots/current/en-phone/recording.png"><img src="docs/screenshots/current/en-phone/preview/recording.jpg" width="178" alt="Phone · Record logs with the Trail tag filter"></a>
+      <a href="docs/screenshots/current/en-phone/search.png"><img src="docs/screenshots/current/en-phone/preview/search.jpg" width="178" alt="Phone · Find both retries in the live stream"></a>
+    </td>
+    <td align="center" width="50%">
+      <b>Share · Replay</b><br>
+      <a href="docs/screenshots/current/en-phone/saved.png"><img src="docs/screenshots/current/en-phone/preview/saved.jpg" width="178" alt="Phone · Preview a recording or share it as ZIP or TXT"></a>
+      <a href="docs/screenshots/current/en-phone/dark.png"><img src="docs/screenshots/current/en-phone/preview/dark.jpg" width="178" alt="Phone · Replay the offline map update in dark mode"></a>
+    </td>
+  </tr>
+</table>
+
+### Tablet in landscape
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <b>Filter logs</b><br>
+      <a href="docs/screenshots/current/en-tablet/filters.png"><img src="docs/screenshots/current/en-tablet/preview/filters.jpg" width="360" alt="Tablet · Expand the filter fields"></a>
+    </td>
+    <td align="center" width="50%">
+      <b>Line details</b><br>
+      <a href="docs/screenshots/current/en-tablet/inspector.png"><img src="docs/screenshots/current/en-tablet/preview/inspector.jpg" width="360" alt="Tablet · Inspect a line beside the log list in landscape"></a>
+    </td>
+  </tr>
+</table>
 
 <p align="center"><a href="docs/screenshots/README.md">All phone and tablet screenshots ↗</a></p>
 
@@ -114,6 +161,3 @@ python3 scripts/check_string_parity.py
 ```
 
 The viewer APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The SDK sample APK is under `sample/build/outputs/apk/debug/`. See the [contribution guide](CONTRIBUTING.md) for changes to the viewer, SDK, tests or translations, and the [developer guide](docs/developer/index.md) for architecture.
-
-[![Build and test status](https://github.com/shiaho777/LogSleuth/actions/workflows/ci.yml/badge.svg)](https://github.com/shiaho777/LogSleuth/actions/workflows/ci.yml)
-[![Apache 2.0 license](https://img.shields.io/badge/license-Apache--2.0-006a60)](LICENSE)

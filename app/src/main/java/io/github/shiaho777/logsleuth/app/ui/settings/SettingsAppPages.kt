@@ -2,6 +2,7 @@ package io.github.shiaho777.logsleuth.app.ui.settings
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import kotlinx.collections.immutable.toPersistentList
 import ui.feice.mochi.basic.MochiSegmentedControl
 import ui.feice.mochi.basic.Text
 import ui.feice.mochi.effect.content.revealIfShadeChanges
+import ui.feice.mochi.effect.content.revealOrChange
 import ui.feice.mochi.list.MochiListLeadingStyle
 import ui.feice.mochi.list.MochiListRow
 
@@ -96,6 +98,20 @@ internal fun AppPreferences(settings: Settings, viewModel: SettingsViewModel) {
                 )
             }
             SettingsDivider()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val reveal = LocalThemeReveal.current
+                val origin = remember { mutableStateOf<Offset?>(null) }
+                SleuthSwitchRow(
+                    title = stringResource(R.string.settings_dynamic_color),
+                    subtitle = stringResource(R.string.settings_dynamic_color_desc),
+                    checked = settings.dynamicColor,
+                    onCheckedChange = { enabled ->
+                        reveal.revealOrChange(origin.value) { viewModel.setDynamicColor(enabled) }
+                    },
+                    modifier = Modifier.onGloballyPositioned { origin.value = it.boundsInWindow().center },
+                )
+                SettingsDivider()
+            }
             SettingsChoice(
                 title = stringResource(R.string.settings_language),
                 selected = settings.language,

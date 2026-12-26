@@ -11,12 +11,12 @@ const { lang } = useData()
     :aria-label="lang === 'zh-CN' ? '浏览应用截图' : 'Browse screenshots'"
   >
     <template v-if="lang === 'zh-CN'">
-      <img src="../../screenshots/v0.6.0/zh-tablet/preview/recording.jpg" alt="">
-      <img src="../../screenshots/v0.6.0/zh-phone/preview/dark.jpg" alt="">
+      <img src="../../screenshots/current/zh-tablet/preview/recording.jpg" alt="">
+      <img src="../../screenshots/current/zh-phone/preview/dark.jpg" alt="">
     </template>
     <template v-else>
-      <img src="../../screenshots/v0.6.0/en-tablet/preview/recording.jpg" alt="">
-      <img src="../../screenshots/v0.6.0/en-phone/preview/dark.jpg" alt="">
+      <img src="../../screenshots/current/en-tablet/preview/recording.jpg" alt="">
+      <img src="../../screenshots/current/en-phone/preview/dark.jpg" alt="">
     </template>
   </a>
 </template>

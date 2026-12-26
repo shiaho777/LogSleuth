@@ -27,6 +27,7 @@ data class Settings(
     val bubbleEnabled: Boolean = false,
     /** "system" | "light" | "dark" */
     val theme: String = "system",
+    val dynamicColor: Boolean = false,
     /** Log row text scale, 0.75–1.50. Older installs mapped 0/1/2 presets. */
     val logTextScale: Float = 1f,
     /** Show the setup wizard until the user has granted some access once. */
@@ -102,6 +103,7 @@ class SettingsRepository(private val context: Context) {
         val CRASH_NOTIFICATIONS = booleanPreferencesKey("crash_notifications")
         val BUBBLE_ENABLED = booleanPreferencesKey("bubble_enabled")
         val THEME = stringPreferencesKey("theme")
+        val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val LOG_TEXT_SCALE = intPreferencesKey("log_text_scale")
         val LOG_TEXT_SCALE_F = floatPreferencesKey("log_text_scale_f")
         val SETUP_COMPLETED = booleanPreferencesKey("setup_completed")
@@ -150,6 +152,7 @@ class SettingsRepository(private val context: Context) {
             crashNotifications = p[Keys.CRASH_NOTIFICATIONS] ?: true,
             bubbleEnabled = p[Keys.BUBBLE_ENABLED] ?: false,
             theme = p[Keys.THEME] ?: "system",
+            dynamicColor = p[Keys.DYNAMIC_COLOR] ?: false,
             logTextScale = p[Keys.LOG_TEXT_SCALE_F] ?: when (p[Keys.LOG_TEXT_SCALE]) {
                 0 -> 0.85f
                 2 -> 1.15f
@@ -218,6 +221,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setBubbleEnabled(value: Boolean) =
         context.dataStore.edit { it[Keys.BUBBLE_ENABLED] = value }
+
+    suspend fun setDynamicColor(value: Boolean) =
+        context.dataStore.edit { it[Keys.DYNAMIC_COLOR] = value }
 
     suspend fun setTheme(value: String) =
         context.dataStore.edit { it[Keys.THEME] = value }

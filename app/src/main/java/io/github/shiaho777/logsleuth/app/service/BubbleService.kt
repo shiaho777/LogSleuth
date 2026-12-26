@@ -102,7 +102,10 @@ class BubbleService : Service() {
         }
 
         scope.launch {
-            settingsRepository.settings.map { it.theme }.distinctUntilChanged().collect(view::setThemeMode)
+            settingsRepository.settings
+                .map { it.theme to it.dynamicColor }
+                .distinctUntilChanged()
+                .collect { (mode, dynamicColor) -> view.setTheme(mode, dynamicColor) }
         }
         scope.launch {
             recordingManager.state.collect { state ->

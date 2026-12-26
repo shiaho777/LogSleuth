@@ -1,18 +1,43 @@
 <div align="center">
-  <h1><img src="docs/brand/logsleuth.svg" width="100%" alt="LogSleuth"></h1>
-  <p><strong>在 Android 上录制日志，排查应用崩溃</strong></p>
-  <p>选一个应用，复现问题，把日志发给开发者。收到报告后，也能直接在手机或平板上回放。</p>
+  <h1><a href="https://shiaho777.github.io/LogSleuth/zh/"><img src="docs/brand/logsleuth.svg" width="100%" alt="LogSleuth"></a></h1>
+  <h3>录制 Android 日志，排查崩溃</h3>
+  <p>选中应用，复现问题，把日志发给开发者。你也可以在手机或平板上回放报告。</p>
+  <p><a href="README.md">English</a> &nbsp;·&nbsp; <b>简体中文</b></p>
   <p>
-    <a href="https://github.com/shiaho777/LogSleuth/releases/latest"><strong>下载 APK</strong></a> ·
-    <a href="#快速上手">快速上手</a> ·
-    <a href="https://shiaho777.github.io/LogSleuth/zh/guide/">使用指南</a> ·
-    <a href="#集成-sdk">SDK</a>&nbsp;·&nbsp;<a href="#本地-mcp">MCP</a>&nbsp;·&nbsp;<a href="README.md">English</a>
+    <a href="https://github.com/shiaho777/LogSleuth/stargazers"><img src="https://img.shields.io/github/stars/shiaho777/LogSleuth?style=flat&amp;logo=github&amp;color=006a60" height="20" alt="GitHub Stars"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/forks"><img src="https://img.shields.io/github/forks/shiaho777/LogSleuth?style=flat&amp;color=37658a" height="20" alt="GitHub Forks"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-37658a" height="20" alt="Apache 2.0 许可证"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/shiaho777/LogSleuth/ci.yml?branch=main&amp;label=CI" height="20" alt="构建与测试"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/releases/latest"><img src="https://img.shields.io/github/v/release/shiaho777/LogSleuth?color=006a60" height="20" alt="最新版本"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/releases"><img src="https://img.shields.io/badge/Android-8.0%2B-006a60?logo=android&amp;logoColor=white" height="20" alt="Android 8.0+"></a>
+  </p>
+  <p>
+    <a href="https://github.com/shiaho777/LogSleuth/releases/download/v0.6.0/LogSleuth-0.6.0.APK"><img src=".github/assets/readme/download-zh.svg" width="256" alt="下载 LogSleuth 0.6.0 APK，适用于 Android 8.0 及以上版本"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/releases"><img src=".github/assets/readme/releases-zh.svg" width="256" alt="GitHub 发布页 · 全部版本、SDK 和 MCP"></a>
+  </p>
+  <p>
+    <a href="https://shiaho777.github.io/LogSleuth/zh/guide/"><b>使用指南</b></a> &nbsp;·&nbsp;
+    <a href="#本地-mcp"><b>本地&nbsp;MCP</b></a> &nbsp;·&nbsp;
+    <a href="#集成-sdk"><b>SDK</b></a>
   </p>
 </div>
 
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <a href="#快速上手"><img src=".github/assets/readme/start-zh.svg" width="140" height="38" alt="快速上手"></a>
+      <a href="#界面截图"><img src=".github/assets/readme/screens-zh.svg" width="140" height="38" alt="界面截图"></a>
+    </td>
+    <td align="center" width="50%">
+      <a href="#按任务找入口"><img src=".github/assets/readme/tools-zh.svg" width="140" height="38" alt="功能速查"></a>
+      <a href="#进阶用法"><img src=".github/assets/readme/advanced-zh.svg" width="140" height="38" alt="进阶用法"></a>
+    </td>
+  </tr>
+</table>
+
 ## 快速上手
 
-在 Android 8.0 及以上设备上打开 [LogSleuth 0.6.0 发布页](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0)，从 **Assets** 下载并安装 `LogSleuth-0.6.0.APK`。日常查看日志只需安装这个文件。
+需要 **Android 8.0 或更高版本**。点上方的 **下载 APK**，然后打开文件安装。也可以打开 [0.6.0 发布页](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0)，从 **Assets** 下载 `LogSleuth-0.6.0.APK`。日常查看日志只需安装这个文件。
 
 ### 无需授权，先查一次结账闪退
 
@@ -27,21 +52,43 @@
 3. 切到目标应用复现问题。遇到关键操作，在录制通知里点 **书签**。回到 **日志** 页，点录制条上的方形停止按钮。
 4. 点 **预览日志**，搜索消息或通过 **书签** 查看操作前后的日志。以后要分享，在 **会话** 中找到这条记录，点右侧的 **⋮ → 分享日志**。
 
-下图换用离线地图更新的例子。搜索框里的 `重试` 匹配了 HTTP 503 之后的两条日志。
+## 界面截图
 
-<p align="center">
-  <a href="docs/screenshots/v0.6.0/zh-phone/recording.png"><img src="docs/screenshots/v0.6.0/zh-phone/preview/recording.jpg" width="23%" alt="手机 · 按 Trail 标签筛选并录制日志"></a>
-  <a href="docs/screenshots/v0.6.0/zh-phone/search.png"><img src="docs/screenshots/v0.6.0/zh-phone/preview/search.jpg" width="23%" alt="手机 · 搜索“重试”，定位两条匹配的日志"></a>
-  <a href="docs/screenshots/v0.6.0/zh-phone/saved.png"><img src="docs/screenshots/v0.6.0/zh-phone/preview/saved.jpg" width="23%" alt="手机 · 预览录制结果或分享 ZIP、TXT 文件"></a>
-  <a href="docs/screenshots/v0.6.0/zh-phone/dark.png"><img src="docs/screenshots/v0.6.0/zh-phone/preview/dark.jpg" width="23%" alt="手机 · 在深色模式下回放离线地图更新过程"></a>
-</p>
-<p align="center">手机 · 实时录制、搜索、分享与回放</p>
+截图展示开发版的青绿色主题。已发布的 0.6.0 在 Android 12 及以上版本上使用系统配色。
 
-<p align="center">
-  <a href="docs/screenshots/v0.6.0/zh-tablet/filters.png"><img src="docs/screenshots/v0.6.0/zh-tablet/preview/filters.jpg" width="47%" alt="平板 · 展开过滤条件"></a>
-  <a href="docs/screenshots/v0.6.0/zh-tablet/inspector.png"><img src="docs/screenshots/v0.6.0/zh-tablet/preview/inspector.jpg" width="47%" alt="平板 · 横屏时在日志列表旁查看单行详情"></a>
-</p>
-<p align="center">平板 · 横屏筛选日志与查看单行详情</p>
+离线地图更新时遇到 HTTP 503。搜索 `重试` 可以找到两次重试记录，保存会话后还能回放。点任意截图查看原图。
+
+### 手机
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <b>录制 · 搜索</b><br>
+      <a href="docs/screenshots/current/zh-phone/recording.png"><img src="docs/screenshots/current/zh-phone/preview/recording.jpg" width="178" alt="手机 · 按 Trail 标签筛选并录制日志"></a>
+      <a href="docs/screenshots/current/zh-phone/search.png"><img src="docs/screenshots/current/zh-phone/preview/search.jpg" width="178" alt="手机 · 搜索“重试”，定位两条匹配的日志"></a>
+    </td>
+    <td align="center" width="50%">
+      <b>分享 · 回放</b><br>
+      <a href="docs/screenshots/current/zh-phone/saved.png"><img src="docs/screenshots/current/zh-phone/preview/saved.jpg" width="178" alt="手机 · 预览录制结果或分享 ZIP、TXT 文件"></a>
+      <a href="docs/screenshots/current/zh-phone/dark.png"><img src="docs/screenshots/current/zh-phone/preview/dark.jpg" width="178" alt="手机 · 在深色模式下回放离线地图更新过程"></a>
+    </td>
+  </tr>
+</table>
+
+### 平板横屏
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <b>展开筛选条件</b><br>
+      <a href="docs/screenshots/current/zh-tablet/filters.png"><img src="docs/screenshots/current/zh-tablet/preview/filters.jpg" width="360" alt="平板 · 展开过滤条件"></a>
+    </td>
+    <td align="center" width="50%">
+      <b>分栏查看详情</b><br>
+      <a href="docs/screenshots/current/zh-tablet/inspector.png"><img src="docs/screenshots/current/zh-tablet/preview/inspector.jpg" width="360" alt="平板 · 横屏时在日志列表旁查看单行详情"></a>
+    </td>
+  </tr>
+</table>
 
 <p align="center"><a href="docs/zh/screenshots/README.md">查看全部手机和平板截图 ↗</a></p>
 
@@ -114,6 +161,3 @@ python3 scripts/check_string_parity.py
 ```
 
 查看器 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`，SDK 示例 APK 位于 `sample/build/outputs/apk/debug/`。参与开发、测试或翻译前，请阅读[贡献指南](CONTRIBUTING.md)和[开发者指南](docs/zh/developer/index.md)。
-
-[![构建与测试](https://github.com/shiaho777/LogSleuth/actions/workflows/ci.yml/badge.svg)](https://github.com/shiaho777/LogSleuth/actions/workflows/ci.yml)
-[![Apache 2.0 许可证](https://img.shields.io/badge/license-Apache--2.0-006a60)](LICENSE)
