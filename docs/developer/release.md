@@ -1,6 +1,6 @@
 # Releasing LogSleuth
 
-A push to `main` can deploy documentation. Publishing Android and SDK packages requires a release tag. See [0.6.0](../releases/v0.6.0.md) for a complete bilingual example.
+A push to `main` can deploy documentation. Publishing Android and SDK packages requires a release tag. See [0.6.1](../releases/v0.6.1.md) for a complete bilingual example.
 
 ## The runbook
 
@@ -70,7 +70,7 @@ sources for the release version.
 
 ## Version numbers
 
-Increase `versionCode` for Android upgrades. The workflow reads this number but does not compare it with the previous release. The in-app updater compares the three numeric components of the GitHub tag with `BuildConfig.VERSION_NAME` after removing the build suffix. For 0.6.0 the tag is `v0.6.0` and the code is `18`.
+Increase `versionCode` for Android upgrades. The workflow reads this number but does not compare it with the previous release. The in-app updater compares the three numeric components of the GitHub tag with `BuildConfig.VERSION_NAME` after removing the build suffix. For 0.6.1 the tag is `v0.6.1` and the code is `19`.
 
 ## Checklist
 

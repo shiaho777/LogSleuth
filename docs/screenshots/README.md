@@ -1,6 +1,6 @@
 # Screenshots
 
-The LogSleuth development build on phones and tablets, using the default teal theme. Select an image for full size. [简体中文](../zh/screenshots/README.md)
+LogSleuth 0.6.1 on phones and tablets with the default teal theme. Select an image for full size. [简体中文](../zh/screenshots/README.md)
 
 An offline map update returns HTTP 503. Search for **Retry** to find the two attempts before the download succeeds, then replay the saved session.
 
@@ -253,4 +253,4 @@ An offline map update returns HTTP 503. Search for **Retry** to find the two att
 
 ## Capture details
 
-Captured on an Android 15 emulator with a development build of the viewer based on 0.6.0 and the separate SDK sample. The phone uses 1080 × 2160 pixels and rotates for the landscape inspector. The tablet uses 1920 × 1200 pixels. The logs, sessions, crashes and reports use test data. The system permission prompt comes from Android.
+Captured on an Android 15 emulator with a pre-release build of the 0.6.1 interface and the separate SDK sample. The phone uses 1080 × 2160 pixels and rotates for the landscape inspector. The tablet uses 1920 × 1200 pixels. The logs, sessions, crashes and reports use test data. The system permission prompt comes from Android.

@@ -12,7 +12,7 @@
     <a href="https://github.com/shiaho777/LogSleuth/releases"><img src="https://img.shields.io/badge/Android-8.0%2B-006a60?logo=android&amp;logoColor=white" height="20" alt="Android 8.0+"></a>
   </p>
   <p>
-    <a href="https://github.com/shiaho777/LogSleuth/releases/download/v0.6.0/LogSleuth-0.6.0.APK"><img src=".github/assets/readme/download-zh.svg" width="256" alt="下载 LogSleuth 0.6.0 APK，适用于 Android 8.0 及以上版本"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/releases/download/v0.6.1/LogSleuth-0.6.1.APK"><img src=".github/assets/readme/download-zh.svg" width="256" alt="下载 LogSleuth 0.6.1 APK，适用于 Android 8.0 及以上版本"></a>
     <a href="https://github.com/shiaho777/LogSleuth/releases"><img src=".github/assets/readme/releases-zh.svg" width="256" alt="GitHub 发布页 · 全部版本、SDK 和 MCP"></a>
   </p>
   <p>
@@ -37,7 +37,7 @@
 
 ## 快速上手
 
-需要 **Android 8.0 或更高版本**。点上方的 **下载 APK**，然后打开文件安装。也可以打开 [0.6.0 发布页](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0)，从 **Assets** 下载 `LogSleuth-0.6.0.APK`。日常查看日志只需安装这个文件。
+需要 **Android 8.0 或更高版本**。点上方的 **下载 APK**，然后打开文件安装。也可以打开 [0.6.1 发布页](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.1)，从 **Assets** 下载 `LogSleuth-0.6.1.APK`。日常查看日志只需安装这个文件。
 
 ### 无需授权，先查一次结账闪退
 
@@ -54,7 +54,7 @@
 
 ## 界面截图
 
-截图展示开发版的青绿色主题。已发布的 0.6.0 在 Android 12 及以上版本上使用系统配色。
+LogSleuth 默认使用青绿色。在 Android 12 及以上版本上，打开 **设置 → 应用偏好 → 动态取色** 即可使用系统配色。
 
 离线地图更新时遇到 HTTP 503。搜索 `重试` 可以找到两次重试记录，保存会话后还能回放。点任意截图查看原图。
 
@@ -110,7 +110,7 @@
 
 检测到目标应用崩溃时，上报录制会自动结束。其他情况下，返回 LogSleuth 点 **完成录制**。先点 **预览日志** 检查内容，再选 **分享 ZIP** 或 **分享 TXT**。下次上报时，清空应用搜索框即可看到 **最近使用**。
 
-[0.6.0 更新内容](docs/releases/v0.6.0.md#更新内容) · [录制与崩溃](docs/zh/guide/recording-and-crashes.md)
+[0.6.1 更新内容](docs/releases/v0.6.1.md#更新内容) · [录制与崩溃](docs/zh/guide/recording-and-crashes.md)
 
 ### 采集设备日志
 

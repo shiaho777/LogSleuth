@@ -1,6 +1,6 @@
 # Getting started
 
-Install `LogSleuth-0.6.0.APK` from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0) on Android 8.0 (API 26) or newer. Choose an entry point on the welcome screen.
+Install `LogSleuth-0.6.1.APK` from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.1) on Android 8.0 (API 26) or newer. Choose an entry point on the welcome screen.
 
 | Goal | Welcome screen action | Device log access |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ The five destinations are **Logs**, **Sessions**, **Report**, **Crashes** and **
 
 Open **Settings → App preferences**. **Theme** controls brightness. Choose **System** to follow your device, or select **Light** or **Dark**.
 
-The development build uses teal by default. On Android 12 and later, turn on **Dynamic color** to use your system palette for the viewer and floating controls. Turn it off to return to teal without changing the brightness setting. Version 0.6.0 always uses system colors on these devices.
+LogSleuth uses teal by default. On Android 12 and later, turn on **Dynamic color** to use your system palette for the viewer and floating controls. Turn it off to return to teal without changing the brightness setting.
 
 ## Reading the list
 

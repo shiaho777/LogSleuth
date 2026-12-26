@@ -1,0 +1,9 @@
+Added
+• On Android 12 or later, turn on Dynamic color in App preferences to use system colors.
+
+Improved
+• Teal is now the default on phones and tablets. Floating controls follow your color choice.
+• Updated the English and Chinese guides and screenshots.
+
+Fixed
+• The Report guide now includes the Next step before Start recording.

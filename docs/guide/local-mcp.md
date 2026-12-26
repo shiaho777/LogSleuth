@@ -25,7 +25,7 @@ HTTP clients can export a session or crash, read the returned transfer ID in chu
 ## Termux clients that use stdio
 
 1. Install [Termux](https://github.com/termux/termux-app#installation). Run `pkg upgrade` and `pkg install nodejs-lts`. Confirm `node --version` shows 24 or later.
-2. Download `logsleuth-mcp-0.6.0.tgz` from the [0.6.0 release](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0). From the directory containing it, run `npm install --global ./logsleuth-mcp-0.6.0.tgz`.
+2. Download `logsleuth-mcp-0.6.1.tgz` from the [0.6.1 release](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.1). From the directory containing it, run `npm install --global ./logsleuth-mcp-0.6.1.tgz`.
 3. Start the local port in LogSleuth. In the client’s stdio configuration, replace the placeholder below with the complete connection URL. If you used the old pairing flow, update the bridge as well as the configuration.
 
 ```yaml
