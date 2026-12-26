@@ -8,7 +8,7 @@ const base = process.env.DOCS_BASE || '/LogSleuth/'
 
 export default defineConfig({
   title: 'LogSleuth',
-  description: 'A modern, powerful and intuitive Android log viewer.',
+  description: 'Record Android logs, replay sessions and diagnose crashes on phones and tablets.',
   base,
   lastUpdated: true,
   buildEnd({ srcDir, outDir }) {
@@ -99,11 +99,11 @@ export default defineConfig({
     zh: {
       label: '简体中文',
       lang: 'zh-CN',
-      description: '现代、强大、易用的 Android 日志查看器。',
+      description: '在手机和平板上录制 Android 日志、回放会话、排查应用崩溃。',
       themeConfig: {
         nav: [
           { text: '指南', link: '/zh/guide/', activeMatch: '/zh/guide/' },
-          { text: '开发者', link: '/developer/', activeMatch: '/developer/' },
+          { text: '开发者', link: '/zh/developer/', activeMatch: '/zh/developer/' },
           { text: 'GitHub', link: 'https://github.com/shiaho777/LogSleuth' },
           {
             text: '下载',
@@ -111,6 +111,17 @@ export default defineConfig({
           }
         ],
         sidebar: {
+          '/zh/developer/': [
+            {
+              text: '开发者',
+              items: [
+                { text: '概览', link: '/zh/developer/' },
+                { text: '架构', link: '/zh/developer/architecture' },
+                { text: '常见改动', link: '/zh/developer/recipes' },
+                { text: '发布版本', link: '/zh/developer/release' }
+              ]
+            }
+          ],
           '/zh/guide/': [
             {
               text: '指南',

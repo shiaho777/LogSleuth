@@ -45,6 +45,9 @@ Run the following from the repository root. Use `npm run dev` inside `docs/` for
 cd docs
 npm ci
 npm run build
+npm run preview
 ```
+
+Open the [English gallery](../screenshots/README.md) and [Chinese gallery](../zh/screenshots/README.md) in the preview. Check that a thumbnail opens the original PNG and that switching languages keeps the current page.
 
 See [CONTRIBUTING.md](https://github.com/shiaho777/LogSleuth/blob/main/CONTRIBUTING.md) for the contribution workflow and [AGENTS.md](https://github.com/shiaho777/LogSleuth/blob/main/AGENTS.md) for coding agent instructions.

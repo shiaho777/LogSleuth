@@ -16,7 +16,11 @@ maven { url = uri("https://shiaho777.github.io/LogSleuth/maven/") }
 implementation("io.github.shiaho777.logsleuth:logsleuth-sdk:0.6.0")
 ```
 
-如需离线接入，可从 [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) 下载 Maven 归档。
+若要从本地仓库接入，从 [0.6.0 发布页](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0) 下载 `logsleuth-sdk-0.6.0-maven.zip`，解压到项目根目录的 `logsleuth-maven/`。确认存在 `logsleuth-maven/io/github/shiaho777/logsleuth/logsleuth-sdk/0.6.0/`，再把上面的在线仓库替换为下列配置，依赖坐标保持不变。
+
+```kotlin
+maven { url = uri(rootDir.resolve("logsleuth-maven")) }
+```
 
 ## 初始化
 
@@ -62,4 +66,8 @@ Sleuth.init(this, config)
 
 ZIP 包含轮换日志、应用和设备信息。如果有上一次崩溃的报告，也会一起打包。发送真实报告前请检查文件内容。
 
-[用本地 Maven 产物构建示例应用](https://github.com/shiaho777/LogSleuth/blob/main/docs/developer/release.md#sdk-smoke-build)
+## 用示例应用验证
+
+打开示例应用，点 **写入 50 条日志**，再点 **分享日志压缩包（ZIP）**。保存压缩包，在查看器里点 **会话 → 导入**。从 **已导入** 中打开新会话，搜索 `breadcrumb`，应能找到 `breadcrumb: wrote 50 test lines`。
+
+[用本地 Maven 产物构建示例应用](../developer/release.md#sdk-验证构建)

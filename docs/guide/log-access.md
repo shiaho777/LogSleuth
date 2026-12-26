@@ -2,13 +2,15 @@
 
 Opening the sample, importing files, and replaying sessions need no device log access. To read other apps’ live logs, go to **Settings → Log source → Open setup guide**.
 
+On first launch, choose **Capture device logs**. When access is granted, setup can open **Logs** automatically. If the guide stays open, tap **Continue**. To explore saved files first, choose **Continue without log access**. In **Logs**, tap **Set up log access** to return later.
+
 ## Choose a local access method
 
 ### Shizuku
 
 A good choice for an unrooted phone when you want per-app filtering or background monitoring.
 
-1. Install and start Shizuku. Confirm its service is running.
+1. Expand **Shizuku (recommended)**. Use **Get Shizuku** to install it or **Open Shizuku** to start the service, then return to LogSleuth.
 2. Tap **Grant permission** in the LogSleuth setup guide and accept the Shizuku prompt.
 3. Check the source on the **Logs** screen. After rebooting, start Shizuku again if its service has stopped.
 
@@ -32,7 +34,7 @@ adb shell pm grant io.github.shiaho777.logsleuth.app android.permission.READ_LOG
 adb shell pm grant io.github.shiaho777.logsleuth.app.debug android.permission.READ_LOGS
 ```
 
-Return to LogSleuth. On **Android 13 and later**, keep it on screen when starting or reconnecting an ADB-granted stream so Android can show the approval prompt. An approved stream can continue in the background. If it disconnects, LogSleuth waits until you return to reconnect. Shizuku and root are exempt from this restriction.
+You can also expand **ADB grant → Copy command** in setup to get the command for this installation. Run it on the computer, then tap **Check access** if setup is still open. On **Android 13 and later**, keep it on screen when starting or reconnecting an ADB-granted stream so Android can show the approval prompt. An approved stream can continue in the background. If it disconnects, LogSleuth waits until you return to reconnect. Shizuku and root are exempt from this restriction.
 
 ## Check the active source
 

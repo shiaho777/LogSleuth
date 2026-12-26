@@ -38,7 +38,7 @@ watch each hold a client, and the process lives while at least one does.
   replay.
 - **Android 13+** — a logcat started as an app is declined while the app is in
   the background, and the decline is cached for about a minute. Shizuku and
-  root run as the shell user and are not affected.
+  root use separate execution paths and avoid this app-UID approval prompt.
 
 ## The stream
 
@@ -64,12 +64,16 @@ The pure side of the stream lives in `core/`:
 
 ## The UI
 
+`NavGraph.kt` selects the layout by window width. `InstrumentNavigation.kt` uses Mochi’s `MochiTabBar` for compact windows and `MochiNavigationRail` for wider windows. The bar hides while the keyboard is visible. Detail routes hide both controls.
+
+`FilterBar.kt` is shared by live logs and session playback. `LogEntryDetail.kt` offers **Create filter** when called from the live view. The session list and replay toolbar share `SessionShareSheet.kt`. The immediate recording result uses `RecordingSavedSheet` instead.
+
 `StreamScreen.kt` owns state and gestures. The pure chrome — top bars,
 banners, the jump buttons, the selection bar, the saved-session sheet — lives
 in `StreamChrome.kt`, so those pieces can be reasoned about on their own.
 
 `LogScrollRail.kt` is the right-edge rail. It draws a severity fingerprint of
-the whole buffer, a thumb sized to the viewport that can be dragged or
+the displayed list, a thumb sized to the viewport that can be dragged or
 tapped, and a `Line N of M` readout. Its geometry is in `ScrollRailMath`, so
 the drag mapping is unit tested; the rail itself only reports an index.
 

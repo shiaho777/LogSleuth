@@ -1,78 +1,36 @@
-# Releasing
+# Releasing LogSleuth
 
-Releases are cut from tags. The tag is the only trigger: nothing is
-published from `main` directly, and the build that ships is the one the
-workflow builds from the tagged commit.
+A push to `main` can deploy documentation. Publishing Android and SDK packages requires a release tag. See [0.6.0](../releases/v0.6.0.md) for a complete bilingual example.
 
 ## The runbook
 
-1. **Collect the changes.** The release notes are the merged pull requests
-   since the last tag, rewritten as what the user gets:
+1. Compare all commits since the previous release with the merged pull requests. Include user-visible changes committed directly to `main`.
 
    ```bash
-   python3 scripts/draft_release_notes.py --list   # the merged PRs
-   python3 scripts/draft_release_notes.py           # a skeleton, version filled in
+   git fetch origin --tags
+   git log --oneline "$(git describe --tags --match 'v*' --abbrev=0 origin/main)..origin/main"
+   python3 scripts/draft_release_notes.py --list
    ```
 
-2. **Open the version-bump PR.** It bumps `versionCode` and `versionName` in
-   `app/build.gradle.kts` and adds `docs/releases/vX.Y.Z.md` — the bilingual
-   notes. The format is documented in
-   [docs/releases/README.md](https://github.com/shiaho777/LogSleuth/blob/main/docs/releases/README.md).
-
-3. **Write the notes.** Sections are **Added / Improved / Fixed**, one bullet
-   each, saying what the user gets rather than what the diff did, and ending
-   with the pull request it came from: `(#124)`, or `(#124, closes #121)`.
-   Repeat the whole thing in Chinese after a `<!-- zh-CN -->` marker.
-
-4. **Merge, then tag.**
+2. Update `versionCode` and `versionName` in `app/build.gradle.kts`. Check the SDK dependency examples, Termux package name and versioned links in both languages. Run `python3 scripts/draft_release_notes.py` to print a draft. Write the final [bilingual notes](../releases/README.md) to a new `docs/releases/vX.Y.Z.md` file.
+3. Review and merge the version changes. Confirm CI is green on the commit you plan to tag. Replace `X.Y.Z` with the release version in the commands below.
 
    ```bash
-   git checkout main && git pull --ff-only
+   git checkout main
+   git pull --ff-only
    git tag -a vX.Y.Z -m "LogSleuth X.Y.Z"
    git push origin vX.Y.Z
    ```
 
-5. **Watch the workflow.** `.github/workflows/release.yml` runs the string
-   gate and unit tests, builds the sample against the staged Maven SDK, and
-   verifies the signed APK against the configured certificate. It publishes
-   `LogSleuth-X.Y.Z.APK`, `logsleuth-sdk-X.Y.Z-maven.zip`,
-   `logsleuth-mcp-X.Y.Z.tgz`, and a SHA-256 manifest with the committed notes. The docs workflow then deploys the SDK
-   version to the public Maven repository.
+4. Check **Release** in GitHub Actions. The workflow checks the tag against `versionName`, requires the notes file, runs string and unit tests, builds the sample against the staged SDK, tests the bridge and verifies the APK certificate.
+5. Run `gh release view vX.Y.Z`. Check both languages and all four assets. After **Docs Deploy** finishes, check the [public SDK repository](https://shiaho777.github.io/LogSleuth/maven/io/github/shiaho777/logsleuth/logsleuth-sdk/maven-metadata.xml).
 
-   The asset name is `<app>-<version>.APK`, the same shape the mature
-   `web-to-app` releases use. The in-app updater matches the asset by its
-   `.apk` extension, case-insensitively, so the extension case does not
-   matter to it.
-
-6. **Publish.** The Release page is what the in-app updater reads. The store
-   listings live in `fastlane/metadata/`.
-
-### What a release body looks like
-
-The body is `docs/releases/vX.Y.Z.md`, verbatim. It is bilingual — English
-first, then the same text again in Chinese after a `<!-- zh-CN -->` marker —
-and grouped into **Added / Improved / Fixed**, which are the three headings
-the reader is looking for:
-
-```markdown
-**LogSleuth 0.4.0 — one line on what changed.**
-
-`versionName` 0.4.0, `versionCode` 11.
-
-Requires Android 8.0 (API 26)+.
-
-## Added
-
-- **What the user gets** — the behaviour, not the diff. (#124)
-
-<!-- zh-CN -->
-
-**LogSleuth 0.4.0 —— 中文一句话。**
-
-## 新增
-
-- **用户能拿到什么** —— 写行为，不写 diff。(#124)
-```
+| Asset | Purpose |
+| --- | --- |
+| `LogSleuth-X.Y.Z.APK` | Signed Android viewer |
+| `logsleuth-sdk-X.Y.Z-maven.zip` | Local Maven repository |
+| `logsleuth-mcp-X.Y.Z.tgz` | Termux stdio bridge |
+| `LogSleuth-X.Y.Z-SHA256SUMS.txt` | Checksums for the three downloads |
 
 ## Release signing
 
@@ -110,24 +68,13 @@ Install the sample, export its log ZIP, and open that ZIP in the viewer to
 verify replay. The Maven archive contains the AAR, POM, Gradle metadata and
 sources for the release version.
 
-## What the workflow refuses to do
-
-| Guard | Why |
-| --- | --- |
-| The tag must equal `versionName` | Otherwise the APK would carry an older version number under a newer release page |
-| `docs/releases/<tag>.md` must exist | A release cannot ship an unreviewed, English-only changelog |
-| The string parity gate runs first | A bilingual app cannot ship with one language behind |
-| The unit tests run first | The tag is not a test of last resort |
-
 ## Version numbers
 
-`versionCode` must increase — the in-app updater compares it. `versionName`
-is what the user sees, and it is the tag without the `v`.
+Increase `versionCode` for Android upgrades. The workflow reads this number but does not compare it with the previous release. The in-app updater compares the three numeric components of the GitHub tag with `BuildConfig.VERSION_NAME` after removing the build suffix. For 0.6.0 the tag is `v0.6.0` and the code is `18`.
 
 ## Checklist
 
-- [ ] `python3 scripts/check_string_parity.py`
-- [ ] `./gradlew test lint assembleDebug`
-- [ ] Version bumped, and the notes file written in both languages
-- [ ] Tag pushed, workflow green, APK attached to the Release
-- [ ] The in-app updater sees the new `versionCode`
+- [ ] Run `python3 scripts/check_string_parity.py` and `./gradlew test lint assembleDebug`.
+- [ ] Check both languages of the notes manually. The workflow checks that the file exists.
+- [ ] Confirm the release and documentation workflows succeeded and all four assets are present.
+- [ ] On the previous release, open **Settings → About → Check for updates**. Verify the offered version and test an upgrade with an existing session.

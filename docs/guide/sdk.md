@@ -16,7 +16,11 @@ Add the dependency inside `dependencies` in the app module’s `build.gradle.kts
 implementation("io.github.shiaho777.logsleuth:logsleuth-sdk:0.6.0")
 ```
 
-An offline Maven archive is available from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest).
+For a local copy, download `logsleuth-sdk-0.6.0-maven.zip` from the [0.6.0 release](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0). Extract it into `logsleuth-maven/` at the project root. Check for `logsleuth-maven/io/github/shiaho777/logsleuth/logsleuth-sdk/0.6.0/`. Replace the online repository entry with the following and keep the same dependency.
+
+```kotlin
+maven { url = uri(rootDir.resolve("logsleuth-maven")) }
+```
 
 ## Initialize once
 
@@ -62,4 +66,8 @@ This pattern matches a non-whitespace value after `token=`. Define and test rule
 
 The ZIP contains rotated logs, app and device details, and the last crash report if available. Review the contents before sending a real report.
 
-[Build the sample against a local Maven artifact](https://github.com/shiaho777/LogSleuth/blob/main/docs/developer/release.md#sdk-smoke-build)
+## Try the sample app
+
+In the sample, tap **Write 50 log lines**, then **Share captured logs (ZIP)**. Save the archive and open it with **Sessions → Import** in the viewer. Look under **Imported** for the new session and search for `breadcrumb`. The sample writes `breadcrumb: wrote 50 test lines`.
+
+[Build the sample against a local Maven artifact](../developer/release.md#sdk-smoke-build)

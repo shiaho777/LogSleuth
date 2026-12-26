@@ -2,13 +2,15 @@
 
 打开示例、导入文件和回放会话都不需要读取设备日志。要采集其他应用的实时日志，请在 **设置 → 日志来源 → 打开设置向导** 中选择一种授权方式。
 
+首次使用时，在欢迎页点 **采集设备日志**。授权成功后，向导会自动进入 **日志** 页。如果仍停留在向导，点 **继续**。想先看已有文件，可以点 **继续，无需日志权限**，以后再从 **日志** 页点 **设置日志权限**。
+
 ## 选择本机授权方式
 
 ### Shizuku
 
 适合未 Root 且需要按应用筛选或在后台持续监听的手机。
 
-1. 安装并启动 Shizuku，确认服务正在运行。
+1. 展开 **Shizuku（推荐）**。未安装时点 **获取 Shizuku**，已安装时点 **打开 Shizuku**，启动服务后回到 LogSleuth。
 2. 在 LogSleuth 设置向导中点 **授权**，同意 Shizuku 的请求。
 3. 回到 **日志** 页确认来源。重启手机后，如果 Shizuku 未运行，请先重新启动它。
 
@@ -32,7 +34,7 @@ adb shell pm grant io.github.shiaho777.logsleuth.app android.permission.READ_LOG
 adb shell pm grant io.github.shiaho777.logsleuth.app.debug android.permission.READ_LOGS
 ```
 
-授权后回到 LogSleuth。**Android 13 及以上**通过这种方式启动或重连日志流时，应用需要在前台，以便系统显示确认弹窗。已批准的日志流可以在后台继续运行。如果断开，LogSleuth 会等你回到前台再尝试重连。Shizuku 和 Root 不受此限制。
+也可在向导中展开 **ADB 授权**，点 **复制命令** 获取对应当前安装包的命令。在电脑上执行后回到 LogSleuth。如果仍在向导中，点 **检查权限**。**Android 13 及以上**通过这种方式启动或重连日志流时，应用需要在前台，以便系统显示确认弹窗。已批准的日志流可以在后台继续运行。如果断开，LogSleuth 会等你回到前台再尝试重连。Shizuku 和 Root 不受此限制。
 
 ## 如何确认正在使用的来源
 

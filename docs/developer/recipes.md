@@ -1,8 +1,6 @@
 # Change recipes
 
-The everyday changes, and the steps that make them land. Follow a recipe end
-to end; stopping halfway is how a feature works on one screen and nowhere
-else.
+Start with the section for the code you are changing. Check the [architecture](./architecture.md) for consumers of the same data.
 
 ## 1. Add a user-visible string
 
@@ -49,13 +47,14 @@ pure, tested, and it returns the model rather than saving anything.
    tests — `ScrollRailMath` is the model.
 3. Anything the user sees as a number should come from one place, so the
    screen and the rail cannot disagree.
+4. Compare [phone and tablet layouts](../screenshots/README.md) in English and Simplified Chinese. Try a narrow window with large text, a landscape tablet and an open keyboard. Check that the collapsed filter bar stays on one line and that session actions remain reachable under **More** on narrow screens.
 
 ## 6. Change the SDK
 
 1. The SDK stays permission-free, network-free, and free of libsu.
 2. It may only read its own host app's logs.
 3. Verify with the `:sample` app on a device: `Sleuth.init` → capture →
-   crash → share the zip.
+   crash → reopen the sample → share the ZIP → import it in the viewer.
 
 ## 7. Ship it
 

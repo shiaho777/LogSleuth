@@ -3,16 +3,20 @@
 ## Connect on this phone
 
 1. In LogSleuth, open **Settings → Local MCP** and tap **Start local port**. The app listens on `127.0.0.1:47137`.
-2. Tap **Copy connection URL**. In your MCP client on the same phone, add a **Streamable HTTP** server and paste the complete URL into its address field.
-3. Ask the Agent to check LogSleuth’s status. To explore without granting device log access, ask it to open the bundled example with `open_example` and find an error in that session.
+2. Tap **Copy connection URL**. In your MCP client on the same device, add a **Streamable HTTP** server and paste the complete URL into its address field.
+3. Ask the client to call `status` and show the active log source and recording state. To check the connection without granting device log access, ask it to call `open_example`, then use `search_logs` in that session to find `Checkout total is missing`.
+
+A client on another computer cannot use this loopback address directly. Use the copied URL in full, including the path after the port.
 
 The URL grants access to logs, settings and actions such as deleting saved sessions. Give it only to trusted clients. **Stop MCP** closes the port and saves any recording started through MCP. Each start issues a new URL. Update your client’s address after restarting the service.
 
 ## Work with logs
 
-1. Ask “Start a recording and tell me its session ID.”
-2. Perform the actions you want to inspect. Ask “Add a bookmark called ‘Opened settings’ and finish the recording.”
-3. Ask “Find the errors in this session, cite their line numbers and show the lines around the most relevant one.”
+First [set up log access](./log-access.md). Try these requests in order.
+
+1. “Call `start_recording` and tell me the session ID.”
+2. Reproduce the issue. “Use `add_bookmark` to mark this moment as ‘Opened settings’, then call `stop_recording`.”
+3. “Search that session for `timeout` with `search_logs`. Use `read_log_context` to show the first hit and five lines on either side.”
 
 Saved-session references are file line numbers. Live references are sequence numbers within a source. Search results include the source ID and a cursor when more results are available.
 
@@ -20,9 +24,9 @@ HTTP clients can export a session or crash, read the returned transfer ID in chu
 
 ## Termux clients that use stdio
 
-Install [Termux](https://github.com/termux/termux-app#installation) and Node.js 24 or later. Run `pkg upgrade`, then `pkg install nodejs-lts`. Download the bridge from the same [GitHub Release](https://github.com/shiaho777/LogSleuth/releases) as the app, and run `npm install --global ./logsleuth-mcp-<app-version>.tgz` with the downloaded filename. To build the package from the source checkout, run `./scripts/package_mcp.sh /tmp/logsleuth-mcp-local.tgz`.
-
-If you previously paired the Termux bridge, install the matching updated package and replace the old configuration with the current connection URL. Set the URL in your Agent’s stdio server configuration, for example:
+1. Install [Termux](https://github.com/termux/termux-app#installation). Run `pkg upgrade` and `pkg install nodejs-lts`. Confirm `node --version` shows 24 or later.
+2. Download `logsleuth-mcp-0.6.0.tgz` from the [0.6.0 release](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0). From the directory containing it, run `npm install --global ./logsleuth-mcp-0.6.0.tgz`.
+3. Start the local port in LogSleuth. In the client’s stdio configuration, replace the placeholder below with the complete connection URL. If you used the old pairing flow, update the bridge as well as the configuration.
 
 ```yaml
 mcp_servers:

@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="docs/brand/logsleuth.svg" width="100%" alt="LogSleuth"></h1>
-  <p><strong>A modern, powerful and intuitive Android log viewer.</strong></p>
-  <p>Record Android app logs on your phone or tablet. Pick an app, watch Logcat live, then replay or share the session.</p>
+  <p><strong>Capture Android logs and track down app crashes</strong></p>
+  <p>Pick an app, reproduce the problem and send the developer a log file. You can also open a report on your phone or tablet.</p>
   <p>
     <a href="https://github.com/shiaho777/LogSleuth/releases/latest"><strong>Download APK</strong></a> ·
     <a href="#quick-start">Quick start</a> ·
@@ -9,6 +9,25 @@
     <a href="#embedding-the-sdk">SDK</a>&nbsp;·&nbsp;<a href="#local-mcp">MCP</a>&nbsp;·&nbsp;<a href="README.zh-CN.md">简体中文</a>
   </p>
 </div>
+
+## Quick start
+
+Install [LogSleuth 0.6.0](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0) on Android 8.0 or newer. Choose `LogSleuth-0.6.0.APK` under **Assets**. The SDK and Termux downloads are optional.
+
+### Try a checkout crash without granting access
+
+1. Tap **Open sample report** on the welcome screen. Already past it? Go to **Settings → About → Quick start**.
+2. In the session, tap **Bookmarks → Tapped Pay**. The log jumps to the checkout action. Look for the next warning from `Network`, **Quote response was missing total**.
+3. Open **Crashes** in that session and tap the event. The stack points to `CheckoutActivity.kt:47`. You can reopen the sample from **Sessions**.
+
+### Record an app on your device
+
+1. Tap **Capture device logs** on the welcome screen. [Set up one log source](#capture-device-logs) and wait for **Logs** to open. If setup stays open, tap **Continue**.
+2. In **Logs**, tap **All apps** (**Apps** on narrow screens) and choose your app. Check that its lines appear, then tap **Record**. The recording includes matching lines already in the buffer.
+3. Reproduce the problem. Tap **Bookmark** in the recording notification to mark an action. Back in **Logs**, use the square stop button on the recording bar.
+4. Tap **Preview logs**. Search for a message or open **Bookmarks** to check the surrounding lines. To share later, open **Sessions → ⋮ → Share logs** on that recording.
+
+The screenshots below use a separate map download example. The search for `Retry` highlights two attempts after HTTP 503.
 
 <p align="center">
   <a href="docs/screenshots/v0.6.0/en-phone/recording.png"><img src="docs/screenshots/v0.6.0/en-phone/preview/recording.jpg" width="23%" alt="Phone · Record logs with the Trail tag filter"></a>
@@ -26,55 +45,25 @@
 
 <p align="center"><a href="docs/screenshots/README.md">All phone and tablet screenshots ↗</a></p>
 
-## Why LogSleuth
+## Find the right tool
 
-**Designed for phones and tablets**<br>
-Choose light or dark mode in a Material 3 Expressive interface. Hide columns to make room for longer messages.
+Tap or drag across the floating tabs on phones or the left rail on wide screens. If the keyboard hides the bottom tabs, dismiss it first.
 
-**[Live logs](docs/guide/index.md#reading-the-list)**<br>
-Drag the colored rail to clusters of warnings and errors. Pause the list to read at your own pace while recording continues.
+| Goal | Where to start |
+| --- | --- |
+| Read a ZIP, TXT or LOG file | **Import a log file** on the welcome screen or **Sessions → Import**. [No log access required](docs/guide/index.md#open-a-report). |
+| Keep only a few lines | Long-press a line in **Logs**, tap the other end of the range and choose **Save**. **Snapshot → All logs** includes hidden lines too. |
+| Find a repeated error | Tap a live line and choose **Create filter**, or [search within the results](docs/guide/filters.md) without changing the recording. |
+| Catch an intermittent crash | Enable **Settings → Crash detection → Watch for crashes in the background**. In **Crashes**, long-press an app and choose **Copy package name**. |
+| Inspect a saved session | Open **Sessions** and tap a recording. [Replay, rename or export it](docs/guide/recording-and-crashes.md#sharing-and-export). |
 
-**[Filters and search](docs/guide/filters.md)**<br>
-Create a filter from a single line. Narrow the stream by app, level, tag or regex and save presets for later. Search highlights matches without changing what gets recorded.
+### Send a bug report
 
-**[Recording and playback](docs/guide/recording-and-crashes.md)**<br>
-Take a snapshot of what just happened or start recording and add bookmarks from the notification. Tap a bookmark during playback to read the surrounding lines.
+In **Report**, select an app and tap **Next → Start recording**. Tap **Open target app** or switch to it yourself. For a remote capture, reproduce the problem on the connected device.
 
-**[Log sources](#capture-device-logs)**<br>
-Capture local logs with Shizuku, an ADB grant or root. Connect another Android device or import a log file someone sent you.
+If LogSleuth detects a crash in the selected app, the report recording stops automatically. Otherwise, return and tap **Finish recording**. Check **Preview logs** before choosing **Share ZIP** or **Share TXT**. For the next report, clear the app search to see **Recently used**.
 
-**[Crash and ANR detection](docs/guide/recording-and-crashes.md#crash-and-anr-detection)**<br>
-Detect Java crashes, native crashes and ANRs with stack traces and nearby logs. Choose what to save and when to get notified for each type.
-
-## Advanced features
-
-- **[Remote devices](docs/guide/remote-device.md)** · Watch and record logs from another phone, tablet or TV over classic TCP ADB on a trusted network.
-- **[Automation rules](docs/guide/automation.md)** · Forward matching lines to a specific app with a targeted broadcast to trigger a Tasker or MacroDroid action.
-
-### Local MCP
-
-In **Settings → Local MCP**, tap **Start local port**. Copy the connection URL into an AI client that supports Streamable HTTP on the same phone. Try asking it to find a specific event.
-
-> Find the first occurrence of `timeout` in my latest recording. Show the line number, timestamp and five lines on either side.
-
-The URL lets a client read logs, change settings and delete sessions. Share it only with trusted clients and copy a fresh URL after a restart. [Direct connection and Termux setup](docs/guide/local-mcp.md) · [0.5.0 migration notes](docs/releases/v0.5.0.md)
-
-### Embedding the SDK
-
-`logsleuth-sdk` captures only the host app’s logs, Java crashes and ANRs. It requests no Android permissions and makes no network calls. Users can share a ZIP directly from your app without installing the viewer.
-
-[SDK integration guide](docs/guide/sdk.md) · [Sample application](sample/src/main/java/io/github/shiaho777/logsleuth/sample/SampleApp.kt)
-
-## Quick start
-
-Install `LogSleuth-*.APK` from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) on Android 8.0 or newer. [What’s new in 0.6.0](docs/releases/v0.6.0.md)
-
-1. **Connect a log source.** Choose **Capture device logs** on the welcome screen. On an unrooted phone, start [Shizuku](docs/guide/log-access.md#shizuku) and grant LogSleuth access.
-2. **Choose an app and record.** In **Logs**, tap **All apps** and select your app. Once you see its logs, tap **Record**. The recording includes matching lines already in the buffer.
-3. **Mark a moment.** Switch to the app and use it as usual. Add a bookmark from the recording notification whenever you want to remember an action.
-4. **Replay or share.** Stop recording and open the result in **Sessions**. Tap a bookmark to jump back to that moment or export the session as TXT or ZIP.
-
-Already have a ZIP, TXT or LOG file? Choose **Import a log file** on the welcome screen. You can also choose **Open sample report** to try playback. Both work without device log access.
+[What’s new in 0.6.0](docs/releases/v0.6.0.md) · [Recording and crashes](docs/guide/recording-and-crashes.md)
 
 ### Capture device logs
 
@@ -86,7 +75,24 @@ If you skipped the welcome screen, go to **Settings → Log source → Open setu
 | [ADB grant](docs/guide/log-access.md#adb-grant) | If you have a computer. On Android 13+, keep LogSleuth on screen when starting or reconnecting the stream. |
 | [Root](docs/guide/log-access.md#root) | On a rooted phone, turn on **Use root** and approve the request in your root manager. |
 
-**Sending a bug report?** Open **Report** and pick an app. Return to **Recently used** for repeat captures. Tap **Start recording** and reproduce the issue. Recording ends automatically if LogSleuth detects the target app crashing. Otherwise, tap **Finish recording**. Use **Preview logs** before sharing.
+## Advanced features
+
+- **[Remote devices](docs/guide/remote-device.md)** · Watch and record logs from another phone, tablet or TV over classic TCP ADB on a trusted network.
+- **[Automation rules](docs/guide/automation.md)** · Forward matching lines to a specific app with a targeted broadcast to trigger a Tasker or MacroDroid action.
+
+### Local MCP
+
+In **Settings → Local MCP**, tap **Start local port**. Copy the connection URL into an AI client that supports Streamable HTTP on the same phone. Try this request after recording a session.
+
+> Find the first occurrence of `timeout` in my latest recording. Show the line number, timestamp and five lines on either side.
+
+The URL lets a client read logs, change settings and delete sessions. Share it only with trusted clients and copy a fresh URL after a restart. [Direct connection and Termux setup](docs/guide/local-mcp.md)
+
+### Embedding the SDK
+
+`logsleuth-sdk` captures only the host app’s logs, Java crashes and ANRs. It requests no Android permissions and makes no network calls. Users can share a ZIP directly from your app without installing the viewer.
+
+[SDK integration guide](docs/guide/sdk.md) · [Sample application](sample/src/main/java/io/github/shiaho777/logsleuth/sample/SampleApp.kt)
 
 ## Community and contributions
 

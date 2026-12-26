@@ -1,12 +1,13 @@
 # Getting started
 
-Install `LogSleuth-*.APK` from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) on Android 8.0 (API 26) or newer. Choose an entry point on the welcome screen.
+Install `LogSleuth-0.6.0.APK` from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0) on Android 8.0 (API 26) or newer. Choose an entry point on the welcome screen.
 
 | Goal | Welcome screen action | Device log access |
 | --- | --- | --- |
 | Investigate a fictional crash | Open sample report | None |
 | Read a ZIP, TXT, or LOG file | Import a log file | None |
 | Watch other apps’ live logs | Capture device logs | [Choose a log source](./log-access.md) |
+| Reopen a recording or an import | View saved sessions | None |
 
 To reopen the welcome screen, go to **Settings → About → Quick start**.
 
@@ -16,7 +17,7 @@ The sample checkout app crashes after the user taps Pay. Follow the bookmark to 
 
 1. Choose **Open sample report**. In **Bookmarks**, tap **Tapped Pay** to jump to the log near `User tapped Pay`.
 2. Look for the next `Network` warning, `Quote response was missing total`. The main thread throws an exception 50 milliseconds later.
-3. Open the event under **Crashes**. The exception says `Checkout total is missing`. The stack points to line 47 in `CheckoutActivity.confirm`.
+3. Open **Crashes** inside the session and tap the event. The exception says `Checkout total is missing`. The stack points to line 47 in `CheckoutActivity.confirm`.
 
 You now have the user action, the missing response field, and the failing line of code. Reopen the sample or an imported file from **Sessions**.
 
@@ -26,7 +27,17 @@ You now have the user action, the missing response field, and the failing line o
 2. On an unrooted phone, start with Shizuku. With a computer you can also grant access over ADB. For a second device, follow the [remote setup guide](./remote-device.md).
 3. In **Logs**, check the active source and stream status. Filter by app or level and confirm that the expected lines appear.
 
-To send a developer a report, open **Report**, pick an app, and tap **Start recording**. Switch to the target app to reproduce the issue. If LogSleuth detects the selected app crashing, the report recording ends automatically. Otherwise, return to LogSleuth and tap **Finish recording**. Choose **Preview logs** to review the contents before sharing a ZIP or TXT file.
+To send a developer a report, [select an app in Report](./recording-and-crashes.md#report-an-app-problem), tap **Next**, then **Start recording**. To keep a copy of something that already happened, use **Logs → Snapshot**.
+
+## Find your way around
+
+The five destinations are **Logs**, **Sessions**, **Report**, **Crashes** and **Settings**. Tap or drag along the floating bottom bar on a phone or the left rail on a wide screen. Narrow windows may show only icons. Dismiss the keyboard to bring the bottom bar back. Press Back from a detail screen to return to the list.
+
+| Setting | What to try |
+| --- | --- |
+| **Settings → Stream & display** | Adjust **Log text size**, hide PID and TID in **Log columns** or turn on **Show full log lines**. |
+| **Settings → App preferences** | Change **Theme** or **Language**. |
+| **Settings → About** | Choose **Check for updates**, **Quick start** or **Replay guided tour**. |
 
 ## Reading the list
 
@@ -39,7 +50,15 @@ To send a developer a report, open **Report**, pick an app, and tap **Start reco
 | Tap **Pause** | Freeze the list while capture continues. Use **Pause recording** separately to pause file writes |
 | Tap **Snapshot** or **Record** | Save existing logs or keep capturing new activity. See [Recording & crashes](./recording-and-crashes.md) |
 
-Replay the tour from **Settings → About**. To reset preferences, go to **Settings → App preferences → Restore defaults**. This keeps saved sessions, crashes, and imported logs.
+To reset preferences, go to **Settings → App preferences → Restore defaults**. This keeps saved sessions, crashes, and imported logs.
+
+## Can’t find your recording or bookmark?
+
+| Symptom | Where to look |
+| --- | --- |
+| Only imported files appear | Clear the search in **Sessions** and select **All** or **Captured**. |
+| The notification has no bookmark button | Check that the recording bar says **Recording**, allow notifications for LogSleuth and expand the recording notification. |
+| You want to find the map retries in the screenshots | The gallery uses demo data. The built-in report shows a checkout crash. Search for `missing` to find both the warning and the exception. |
 
 ## Next
 

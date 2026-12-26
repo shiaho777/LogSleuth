@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="docs/brand/logsleuth.svg" width="100%" alt="LogSleuth"></h1>
-  <p><strong>现代、强大、易用的 Android 日志查看器。</strong></p>
-  <p>在手机或平板上记录 Android 应用日志。选中应用，实时查看 Logcat，随时录制、回放和分享。</p>
+  <p><strong>在 Android 上录制日志，排查应用崩溃</strong></p>
+  <p>选一个应用，复现问题，把日志发给开发者。收到报告后，也能直接在手机或平板上回放。</p>
   <p>
     <a href="https://github.com/shiaho777/LogSleuth/releases/latest"><strong>下载 APK</strong></a> ·
     <a href="#快速上手">快速上手</a> ·
@@ -9,6 +9,25 @@
     <a href="#集成-sdk">SDK</a>&nbsp;·&nbsp;<a href="#本地-mcp">MCP</a>&nbsp;·&nbsp;<a href="README.md">English</a>
   </p>
 </div>
+
+## 快速上手
+
+在 Android 8.0 及以上设备上打开 [LogSleuth 0.6.0 发布页](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.0)，从 **Assets** 下载并安装 `LogSleuth-0.6.0.APK`。日常查看日志只需安装这个文件。
+
+### 无需授权，先查一次结账闪退
+
+1. 在欢迎页点 **打开示例报告**。已经跳过欢迎页，可以从 **设置 → 关于 → 快速开始** 重新打开。
+2. 在会话里点 **书签 → 点击支付**，日志会跳到支付操作附近。往下找 `Network` 的警告 **Quote response was missing total**，说明报价响应里缺少总额。
+3. 在这段会话的 **崩溃** 标签下打开事件。堆栈指向 `CheckoutActivity.kt:47`。以后可以从 **会话** 再次打开示例。
+
+### 录制设备上的应用
+
+1. 在欢迎页点 **采集设备日志**，按提示[配置一种日志来源](#采集设备日志)。首次授权成功后会自动进入 **日志** 页。如果仍在设置向导中，点 **继续**。
+2. 在 **日志** 页点 **全部应用**（窄屏上显示为 **应用**），选中目标应用。确认能看到它的日志，再点 **录制**。符合筛选条件的已有缓冲日志也会一起保存。
+3. 切到目标应用复现问题。遇到关键操作，在录制通知里点 **书签**。回到 **日志** 页，点录制条上的方形停止按钮。
+4. 点 **预览日志**，搜索消息或通过 **书签** 查看操作前后的日志。以后要分享，在 **会话** 中找到这条记录，点右侧的 **⋮ → 分享日志**。
+
+下图换用离线地图更新的例子。搜索框里的 `重试` 匹配了 HTTP 503 之后的两条日志。
 
 <p align="center">
   <a href="docs/screenshots/v0.6.0/zh-phone/recording.png"><img src="docs/screenshots/v0.6.0/zh-phone/preview/recording.jpg" width="23%" alt="手机 · 按 Trail 标签筛选并录制日志"></a>
@@ -26,55 +45,25 @@
 
 <p align="center"><a href="docs/zh/screenshots/README.md">查看全部手机和平板截图 ↗</a></p>
 
-## 为什么选择 LogSleuth
+## 按任务找入口
 
-**适配手机和平板的界面**<br>
-Material 3 Expressive 界面支持浅色和深色模式。自选显示列，给长消息留出更多空间。
+手机上用底部悬浮标签栏，宽屏上用左侧导航栏。轻点或拖动都能切换页面。输入时如果底栏消失，先收起键盘。
 
-**[实时日志](docs/zh/guide/index.md#阅读实时日志)**<br>
-实时查看 Logcat，拖动右侧色带跳到警告和错误集中的位置。暂停列表慢慢读，录制仍在继续。
+| 想做什么 | 从哪里开始 |
+| --- | --- |
+| 打开别人发来的 ZIP、TXT 或 LOG | 在欢迎页点 **导入日志文件**，或从 **会话 → 导入** 打开。[无需设备日志权限](docs/zh/guide/index.md#打开报告)。 |
+| 只保留几行日志 | 在 **日志** 页长按一行，再点选区另一端，点 **保存**。**快照 → 全部日志** 还会保存被筛选隐藏的行。 |
+| 找出反复出现的错误 | 点一行实时日志，选 **创建筛选**。也可以[在结果中搜索](docs/zh/guide/filters.md)，不改变录制内容。 |
+| 等待偶发崩溃 | 打开 **设置 → 崩溃检测 → 后台监听崩溃**。在 **崩溃** 页长按应用，选择 **复制包名**。 |
+| 查看已有录制 | 在 **会话** 中点开记录，[回放、重命名或导出](docs/zh/guide/recording-and-crashes.md#分享与导出)。 |
 
-**[筛选与搜索](docs/zh/guide/filters.md)**<br>
-点一行日志就能创建筛选。按应用、级别、标签或正则表达式缩小范围，把常用规则存成预设。搜索只定位匹配项，不改变录制内容。
+### 给开发者发一份问题报告
 
-**[录制与回放](docs/zh/guide/recording-and-crashes.md)**<br>
-用快照保存刚刚发生的事，或开始录制并从通知添加书签。回放时点书签，就能看到那次操作前后的日志。
+进入 **上报**，选择应用，点 **下一步 → 开始录制**。点 **打开目标应用** 或手动切换过去复现问题。远程采集时，在已连接的设备上操作。
 
-**[多种日志来源](#采集设备日志)**<br>
-通过 Shizuku、ADB 授权或 Root 采集本机日志，连接另一台 Android 设备，或导入别人发来的日志文件。
+检测到目标应用崩溃时，上报录制会自动结束。其他情况下，返回 LogSleuth 点 **完成录制**。先点 **预览日志** 检查内容，再选 **分享 ZIP** 或 **分享 TXT**。下次上报时，清空应用搜索框即可看到 **最近使用**。
 
-**[崩溃与 ANR 检测](docs/zh/guide/recording-and-crashes.md#崩溃与-anr-检测)**<br>
-自动识别 Java 崩溃、原生崩溃和 ANR，保留堆栈和附近日志。每种类型都能单独设置保存和通知。
-
-## 进阶用法
-
-- **[远程设备](docs/zh/guide/remote-device.md)** · 在可信网络中通过传统 TCP ADB 连接另一台手机、平板或电视，在手里的手机上查看和录制它的日志。
-- **[自动化规则](docs/zh/guide/automation.md)** · 日志命中规则时，通过显式广播把匹配行发送给指定应用，触发 Tasker 或 MacroDroid 任务。
-
-### 本地 MCP
-
-进入 **设置 → 本地 MCP**，点 **启动本地端口**，把连接地址复制到同一部手机上支持 Streamable HTTP 的 AI 客户端。你可以让它查找一段日志。
-
-> 在最近一次录制中找出第一次出现 `timeout` 的位置，列出行号、时间和前后各五行日志。
-
-连接地址允许客户端读取日志、修改设置和删除会话。只交给可信客户端，服务重启后需重新复制。[直连与 Termux 配置](docs/zh/guide/local-mcp.md) · [0.5.0 迁移说明](docs/releases/v0.5.0.md#更新内容)
-
-### 集成 SDK
-
-`logsleuth-sdk` 只采集宿主应用的日志、Java 崩溃和 ANR，不申请 Android 权限，不联网。用户无需安装查看器，就能从你的应用分享 ZIP。
-
-[SDK 接入指南](docs/zh/guide/sdk.md) · [示例应用](sample/src/main/java/io/github/shiaho777/logsleuth/sample/SampleApp.kt)
-
-## 快速上手
-
-从 [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/latest) 下载 `LogSleuth-*.APK`，安装到 Android 8.0 及以上设备。 [0.6.0 更新内容](docs/releases/v0.6.0.md#更新内容)
-
-1. **连接日志来源。** 在欢迎页点 **采集设备日志**。未 Root 的设备推荐使用 [Shizuku](docs/zh/guide/log-access.md#shizuku)，启动后授权 LogSleuth。
-2. **选应用，开始录制。** 在 **日志** 页点 **全部应用**，选中目标应用。确认有日志后点 **录制**，符合筛选条件的缓冲日志也会一起保存。
-3. **标记关键操作。** 切到目标应用，照常操作。想记下某个时刻，就从录制通知添加书签。
-4. **回放或分享。** 结束录制，在 **会话** 里打开记录，点书签跳到对应位置，或导出 TXT、ZIP 文件。
-
-已有日志文件？在欢迎页点 **导入日志文件**，打开 ZIP、TXT 或 LOG。也可以点 **打开示例报告** 试用回放。两种方式都无需设备日志权限。
+[0.6.0 更新内容](docs/releases/v0.6.0.md#更新内容) · [录制与崩溃](docs/zh/guide/recording-and-crashes.md)
 
 ### 采集设备日志
 
@@ -86,7 +75,24 @@ Material 3 Expressive 界面支持浅色和深色模式。自选显示列，给�
 | [ADB 授权](docs/zh/guide/log-access.md#adb-授权) | 可以连接电脑。Android 13 及以上启动或重连日志流时，需要让 LogSleuth 保持在前台。 |
 | [Root](docs/zh/guide/log-access.md#root) | 已 Root 的手机。手动开启 **使用 Root**，并在管理器中授权。 |
 
-**要向开发者反馈问题？** 在 **上报** 中选择应用，点 **开始录制**，然后切到目标应用复现问题。检测到目标应用崩溃时，录制会自动结束。其他情况下，返回并点 **完成录制**。分享前先点 **预览日志**。下次录制同一个应用时，可直接从 **最近使用** 中选取。
+## 进阶用法
+
+- **[远程设备](docs/zh/guide/remote-device.md)** · 在可信网络中通过传统 TCP ADB 连接另一台手机、平板或电视，在手里的手机上查看和录制它的日志。
+- **[自动化规则](docs/zh/guide/automation.md)** · 日志命中规则时，通过显式广播把匹配行发送给指定应用，触发 Tasker 或 MacroDroid 任务。
+
+### 本地 MCP
+
+进入 **设置 → 本地 MCP**，点 **启动本地端口**，把连接地址复制到同一部手机上支持 Streamable HTTP 的 AI 客户端。录制一段会话后，可以这样问。
+
+> 在最近一次录制中找出第一次出现 `timeout` 的位置，列出行号、时间和前后各五行日志。
+
+连接地址允许客户端读取日志、修改设置和删除会话。只交给可信客户端，服务重启后需重新复制。[直连与 Termux 配置](docs/zh/guide/local-mcp.md)
+
+### 集成 SDK
+
+`logsleuth-sdk` 只采集宿主应用的日志、Java 崩溃和 ANR，不申请 Android 权限，不联网。用户无需安装查看器，就能从你的应用分享 ZIP。
+
+[SDK 接入指南](docs/zh/guide/sdk.md) · [示例应用](sample/src/main/java/io/github/shiaho777/logsleuth/sample/SampleApp.kt)
 
 ## 社区与贡献
 
@@ -107,7 +113,7 @@ python3 scripts/check_string_parity.py
 ./gradlew assembleDebug test lint
 ```
 
-查看器 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`，SDK 示例 APK 位于 `sample/build/outputs/apk/debug/`。参与开发、测试或翻译前，请阅读[贡献指南](CONTRIBUTING.md)和[开发者指南](docs/developer/index.md)。
+查看器 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`，SDK 示例 APK 位于 `sample/build/outputs/apk/debug/`。参与开发、测试或翻译前，请阅读[贡献指南](CONTRIBUTING.md)和[开发者指南](docs/zh/developer/index.md)。
 
 [![构建与测试](https://github.com/shiaho777/LogSleuth/actions/workflows/ci.yml/badge.svg)](https://github.com/shiaho777/LogSleuth/actions/workflows/ci.yml)
 [![Apache 2.0 许可证](https://img.shields.io/badge/license-Apache--2.0-006a60)](LICENSE)
