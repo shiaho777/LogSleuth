@@ -1,3 +1,5 @@
+import { cpSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 
 // GitHub Pages serves this under /LogSleuth/. Override with DOCS_BASE for a
@@ -9,6 +11,12 @@ export default defineConfig({
   description: 'A modern, powerful and intuitive Android log viewer.',
   base,
   lastUpdated: true,
+  buildEnd({ srcDir, outDir }) {
+    cpSync(join(srcDir, 'screenshots'), join(outDir, 'screenshots'), {
+      recursive: true,
+      filter: path => path.endsWith('.png') || statSync(path).isDirectory()
+    })
+  },
   cleanUrls: true,
   ignoreDeadLinks: false,
   head: [
@@ -34,7 +42,8 @@ export default defineConfig({
             { text: 'Remote device', link: '/guide/remote-device' },
             { text: 'Automation', link: '/guide/automation' },
             { text: 'Local MCP', link: '/guide/local-mcp' },
-            { text: 'Embed the SDK', link: '/guide/sdk' }
+            { text: 'Embed the SDK', link: '/guide/sdk' },
+            { text: 'Screenshots', link: '/screenshots/README' }
           ]
         }
       ],
@@ -113,7 +122,8 @@ export default defineConfig({
                 { text: '远程设备', link: '/zh/guide/remote-device' },
                 { text: '自动化广播', link: '/zh/guide/automation' },
                 { text: '本地 MCP', link: '/zh/guide/local-mcp' },
-                { text: '集成 SDK', link: '/zh/guide/sdk' }
+                { text: '集成 SDK', link: '/zh/guide/sdk' },
+                { text: '应用截图', link: '/zh/screenshots/README' }
               ]
             }
           ]

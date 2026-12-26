@@ -11,7 +11,7 @@ export default {
       const data = useData()
       const theme = computed(() => ({
         ...data.theme.value,
-        i18nRouting: /^(zh\/)?(index\.md$|guide\/)/.test(data.page.value.relativePath)
+        i18nRouting: /^(zh\/)?(index\.md$|guide\/|screenshots\/)/.test(data.page.value.relativePath)
       }))
       provide(dataSymbol, { ...data, theme })
       return () => h(DefaultTheme.Layout, null, {

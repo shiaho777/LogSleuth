@@ -4,7 +4,7 @@ layout: home
 hero:
   name: LogSleuth
   text: 现代、强大、易用的 Android 日志查看器。
-  tagline: 在手机上实时查看和录制应用日志。<br>用书签标记操作，随时回放和分享。
+  tagline: 在手机或平板上实时查看和录制应用日志。<br>用书签标记操作，随时回放和分享。
   actions:
     - theme: brand
       text: 下载 APK
@@ -52,7 +52,7 @@ features:
 3. 切到目标应用。在想要记下的时刻，从录制通知添加书签。
 4. 结束录制，打开 **会话**，点书签查看操作前后的日志，或导出 TXT、ZIP 文件。
 
-[浏览应用截图](/screenshots/README) · [无需授权，先体验示例报告](/zh/guide/#打开报告)
+[浏览应用截图](/zh/screenshots/README) · [无需授权，先体验示例报告](/zh/guide/#打开报告)
 
 ## 进阶用法
 

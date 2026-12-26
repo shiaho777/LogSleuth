@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="docs/brand/logsleuth.svg" width="100%" alt="LogSleuth"></h1>
   <p><strong>A modern, powerful and intuitive Android log viewer.</strong></p>
-  <p>Record Android app logs right on your phone. Pick an app, watch Logcat live, then replay or share the session.</p>
+  <p>Record Android app logs on your phone or tablet. Pick an app, watch Logcat live, then replay or share the session.</p>
   <p>
     <a href="https://github.com/shiaho777/LogSleuth/releases/latest"><strong>Download APK</strong></a> ·
     <a href="#quick-start">Quick start</a> ·
@@ -11,16 +11,24 @@
 </div>
 
 <p align="center">
-  <a href="docs/screenshots/viewer-340642d/en-recording.jpg"><img src="docs/screenshots/viewer-340642d/preview/en-recording.jpg" width="23%" alt="Record logs matching the Trail tag filter"></a>
-  <a href="docs/screenshots/viewer-340642d/en-search.jpg"><img src="docs/screenshots/viewer-340642d/preview/en-search.jpg" width="23%" alt="Find both retries in the live log stream"></a>
-  <a href="docs/screenshots/viewer-340642d/en-saved.jpg"><img src="docs/screenshots/viewer-340642d/preview/en-saved.jpg" width="23%" alt="Preview the saved recording or share it as ZIP or TXT"></a>
-  <a href="docs/screenshots/viewer-340642d/en-replay.jpg"><img src="docs/screenshots/viewer-340642d/preview/en-replay.jpg" width="23%" alt="Replay the bookmarked trail session in dark mode"></a>
+  <a href="docs/screenshots/v0.6.0/en-phone/recording.png"><img src="docs/screenshots/v0.6.0/en-phone/preview/recording.jpg" width="23%" alt="Phone · Record logs with the Trail tag filter"></a>
+  <a href="docs/screenshots/v0.6.0/en-phone/search.png"><img src="docs/screenshots/v0.6.0/en-phone/preview/search.jpg" width="23%" alt="Phone · Find both retries in the live stream"></a>
+  <a href="docs/screenshots/v0.6.0/en-phone/saved.png"><img src="docs/screenshots/v0.6.0/en-phone/preview/saved.jpg" width="23%" alt="Phone · Preview a recording or share it as ZIP or TXT"></a>
+  <a href="docs/screenshots/v0.6.0/en-phone/dark.png"><img src="docs/screenshots/v0.6.0/en-phone/preview/dark.jpg" width="23%" alt="Phone · Replay the offline map update in dark mode"></a>
 </p>
-<p align="center">Record live logs · Find a retry · Save and share · Replay &nbsp; <a href="docs/screenshots/README.md">All screenshots ↗</a></p>
+<p align="center">Phone · Record, search, share and replay</p>
+
+<p align="center">
+  <a href="docs/screenshots/v0.6.0/en-tablet/filters.png"><img src="docs/screenshots/v0.6.0/en-tablet/preview/filters.jpg" width="47%" alt="Tablet · Expand the filter fields"></a>
+  <a href="docs/screenshots/v0.6.0/en-tablet/inspector.png"><img src="docs/screenshots/v0.6.0/en-tablet/preview/inspector.jpg" width="47%" alt="Tablet · Inspect a line beside the log list in landscape"></a>
+</p>
+<p align="center">Tablet · Filter logs and inspect a line in landscape</p>
+
+<p align="center"><a href="docs/screenshots/README.md">All phone and tablet screenshots ↗</a></p>
 
 ## Why LogSleuth
 
-**Designed for a phone screen**<br>
+**Designed for phones and tablets**<br>
 Choose light or dark mode in a Material 3 Expressive interface. Hide columns to make room for longer messages.
 
 **[Live logs](docs/guide/index.md#reading-the-list)**<br>

@@ -1,68 +1,249 @@
-# Screenshots · 应用截图
+# Screenshots
 
-Open any capture at full size. 点击链接查看原图。
+LogSleuth 0.6.0 on phones and tablets. Select an image for full size. [简体中文](../zh/screenshots/README.md)
 
-## Recording a trail map session · 录制离线地图同步过程
+An offline map update returns HTTP 503. Search for **Retry** to find the two attempts before the download succeeds, then replay the saved session.
 
-The same session shows a map download, a retry and a successful sync. The English and Chinese captures use the same test data.
+## Recording and search
 
-从地图下载、请求重试到同步成功，以下中英文截图展示了同一段录制。
+**Record logs with the Trail tag filter**
 
-| Language · 语言 | Record · 录制 | Search · 搜索 | Share · 分享 | Replay · 回放 |
-| --- | --- | --- | --- | --- |
-| English | [<img src="./viewer-340642d/preview/en-recording.jpg" alt="Live recording" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/en-recording.jpg)<br>Live recording | [<img src="./viewer-340642d/preview/en-search.jpg" alt="Find a retry" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/en-search.jpg)<br>Find a retry | [<img src="./viewer-340642d/preview/en-saved.jpg" alt="Saved session" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/en-saved.jpg)<br>Saved session | [<img src="./viewer-340642d/preview/en-replay.jpg" alt="Dark mode" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/en-replay.jpg)<br>Dark mode |
-| 简体中文 | [<img src="./viewer-340642d/preview/zh-recording.jpg" alt="实时录制" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/zh-recording.jpg)<br>实时录制 | [<img src="./viewer-340642d/preview/zh-search.jpg" alt="查找重试日志" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/zh-search.jpg)<br>查找重试日志 | [<img src="./viewer-340642d/preview/zh-saved.jpg" alt="录制已保存" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/zh-saved.jpg)<br>录制已保存 | [<img src="./viewer-340642d/preview/zh-replay.jpg" alt="深色回放" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-340642d/zh-replay.jpg)<br>深色回放 |
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/recording.png"><img src="./v0.6.0/en-phone/preview/recording.jpg" width="22%" alt="Phone · Record logs with the Trail tag filter" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/recording.png"><img src="./v0.6.0/en-tablet/preview/recording.jpg" width="71%" alt="Tablet · Record logs with the Trail tag filter" loading="lazy"></a>
+</p>
 
-## Setup · 开始使用
+**Find both retries in the live stream**
 
-| [<img src="./viewer-fd19e78/01-welcome.png" alt="Welcome 欢迎页" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/01-welcome.png)<br>Welcome 欢迎页 | [<img src="./viewer-fd19e78/02-log-access.png" alt="Log access 日志权限" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/02-log-access.png)<br>Log access 日志权限 | [<img src="./viewer-fd19e78/03-android-approval.png" alt="Android approval 系统授权" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/03-android-approval.png)<br>Android approval 系统授权 |
-| :---: | :---: | :---: |
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/search.png"><img src="./v0.6.0/en-phone/preview/search.jpg" width="22%" alt="Phone · Find both retries in the live stream" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/search.png"><img src="./v0.6.0/en-tablet/preview/search.jpg" width="71%" alt="Tablet · Find both retries in the live stream" loading="lazy"></a>
+</p>
 
-## Live logs · 实时日志
+**Preview a recording or share it as ZIP or TXT**
 
-| [<img src="./viewer-fd19e78/04-live-home.png" alt="Live logs 实时日志" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/04-live-home.png)<br>Live logs 实时日志 | [<img src="./viewer-fd19e78/05-guided-tour.png" alt="Guided tour 使用引导" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/05-guided-tour.png)<br>Guided tour 使用引导 |
-| :---: | :---: |
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/saved.png"><img src="./v0.6.0/en-phone/preview/saved.jpg" width="22%" alt="Phone · Preview a recording or share it as ZIP or TXT" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/saved.png"><img src="./v0.6.0/en-tablet/preview/saved.jpg" width="71%" alt="Tablet · Preview a recording or share it as ZIP or TXT" loading="lazy"></a>
+</p>
 
-## Filters and search · 筛选与搜索
+**Replay the offline map update in dark mode**
 
-| [<img src="./viewer-fd19e78/06-filter-controls.png" alt="Filter controls 筛选条件" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/06-filter-controls.png)<br>Filter controls 筛选条件 | [<img src="./viewer-fd19e78/07-filtered-live-logs.png" alt="Filtered logs 筛选结果" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/07-filtered-live-logs.png)<br>Filtered logs 筛选结果 | [<img src="./viewer-fd19e78/08-log-search.png" alt="Search 搜索" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/08-log-search.png)<br>Search 搜索 | [<img src="./viewer-fd19e78/09-select-log-lines.png" alt="Line selection 行选择" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/09-select-log-lines.png)<br>Line selection 行选择 |
-| :---: | :---: | :---: | :---: |
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/dark.png"><img src="./v0.6.0/en-phone/preview/dark.jpg" width="22%" alt="Phone · Replay the offline map update in dark mode" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/dark.png"><img src="./v0.6.0/en-tablet/preview/dark.jpg" width="71%" alt="Tablet · Replay the offline map update in dark mode" loading="lazy"></a>
+</p>
 
-## Saving · 保存
+## Getting started
 
-| [<img src="./viewer-fd19e78/10-save-scope.png" alt="Save scope 保存范围" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/10-save-scope.png)<br>Save scope 保存范围 | [<img src="./viewer-fd19e78/11-recording-saved.png" alt="Saved recording 录制完成" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/11-recording-saved.png)<br>Saved recording 录制完成 | [<img src="./viewer-fd19e78/12-sessions.png" alt="Sessions 会话列表" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/12-sessions.png)<br>Sessions 会话列表 |
-| :---: | :---: | :---: |
+**Choose how to start**
 
-## Replay · 回放
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/welcome.png"><img src="./v0.6.0/en-phone/preview/welcome.jpg" width="22%" alt="Phone · Choose how to start" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/welcome.png"><img src="./v0.6.0/en-tablet/preview/welcome.jpg" width="71%" alt="Tablet · Choose how to start" loading="lazy"></a>
+</p>
 
-| [<img src="./viewer-fd19e78/13-session-replay.png" alt="Replay 会话回放" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/13-session-replay.png)<br>Replay 会话回放 | [<img src="./viewer-fd19e78/14-bookmarks.png" alt="Bookmarks 书签" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/14-bookmarks.png)<br>Bookmarks 书签 | [<img src="./viewer-fd19e78/15-log-message.png" alt="Message 消息" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/15-log-message.png)<br>Message 消息 |
-| :---: | :---: | :---: |
+**Choose a log access method**
 
-| [<img src="./viewer-fd19e78/16-raw-log-line.png" alt="Raw line 原始日志" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/16-raw-log-line.png)<br>Raw line 原始日志 | [<img src="./viewer-fd19e78/17-landscape-inspector.png" alt="Landscape view 横屏查看" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/17-landscape-inspector.png)<br>Landscape view 横屏查看 |
-| :---: | :---: |
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/access.png"><img src="./v0.6.0/en-phone/preview/access.jpg" width="22%" alt="Phone · Choose a log access method" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/access.png"><img src="./v0.6.0/en-tablet/preview/access.jpg" width="71%" alt="Tablet · Choose a log access method" loading="lazy"></a>
+</p>
 
-## Reporting · 上报
+**Allow one-time access to device logs**
 
-| [<img src="./viewer-fd19e78/18-report-target.png" alt="Target app 目标应用" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/18-report-target.png)<br>Target app 目标应用 | [<img src="./viewer-fd19e78/19-report-recording.png" alt="Recording 录制中" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/19-report-recording.png)<br>Recording 录制中 | [<img src="./viewer-fd19e78/20-report-ready.png" alt="Report ready 采集结果" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/20-report-ready.png)<br>Report ready 采集结果 | [<img src="./viewer-fd19e78/21-report-preview.png" alt="Preview 日志预览" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/21-report-preview.png)<br>Preview 日志预览 |
-| :---: | :---: | :---: | :---: |
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/approval.png"><img src="./v0.6.0/en-phone/preview/approval.jpg" width="22%" alt="Phone · Allow one-time access to device logs" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/approval.png"><img src="./v0.6.0/en-tablet/preview/approval.jpg" width="71%" alt="Tablet · Allow one-time access to device logs" loading="lazy"></a>
+</p>
 
-## Crashes · 崩溃
+**Follow the guided tour**
 
-| [<img src="./viewer-fd19e78/22-crash-list.png" alt="Crash history 崩溃历史" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/22-crash-list.png)<br>Crash history 崩溃历史 | [<img src="./viewer-fd19e78/23-crash-stack.png" alt="Stack trace 异常堆栈" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/23-crash-stack.png)<br>Stack trace 异常堆栈 |
-| :---: | :---: |
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/tour.png"><img src="./v0.6.0/en-phone/preview/tour.jpg" width="22%" alt="Phone · Follow the guided tour" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/tour.png"><img src="./v0.6.0/en-tablet/preview/tour.jpg" width="71%" alt="Tablet · Follow the guided tour" loading="lazy"></a>
+</p>
 
-## Settings · 设置
+## Live logs and filters
 
-| [<img src="./viewer-fd19e78/24-settings.png" alt="Settings 设置" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/24-settings.png)<br>Settings 设置 | [<img src="./viewer-fd19e78/25-remote-adb.png" alt="Remote ADB 远程设备" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/25-remote-adb.png)<br>Remote ADB 远程设备 | [<img src="./viewer-fd19e78/26-automation-rule.png" alt="Automation rule 自动化规则" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/26-automation-rule.png)<br>Automation rule 自动化规则 |
-| :---: | :---: | :---: |
+**Read the live log stream**
 
-## Appearance · 外观 / SDK · 集成
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/live.png"><img src="./v0.6.0/en-phone/preview/live.jpg" width="22%" alt="Phone · Read the live log stream" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/live.png"><img src="./v0.6.0/en-tablet/preview/live.jpg" width="71%" alt="Tablet · Read the live log stream" loading="lazy"></a>
+</p>
 
-| [<img src="./viewer-fd19e78/27-dark-replay.png" alt="Dark mode 深色模式" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/27-dark-replay.png)<br>Dark mode 深色模式 | [<img src="./viewer-fd19e78/28-sdk-sample.png" alt="SDK sample 示例应用" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/28-sdk-sample.png)<br>SDK sample 示例应用 | [<img src="./viewer-fd19e78/29-sdk-import.png" alt="SDK import 导入报告" width="176" loading="lazy">](https://github.com/shiaho777/LogSleuth/blob/main/docs/screenshots/viewer-fd19e78/29-sdk-import.png)<br>SDK import 导入报告 |
-| :---: | :---: | :---: |
+**Expand the filter fields**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/filters.png"><img src="./v0.6.0/en-phone/preview/filters.jpg" width="22%" alt="Phone · Expand the filter fields" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/filters.png"><img src="./v0.6.0/en-tablet/preview/filters.jpg" width="71%" alt="Tablet · Expand the filter fields" loading="lazy"></a>
+</p>
+
+**View logs that match the Trail tag filter**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/filtered.png"><img src="./v0.6.0/en-phone/preview/filtered.jpg" width="22%" alt="Phone · View logs that match the Trail tag filter" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/filtered.png"><img src="./v0.6.0/en-tablet/preview/filtered.jpg" width="71%" alt="Tablet · View logs that match the Trail tag filter" loading="lazy"></a>
+</p>
+
+**Manage filter presets**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/presets.png"><img src="./v0.6.0/en-phone/preview/presets.jpg" width="22%" alt="Phone · Manage filter presets" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/presets.png"><img src="./v0.6.0/en-tablet/preview/presets.jpg" width="71%" alt="Tablet · Manage filter presets" loading="lazy"></a>
+</p>
+
+**Select a range of lines**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/selection.png"><img src="./v0.6.0/en-phone/preview/selection.jpg" width="22%" alt="Phone · Select a range of lines" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/selection.png"><img src="./v0.6.0/en-tablet/preview/selection.jpg" width="71%" alt="Tablet · Select a range of lines" loading="lazy"></a>
+</p>
+
+**Save a snapshot of all logs or one app**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/scope.png"><img src="./v0.6.0/en-phone/preview/scope.jpg" width="22%" alt="Phone · Save a snapshot of all logs or one app" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/scope.png"><img src="./v0.6.0/en-tablet/preview/scope.jpg" width="71%" alt="Tablet · Save a snapshot of all logs or one app" loading="lazy"></a>
+</p>
+
+## Sessions and log details
+
+**Browse recorded and imported sessions**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/sessions.png"><img src="./v0.6.0/en-phone/preview/sessions.jpg" width="22%" alt="Phone · Browse recorded and imported sessions" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/sessions.png"><img src="./v0.6.0/en-tablet/preview/sessions.jpg" width="71%" alt="Tablet · Browse recorded and imported sessions" loading="lazy"></a>
+</p>
+
+**Replay a saved session**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/replay.png"><img src="./v0.6.0/en-phone/preview/replay.jpg" width="22%" alt="Phone · Replay a saved session" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/replay.png"><img src="./v0.6.0/en-tablet/preview/replay.jpg" width="71%" alt="Tablet · Replay a saved session" loading="lazy"></a>
+</p>
+
+**Jump to a bookmarked event**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/bookmarks.png"><img src="./v0.6.0/en-phone/preview/bookmarks.jpg" width="22%" alt="Phone · Jump to a bookmarked event" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/bookmarks.png"><img src="./v0.6.0/en-tablet/preview/bookmarks.jpg" width="71%" alt="Tablet · Jump to a bookmarked event" loading="lazy"></a>
+</p>
+
+**Read and copy a message**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/message.png"><img src="./v0.6.0/en-phone/preview/message.jpg" width="22%" alt="Phone · Read and copy a message" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/message.png"><img src="./v0.6.0/en-tablet/preview/message.jpg" width="71%" alt="Tablet · Read and copy a message" loading="lazy"></a>
+</p>
+
+**Inspect the original log line**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/raw.png"><img src="./v0.6.0/en-phone/preview/raw.jpg" width="22%" alt="Phone · Inspect the original log line" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/raw.png"><img src="./v0.6.0/en-tablet/preview/raw.jpg" width="71%" alt="Tablet · Inspect the original log line" loading="lazy"></a>
+</p>
+
+**Inspect a line beside the log list in landscape**
+
+<p class="capture-pair landscape" align="center">
+  <a href="./v0.6.0/en-phone/inspector.png"><img src="./v0.6.0/en-phone/preview/inspector.jpg" width="52%" alt="Phone · Inspect a line beside the log list in landscape" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/inspector.png"><img src="./v0.6.0/en-tablet/preview/inspector.jpg" width="42%" alt="Tablet · Inspect a line beside the log list in landscape" loading="lazy"></a>
+</p>
+
+## Bug reports
+
+**Choose the app to record**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/target.png"><img src="./v0.6.0/en-phone/preview/target.jpg" width="22%" alt="Phone · Choose the app to record" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/target.png"><img src="./v0.6.0/en-tablet/preview/target.jpg" width="71%" alt="Tablet · Choose the app to record" loading="lazy"></a>
+</p>
+
+**Record while reproducing the problem**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/reporting.png"><img src="./v0.6.0/en-phone/preview/reporting.jpg" width="22%" alt="Phone · Record while reproducing the problem" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/reporting.png"><img src="./v0.6.0/en-tablet/preview/reporting.jpg" width="71%" alt="Tablet · Record while reproducing the problem" loading="lazy"></a>
+</p>
+
+**Preview or share the report**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/ready.png"><img src="./v0.6.0/en-phone/preview/ready.jpg" width="22%" alt="Phone · Preview or share the report" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/ready.png"><img src="./v0.6.0/en-tablet/preview/ready.jpg" width="71%" alt="Tablet · Preview or share the report" loading="lazy"></a>
+</p>
+
+**Check the captured lines before sharing**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/preview.png"><img src="./v0.6.0/en-phone/preview/preview.jpg" width="22%" alt="Phone · Check the captured lines before sharing" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/preview.png"><img src="./v0.6.0/en-tablet/preview/preview.jpg" width="71%" alt="Tablet · Check the captured lines before sharing" loading="lazy"></a>
+</p>
+
+## Crash investigation
+
+**Browse crashes and ANRs**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/crashes.png"><img src="./v0.6.0/en-phone/preview/crashes.jpg" width="22%" alt="Phone · Browse crashes and ANRs" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/crashes.png"><img src="./v0.6.0/en-tablet/preview/crashes.jpg" width="71%" alt="Tablet · Browse crashes and ANRs" loading="lazy"></a>
+</p>
+
+**Read the stack trace for a Java crash**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/stack.png"><img src="./v0.6.0/en-phone/preview/stack.jpg" width="22%" alt="Phone · Read the stack trace for a Java crash" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/stack.png"><img src="./v0.6.0/en-tablet/preview/stack.jpg" width="71%" alt="Tablet · Read the stack trace for a Java crash" loading="lazy"></a>
+</p>
+
+## Settings and automation
+
+**Browse settings**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/settings.png"><img src="./v0.6.0/en-phone/preview/settings.jpg" width="22%" alt="Phone · Browse settings" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/settings.png"><img src="./v0.6.0/en-tablet/preview/settings.jpg" width="71%" alt="Tablet · Browse settings" loading="lazy"></a>
+</p>
+
+**Choose the preferred log source**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/source.png"><img src="./v0.6.0/en-phone/preview/source.jpg" width="22%" alt="Phone · Choose the preferred log source" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/source.png"><img src="./v0.6.0/en-tablet/preview/source.jpg" width="71%" alt="Tablet · Choose the preferred log source" loading="lazy"></a>
+</p>
+
+**Configure a remote device over ADB**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/remote.png"><img src="./v0.6.0/en-phone/preview/remote.jpg" width="22%" alt="Phone · Configure a remote device over ADB" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/remote.png"><img src="./v0.6.0/en-tablet/preview/remote.jpg" width="71%" alt="Tablet · Configure a remote device over ADB" loading="lazy"></a>
+</p>
+
+**Manage a rule for map sync failures**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/rule.png"><img src="./v0.6.0/en-phone/preview/rule.jpg" width="22%" alt="Phone · Manage a rule for map sync failures" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/rule.png"><img src="./v0.6.0/en-tablet/preview/rule.jpg" width="71%" alt="Tablet · Manage a rule for map sync failures" loading="lazy"></a>
+</p>
+
+## SDK sample
+
+**Generate and share logs from the sample app**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/sample.png"><img src="./v0.6.0/en-phone/preview/sample.jpg" width="22%" alt="Phone · Generate and share logs from the sample app" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/sample.png"><img src="./v0.6.0/en-tablet/preview/sample.jpg" width="71%" alt="Tablet · Generate and share logs from the sample app" loading="lazy"></a>
+</p>
+
+**Read an imported SDK report**
+
+<p class="capture-pair" align="center">
+  <a href="./v0.6.0/en-phone/import.png"><img src="./v0.6.0/en-phone/preview/import.jpg" width="22%" alt="Phone · Read an imported SDK report" loading="lazy"></a>
+  <a href="./v0.6.0/en-tablet/import.png"><img src="./v0.6.0/en-tablet/preview/import.jpg" width="71%" alt="Tablet · Read an imported SDK report" loading="lazy"></a>
+</p>
 
 ## Capture details
 
-The trail map session was captured on December 15, 2026 with the debug build of `340642d` on a Pixel 7 emulator running Android 15 (API 35). The viewer recorded synthetic Logcat messages with the tag filter `Trail`. Both locales use a larger log font, hidden process and thread IDs, and a demo status bar.
-
-The remaining screens were captured on November 26, 2026 from debug builds of commit `fd19e78` on a Pixel 7 emulator running Android 15 (API 35). The interface is in English. The status bar is in demo mode. Checkout and SDK logs contain test data.
+Captured on an Android 15 emulator with the LogSleuth 0.6.0 viewer and SDK sample. The phone uses 1080 × 2160 pixels and rotates for the landscape inspector. The tablet uses 1920 × 1200 pixels. The logs, sessions, crashes and reports use test data. The system permission prompt comes from Android.

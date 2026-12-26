@@ -7,16 +7,16 @@ const { lang } = useData()
 <template>
   <a
     class="preview"
-    :href="withBase('/screenshots/README')"
+    :href="withBase(lang === 'zh-CN' ? '/zh/screenshots/README' : '/screenshots/README')"
     :aria-label="lang === 'zh-CN' ? '浏览应用截图' : 'Browse screenshots'"
   >
     <template v-if="lang === 'zh-CN'">
-      <img src="../../screenshots/viewer-340642d/preview/zh-recording.jpg" alt="">
-      <img src="../../screenshots/viewer-340642d/preview/zh-replay.jpg" alt="">
+      <img src="../../screenshots/v0.6.0/zh-tablet/preview/recording.jpg" alt="">
+      <img src="../../screenshots/v0.6.0/zh-phone/preview/dark.jpg" alt="">
     </template>
     <template v-else>
-      <img src="../../screenshots/viewer-340642d/preview/en-recording.jpg" alt="">
-      <img src="../../screenshots/viewer-340642d/preview/en-replay.jpg" alt="">
+      <img src="../../screenshots/v0.6.0/en-tablet/preview/recording.jpg" alt="">
+      <img src="../../screenshots/v0.6.0/en-phone/preview/dark.jpg" alt="">
     </template>
   </a>
 </template>
@@ -42,34 +42,36 @@ const { lang } = useData()
 }
 
 .preview::before {
-  left: -3%;
-  top: 4%;
+  left: 5%;
+  top: -5%;
   background: var(--vp-c-brand-1);
 }
 
 .preview::after {
-  bottom: 13%;
-  right: 1%;
+  bottom: 9%;
+  left: 38%;
   background: #e1fc83;
 }
 
 .preview img {
   position: absolute;
-  width: 38%;
-  top: -2%;
   border: 4px solid #073f39;
-  border-radius: 13% / 6%;
   box-shadow: 0 12px 24px #073f3933;
 }
 
 .preview img:first-child {
-  left: 14%;
-  transform: rotate(-9deg);
-  z-index: 1;
+  top: 10%;
+  left: 0;
+  width: 91%;
+  border-radius: 5% / 8%;
+  transform: rotate(-3deg);
 }
 
 .preview img:last-child {
-  right: 14%;
-  transform: rotate(9deg);
+  right: 1%;
+  bottom: 2%;
+  width: 29%;
+  border-radius: 13% / 6%;
+  transform: rotate(5deg);
 }
 </style>

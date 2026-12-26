@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="docs/brand/logsleuth.svg" width="100%" alt="LogSleuth"></h1>
   <p><strong>现代、强大、易用的 Android 日志查看器。</strong></p>
-  <p>在手机上记录 Android 应用日志。选中应用，实时查看 Logcat，随时录制、回放和分享。</p>
+  <p>在手机或平板上记录 Android 应用日志。选中应用，实时查看 Logcat，随时录制、回放和分享。</p>
   <p>
     <a href="https://github.com/shiaho777/LogSleuth/releases/latest"><strong>下载 APK</strong></a> ·
     <a href="#快速上手">快速上手</a> ·
@@ -11,16 +11,24 @@
 </div>
 
 <p align="center">
-  <a href="docs/screenshots/viewer-340642d/zh-recording.jpg"><img src="docs/screenshots/viewer-340642d/preview/zh-recording.jpg" width="23%" alt="按 Trail 标签筛选并录制实时日志"></a>
-  <a href="docs/screenshots/viewer-340642d/zh-search.jpg"><img src="docs/screenshots/viewer-340642d/preview/zh-search.jpg" width="23%" alt="搜索 Retry，定位两条重试日志"></a>
-  <a href="docs/screenshots/viewer-340642d/zh-saved.jpg"><img src="docs/screenshots/viewer-340642d/preview/zh-saved.jpg" width="23%" alt="录制完成后预览日志或分享 ZIP、TXT 文件"></a>
-  <a href="docs/screenshots/viewer-340642d/zh-replay.jpg"><img src="docs/screenshots/viewer-340642d/preview/zh-replay.jpg" width="23%" alt="在深色模式下回放带有书签的会话"></a>
+  <a href="docs/screenshots/v0.6.0/zh-phone/recording.png"><img src="docs/screenshots/v0.6.0/zh-phone/preview/recording.jpg" width="23%" alt="手机 · 按 Trail 标签筛选并录制日志"></a>
+  <a href="docs/screenshots/v0.6.0/zh-phone/search.png"><img src="docs/screenshots/v0.6.0/zh-phone/preview/search.jpg" width="23%" alt="手机 · 搜索“重试”，定位两条匹配的日志"></a>
+  <a href="docs/screenshots/v0.6.0/zh-phone/saved.png"><img src="docs/screenshots/v0.6.0/zh-phone/preview/saved.jpg" width="23%" alt="手机 · 预览录制结果或分享 ZIP、TXT 文件"></a>
+  <a href="docs/screenshots/v0.6.0/zh-phone/dark.png"><img src="docs/screenshots/v0.6.0/zh-phone/preview/dark.jpg" width="23%" alt="手机 · 在深色模式下回放离线地图更新过程"></a>
 </p>
-<p align="center">实时录制 · 搜索重试记录 · 保存与分享 · 回放会话 &nbsp; <a href="docs/screenshots/README.md">全部截图 ↗</a></p>
+<p align="center">手机 · 实时录制、搜索、分享与回放</p>
+
+<p align="center">
+  <a href="docs/screenshots/v0.6.0/zh-tablet/filters.png"><img src="docs/screenshots/v0.6.0/zh-tablet/preview/filters.jpg" width="47%" alt="平板 · 展开过滤条件"></a>
+  <a href="docs/screenshots/v0.6.0/zh-tablet/inspector.png"><img src="docs/screenshots/v0.6.0/zh-tablet/preview/inspector.jpg" width="47%" alt="平板 · 横屏时在日志列表旁查看单行详情"></a>
+</p>
+<p align="center">平板 · 横屏筛选日志与查看单行详情</p>
+
+<p align="center"><a href="docs/zh/screenshots/README.md">查看全部手机和平板截图 ↗</a></p>
 
 ## 为什么选择 LogSleuth
 
-**为手机设计的界面**<br>
+**适配手机和平板的界面**<br>
 Material 3 Expressive 界面支持浅色和深色模式。自选显示列，给长消息留出更多空间。
 
 **[实时日志](docs/zh/guide/index.md#阅读实时日志)**<br>

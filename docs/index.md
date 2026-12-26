@@ -4,7 +4,7 @@ layout: home
 hero:
   name: LogSleuth
   text: A modern, powerful and intuitive Android log viewer.
-  tagline: Record app logs right on your phone. Watch Logcat live, bookmark a moment and replay or share the session.
+  tagline: Record app logs on your phone or tablet. Watch Logcat live, bookmark a moment and replay or share the session.
   actions:
     - theme: brand
       text: Download APK
