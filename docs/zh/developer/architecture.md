@@ -50,6 +50,10 @@ logsleuth-sdk（宿主应用进程）
 
 实时日志和会话回放共用 `FilterBar.kt`。只有实时页会给 `LogEntryDetail.kt` 传入创建筛选的回调。会话列表与回放工具栏使用 `SessionShareSheet.kt`。录制刚结束时使用 `RecordingSavedSheet`。
 
+Mochi 0.7.0 在 Compose 预测布局和实际测量时都会写入滚动区域的尺寸。滚动后展开筛选时，动画目标高度与当前高度可能交替触发重新测量，导致界面卡死。根构建脚本中的 `MochiViewportGuard` 让查看器和示例应用只在实际测量时更新尺寸，保留原有的拖动和回弹动画。
+
+升级 Mochi 时，检查 `OffsetOverscrollEffect` 并在 Android 上运行 `MochiOverscrollTest`。上游修复后即可移除这项保护。手动验证时，先滚动已保存会话的日志，再展开、收起筛选，随后在实时日志页重复同样的操作。
+
 ## 崩溃处理
 
 引擎把组装好的条目直接交给 `CrashDetector`。界面筛选和共享流溢出不会影响检测。发现事件时，引擎查找同一设备的录制并提供历史读取入口。`CrashRecorder` 根据保存和通知设置写入事件及上下文，按需发出通知。

@@ -68,6 +68,10 @@ The pure side of the stream lives in `core/`:
 
 `FilterBar.kt` is shared by live logs and session playback. `LogEntryDetail.kt` offers **Create filter** when called from the live view. The session list and replay toolbar share `SessionShareSheet.kt`. The immediate recording result uses `RecordingSavedSheet` instead.
 
+Mochi 0.7.0 writes the scroll viewport during both the Compose lookahead pass and the actual measure pass. When a filter opens after scrolling, the target and current heights can repeatedly invalidate each other. The root build script applies `MochiViewportGuard` to the viewer and sample so only the actual pass updates the viewport. The original drag and spring animations still run.
+
+When upgrading Mochi, check `OffsetOverscrollEffect` and run `MochiOverscrollTest` on Android. Remove the guard once the dependency handles lookahead itself. To check the original failure, scroll a saved session before expanding and collapsing the filter, then repeat on the live stream.
+
 `StreamScreen.kt` owns state and gestures. The pure chrome — top bars,
 banners, the jump buttons, the selection bar, the saved-session sheet — lives
 in `StreamChrome.kt`, so those pieces can be reasoned about on their own.
