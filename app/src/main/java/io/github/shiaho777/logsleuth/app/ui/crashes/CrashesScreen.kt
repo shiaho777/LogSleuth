@@ -107,8 +107,11 @@ fun CrashesScreen(
     val undoLabel = stringResource(R.string.undo)
 
     LaunchedEffect(pendingDelete) {
-        if (!pendingDelete) return@LaunchedEffect
-        toast.showUndo(deletedMessage, undoLabel, 4_000L) { viewModel.undoDelete() }
+        val request = pendingDelete ?: return@LaunchedEffect
+        val remaining = request.remainingMillis()
+        if (remaining > 0) {
+            toast.showUndo(deletedMessage, undoLabel, remaining) { viewModel.undoDelete(request) }
+        }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -160,7 +163,10 @@ fun CrashesScreen(
         ) {
             SearchField(
                 query = browser.query,
-                onQueryChange = viewModel::setQuery,
+                onQueryChange = {
+                    viewModel.setQuery(it)
+                    listState.requestScrollToItem(0)
+                },
                 label = stringResource(R.string.crash_search),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )

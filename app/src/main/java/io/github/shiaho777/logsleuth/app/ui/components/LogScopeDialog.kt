@@ -28,10 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -39,7 +36,6 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import androidx.core.graphics.drawable.toBitmap
 import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.core.apps.AppLogGroup
 import io.github.shiaho777.logsleuth.app.core.logcat.LogLevel
@@ -100,10 +96,7 @@ fun LogScopeDialog(
 ) {
     var perApp by remember { mutableStateOf(initialPerApp) }
     var selected by remember { mutableStateOf(setOf<Int?>()) }
-    var focusedUid by remember { mutableStateOf<Int?>(null) }
-    val focused = groups?.let { list ->
-        if (focusedUid == null) list.firstOrNull() else list.firstOrNull { it.uid == focusedUid } ?: list.firstOrNull()
-    }
+    var focused by remember(groups) { mutableStateOf(groups?.firstOrNull()) }
     val totalLines = remember(groups) { groups?.sumOf { it.total } }
     val selectedCount = remember(groups, selected) {
         groups?.filter { it.uid in selected }?.sumOf { it.total } ?: 0
@@ -177,6 +170,7 @@ fun LogScopeDialog(
 
                 AnimatedVisibility(
                     visible = perApp,
+                    modifier = Modifier.weight(1f, fill = false),
                     enter = SleuthMotion.expand(),
                     exit = SleuthMotion.collapse(),
                 ) {
@@ -203,7 +197,7 @@ fun LogScopeDialog(
                             )
                             else -> {
                                 val toggle: (Int?) -> Unit = { uid ->
-                                    focusedUid = uid
+                                    focused = groups.firstOrNull { it.uid == uid }
                                     selected = if (uid in selected) selected - uid else selected + uid
                                 }
                                 if (stackMetrics) {
@@ -217,7 +211,7 @@ fun LogScopeDialog(
                                             toggle,
                                             Modifier.height(listHeight * 0.6f),
                                         )
-                                        focused?.let { MetricsPane(it) }
+                                        focused?.let { MetricsPane(it, Modifier.weight(1f, fill = false).sleuthScroll()) }
                                     }
                                 } else {
                                     Row(
@@ -354,14 +348,7 @@ private fun AppScopeRow(
 /** App icon when the uid resolved to a package; a letter tile otherwise. */
 @Composable
 private fun AppBadge(packageName: String?, label: String) {
-    val context = LocalContext.current
-    val icon: ImageBitmap? = remember(packageName) {
-        packageName?.let {
-            runCatching {
-                context.packageManager.getApplicationIcon(it).toBitmap().asImageBitmap()
-            }.getOrNull()
-        }
-    }
+    val icon = LocalAppIconCache.current?.iconForPackage(packageName)
     if (icon != null) {
         MochiListIconTile(
             containerColor = Color.Transparent,

@@ -470,7 +470,9 @@ class LogcatEngine @Inject constructor(
         }
     }
 
-    fun clearBuffer(remoteEndpoint: String? = access.value.remoteEndpoint) {
-        history.clear(remoteEndpoint)
-    }
+    fun clearBuffer(
+        remoteEndpoint: String? = access.value.remoteEndpoint,
+        uids: Set<Int?>? = null,
+        through: Long = Long.MAX_VALUE,
+    ) = history.clear(remoteEndpoint, uids, through)
 }

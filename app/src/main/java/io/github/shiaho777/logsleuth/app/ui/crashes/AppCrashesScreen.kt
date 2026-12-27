@@ -46,8 +46,7 @@ fun AppCrashesScreen(
     viewModel: AppCrashesViewModel = hiltViewModel(),
 ) {
     val crashes by viewModel.crashes.collectAsState()
-    val pendingId by viewModel.pendingDelete.collectAsState()
-    val pendingAll by viewModel.pendingDeleteAll.collectAsState()
+    val pendingDelete by viewModel.pendingDelete.collectAsState()
     val listState = rememberLazyListState()
     val toast = rememberMochiToastState()
     var highlighted by rememberSaveable(viewModel.highlightEventId) { mutableStateOf(false) }
@@ -67,10 +66,12 @@ fun AppCrashesScreen(
     val deletedAll = stringResource(R.string.crash_deleted_all)
     val undoLabel = stringResource(R.string.undo)
 
-    LaunchedEffect(pendingId, pendingAll) {
-        if (pendingId == null && !pendingAll) return@LaunchedEffect
-        val message = if (pendingAll) deletedAll else deletedOne
-        toast.showUndo(message, undoLabel, 4_000L) { viewModel.undoDelete() }
+    LaunchedEffect(pendingDelete) {
+        val request = pendingDelete ?: return@LaunchedEffect
+        val remaining = request.remainingMillis()
+        if (remaining > 0) {
+            toast.showUndo(if (request.all) deletedAll else deletedOne, undoLabel, remaining) { viewModel.undoDelete(request) }
+        }
     }
 
     Box(Modifier.fillMaxSize()) {

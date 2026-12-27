@@ -39,4 +39,20 @@ class LogHistoryTest {
         assertEquals(1L, history.snapshot(null).maxSeq)
         assertEquals(3L, history.append(entry(4_000, remote), 2).seq)
     }
+
+    @Test
+    fun `app clear affects only selected uids on one source even after reattach`() {
+        val history = LogHistory()
+        history.append(entry(1_000), 8)
+        history.append(entry(2_000).copy(uid = null), 8)
+        history.append(entry(3_000).copy(uid = 1000), 8)
+        history.append(entry(4_000, "remote"), 8)
+        val through = history.watermark(null)
+        history.append(entry(5_000), 8)
+        history.clear(null, setOf(null, 10123), through)
+        assertEquals(listOf(1000, 10123), history.snapshot(null).entries.map { it.uid })
+        assertEquals(listOf(10123), history.snapshot("remote").entries.map { it.uid })
+        assertEquals(4L, history.watermark(null))
+        assertEquals(listOf(3L, 4L), history.snapshot(null).entries.map { it.seq })
+    }
 }

@@ -32,6 +32,7 @@ class FilterStack(
             resolveUid: (String?) -> Int?,
         ): FilterStack {
             val active = rules.filter { it.enabled && it.hasConstraint }
+            if (active.isEmpty()) return PASS
             val compiled = active.map { it to it.compile(resolveUid) }
             // A rule with a broken pattern is parked, not applied: it can
             // neither include nor exclude anything, and it must not drag

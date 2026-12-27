@@ -20,7 +20,11 @@ import io.github.shiaho777.logsleuth.app.data.db.CrashEventEntity
 import io.github.shiaho777.logsleuth.app.data.prefs.SettingsRepository
 import io.github.shiaho777.logsleuth.app.service.NotificationHelper
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -71,17 +75,14 @@ class CrashDetailsViewModel @Inject constructor(
             crash to example
         },
         settingsRepository.settings,
-        combine(searchQuery, searching, searchHitIndex) { query, isSearching, hitIndex ->
-            Triple(query, isSearching, hitIndex)
-        },
+        combine(searchQuery, searching) { query, isSearching -> query to isSearching },
         contextText,
     ) { (crash, example), settings, search, surrounding ->
-        val (query, isSearching, hitIndex) = search
+        val (query, isSearching) = search
         val ignoreCase = !settings.searchCaseSensitive
         val stack = crash?.snippet.orEmpty()
         val hits = CrashSearch.search(stack, surrounding, query, ignoreCase)
         val allHits = hits.hits
-        val index = if (allHits.isEmpty()) -1 else Math.floorMod(hitIndex, allHits.size)
         val pkg = crash?.packageName
         CrashDetailsUi(
             crash = crash,
@@ -93,7 +94,6 @@ class CrashDetailsViewModel @Inject constructor(
             searchRanges = hits.snippetRanges,
             contextSearchRanges = hits.contextRanges,
             searchHits = allHits,
-            searchHitIndex = index,
             searching = isSearching,
             includeApp = settings.includeAppInfoInZip,
             includeDevice = settings.includeDeviceInfoInZip,
@@ -101,12 +101,15 @@ class CrashDetailsViewModel @Inject constructor(
             ignored = pkg != null && pkg in settings.crashBlacklist,
             textScale = settings.logTextScale,
         )
+    }.flowOn(Dispatchers.Default).combine(searchHitIndex) { state, hitIndex ->
+        val count = state.searchHits.size
+        state.copy(searchHitIndex = if (count == 0) -1 else Math.floorMod(hitIndex, count))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CrashDetailsUi())
 
     init {
         viewModelScope.launch {
             crashEventDao.observeById(eventId).collect { crash ->
-                contextText.value = contextStore.read(crash?.contextPath)
+                contextText.value = withContext(Dispatchers.IO) { contextStore.read(crash?.contextPath) }
             }
         }
     }
@@ -127,7 +130,7 @@ class CrashDetailsViewModel @Inject constructor(
     fun nextSearchHit(direction: Int) {
         val n = ui.value.searchHits.size
         if (n <= 0) return
-        searchHitIndex.value = Math.floorMod(ui.value.searchHitIndex + direction, n)
+        searchHitIndex.update { Math.floorMod(it + direction, n) }
     }
 
     fun setWrap(value: Boolean) {

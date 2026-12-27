@@ -110,6 +110,7 @@ fun SessionsScreen(
     val sessions by viewModel.sessions.collectAsState()
     val liveSessionId by viewModel.liveSessionId.collectAsState()
     val pendingDelete by viewModel.pendingDelete.collectAsState()
+    val hiddenIds by viewModel.hiddenIds.collectAsState()
     val deleteFailed by viewModel.deleteFailed.collectAsState()
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -128,10 +129,10 @@ fun SessionsScreen(
     }
     val term = searchQuery.trim()
     val restricted = term.isNotEmpty() || category != SessionCategory.ALL
-    val shown = remember(sessions, pendingDelete?.id, term, category) {
+    val shown = remember(sessions, hiddenIds, term, category) {
         sessions.filter { row ->
             val session = row.session
-            session.id != pendingDelete?.id &&
+            session.id !in hiddenIds &&
                 (category == SessionCategory.ALL || sessionCategory(session) == category) &&
                 (term.isEmpty() || session.name.contains(term, ignoreCase = true) ||
                     session.filterPackage?.contains(term, ignoreCase = true) == true)
@@ -151,8 +152,11 @@ fun SessionsScreen(
     val undoLabel = stringResource(R.string.undo)
 
     LaunchedEffect(pendingDelete) {
-        if (pendingDelete == null) return@LaunchedEffect
-        toast.showUndo(deletedMessage, undoLabel, 4_000L) { viewModel.undoDelete() }
+        val request = pendingDelete ?: return@LaunchedEffect
+        val remaining = request.remainingMillis()
+        if (remaining > 0) {
+            toast.showUndo(deletedMessage, undoLabel, remaining) { viewModel.undoDelete(request) }
+        }
     }
 
     LaunchedEffect(deleteFailed) {

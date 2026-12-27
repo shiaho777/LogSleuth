@@ -1,5 +1,6 @@
 package io.github.shiaho777.logsleuth.app.ui.report
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
@@ -94,6 +95,7 @@ import io.github.shiaho777.logsleuth.app.ui.theme.SleuthGraphic
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthIcon
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMotion
 import io.github.shiaho777.logsleuth.app.ui.theme.sleuthCardColor
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import ui.feice.mochi.basic.MochiAvatarButton
 import ui.feice.mochi.basic.MochiButtonDefaults
@@ -131,6 +133,10 @@ fun ReportScreen(
     viewModel: ReportViewModel = hiltViewModel(),
 ) {
     val ui by viewModel.ui.collectAsState()
+    BackHandler(enabled = ui.step == 2 && !ui.isStarting && !ui.isRecording && !ui.isFinishing) {
+        viewModel.prevStep()
+    }
+    val pickerState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshApps() }
     val scope = rememberCoroutineScope()
     val toast = rememberMochiToastState()
@@ -226,17 +232,20 @@ fun ReportScreen(
                     ) { page ->
                         Column(Modifier.fillMaxSize()) {
                             when (page.step) {
-                                1 -> StepPickApp(
-                                    ui = page,
-                                    compact = compact,
-                                    inlineSteps = inlineSteps,
-                                    onSelect = viewModel::selectApp,
-                                    onNext = viewModel::nextStep,
-                                    onOpenSetup = onOpenSetup,
-                                )
+                                1 -> pickerState.SaveableStateProvider(page.sourceEndpoint ?: "local") {
+                                    StepPickApp(
+                                        ui = page,
+                                        compact = compact,
+                                        inlineSteps = inlineSteps,
+                                        onSelect = viewModel::selectApp,
+                                        onNext = viewModel::nextStep,
+                                        onOpenSetup = onOpenSetup,
+                                    )
+                                }
 
                                 2 -> StepReproduce(
                                     ui = page,
+                                    recordedLines = viewModel.recordedLines,
                                     onBack = viewModel::prevStep,
                                     onStart = viewModel::startRecording,
                                     onStopShare = viewModel::stopRecording,
@@ -259,6 +268,7 @@ fun ReportScreen(
                                             }
                                         },
                                         onKeep = {
+                                            pickerState.removeState(page.sourceEndpoint ?: "local")
                                             viewModel.finishReport()
                                             onOpenSessions()
                                         },
@@ -442,6 +452,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StepPickApp(
 @Composable
 private fun androidx.compose.foundation.layout.ColumnScope.StepReproduce(
     ui: ReportUiState,
+    recordedLines: StateFlow<Long>,
     onBack: () -> Unit,
     onStart: () -> Unit,
     onStopShare: () -> Unit,
@@ -499,12 +510,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StepReproduce(
         }
 
         ui.isRecording -> {
-            MochiTaskProgressCard(
-                title = stringResource(R.string.session_recording_live),
-                progress = null,
-                status = stringResource(R.string.report_recording_active, ui.recordedLines),
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
+            ReportRecordingProgress(recordedLines)
             if (ui.sourceEndpoint == null) {
                 SleuthOutlinedButton(onClick = onOpenTarget, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.report_open_target))
@@ -545,6 +551,17 @@ private fun androidx.compose.foundation.layout.ColumnScope.StepReproduce(
         Text(stringResource(R.string.report_back))
     }
     Spacer(Modifier.height(16.dp))
+}
+
+@Composable
+private fun ReportRecordingProgress(recordedLines: StateFlow<Long>) {
+    val count by recordedLines.collectAsState()
+    MochiTaskProgressCard(
+        title = stringResource(R.string.session_recording_live),
+        progress = null,
+        status = stringResource(R.string.report_recording_active, count),
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
 }
 
 @Composable

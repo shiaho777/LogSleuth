@@ -200,7 +200,9 @@ fun LogSleuthNavHost(
                                     SetupScreen(
                                         onBack = { navController.popBackStack() },
                                         onDone = {
-                                            if (navController.previousBackStackEntry?.destination?.route == Routes.REPORT) {
+                                            if (navController.previousBackStackEntry?.destination?.route != Routes.WELCOME &&
+                                                navController.previousBackStackEntry != null
+                                            ) {
                                                 navController.popBackStack()
                                             } else {
                                                 navController.navigate(Routes.STREAM) {

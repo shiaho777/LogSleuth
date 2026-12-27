@@ -26,11 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -52,12 +54,13 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.shiaho777.logsleuth.app.R
-import io.github.shiaho777.logsleuth.app.core.apps.AppLogGroup
 import io.github.shiaho777.logsleuth.app.core.filter.LogFilter
 import io.github.shiaho777.logsleuth.app.core.logcat.LogcatEngine
 import io.github.shiaho777.logsleuth.app.core.logcat.LogcatEntry
+import io.github.shiaho777.logsleuth.app.core.logcat.VisibleColumns
 import io.github.shiaho777.logsleuth.app.core.logcat.formatVisible
 import io.github.shiaho777.logsleuth.app.core.text.ClipboardGuard
+import io.github.shiaho777.logsleuth.app.ui.components.AppIconCache
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyFilterActions
 import io.github.shiaho777.logsleuth.app.ui.components.EmptyState
 import io.github.shiaho777.logsleuth.app.ui.components.FilterBar
@@ -76,7 +79,9 @@ import io.github.shiaho777.logsleuth.app.ui.guide.tourTarget
 import io.github.shiaho777.logsleuth.app.ui.navigation.Routes
 import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMotion
 import io.github.shiaho777.logsleuth.app.ui.theme.instrumentSurface
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ui.feice.mochi.basic.MochiToastState
 import ui.feice.mochi.basic.Text
 import ui.feice.mochi.basic.rememberMochiToastState
@@ -105,17 +110,17 @@ fun StreamScreen(
     // A finger delta releases before layout catches up. The scroll position
     // is the backstop: head eviction does not move firstVisibleItemIndex,
     // so it cannot look like a user pull.
-    var followTail by remember { mutableStateOf(true) }
+    var followTail by rememberSaveable { mutableStateOf(true) }
     var touching by remember { mutableStateOf(false) }
     var pullAccum by remember { mutableFloatStateOf(0f) }
-    var parkedSeq by remember { mutableLongStateOf(-1L) }
-    var parkedOffset by remember { mutableIntStateOf(0) }
+    val anchor = rememberSaveable(saver = StreamAnchor.Saver) { StreamAnchor() }
+    var lastSource by rememberSaveable { mutableStateOf(ui.remoteEndpoint) }
     val touchSlop = LocalViewConfiguration.current.touchSlop
 
     // Range selection (long-press + drag): seq bounds of the selected span.
     var selAnchor by remember { mutableStateOf(-1L) }
     var selEnd by remember { mutableStateOf(-1L) }
-    var extendedCopyText by remember { mutableStateOf<String?>(null) }
+    var extendedCopyRows by remember { mutableStateOf<List<UiLogEntry>?>(null) }
     // "Create a filter from this line" opens the editor prefilled, so the
     // user can drop fields before saving instead of getting a fixed rule.
     var filterDraft by remember { mutableStateOf<LogFilter?>(null) }
@@ -123,15 +128,17 @@ fun StreamScreen(
     val selecting = selAnchor >= 0L
     val selectingNow by rememberUpdatedState(selecting)
     LaunchedEffect(ui.remoteEndpoint) {
+        if (lastSource == ui.remoteEndpoint) return@LaunchedEffect
+        lastSource = ui.remoteEndpoint
         selAnchor = -1L
         selEnd = -1L
-        parkedSeq = -1L
+        anchor.seq = -1L
         followTail = true
     }
 
     fun parkAt(index: Int, offset: Int) {
-        viewModel.entries.getOrNull(index)?.let { parkedSeq = it.seq }
-        parkedOffset = offset
+        viewModel.entries.getOrNull(index)?.let { anchor.seq = it.seq }
+        anchor.offset = offset
         followTail = false
     }
 
@@ -148,8 +155,8 @@ fun StreamScreen(
             val towardOlder = idx < prevIdx || (idx == prevIdx && off < prevOff)
             if (fingerDown && towardOlder && !selectingNow) parkAt(idx, off)
             if (!followTail) {
-                viewModel.entries.getOrNull(idx)?.let { parkedSeq = it.seq }
-                parkedOffset = off
+                viewModel.entries.getOrNull(idx)?.let { anchor.seq = it.seq }
+                anchor.offset = off
             }
             prevIdx = idx
             prevOff = off
@@ -181,7 +188,6 @@ fun StreamScreen(
 
     // Clear / save scope picker — one shared dialog, two actions.
     var scopeDialog by remember { mutableStateOf<ScopeAction?>(null) }
-    var scopeGroups by remember { mutableStateOf<List<AppLogGroup>?>(null) }
     // Tour demo opens the picker straight into per-app mode.
     var scopeStartPerApp by remember { mutableStateOf(false) }
     // True while the picker on screen was opened by the tour — dismiss or
@@ -191,12 +197,7 @@ fun StreamScreen(
     var scopeByTour by remember { mutableStateOf(false) }
     LaunchedEffect(ui.remoteEndpoint) {
         scopeDialog = null
-        scopeGroups = null
     }
-    LaunchedEffect(scopeDialog) {
-        scopeGroups = if (scopeDialog == null) null else viewModel.appGroups()
-    }
-
     // Coach-mark hooks: the tour overlay fires these to demo features
     // live — pause for real, open the search bar, pop the scope dialog,
     // nudge the list so the jump FABs appear. Each "off" action only
@@ -401,6 +402,7 @@ fun StreamScreen(
                 onJumpBottom = {
                     haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
                     followTail = true
+                    viewModel.entries.lastIndex.takeIf { it >= 0 }?.let { listState.requestScrollToItem(it) }
                 },
             )
         },
@@ -419,7 +421,7 @@ fun StreamScreen(
                     adbHeld = ui.adbHeld,
                     showActions = !ui.searching && (ui.access?.granted == true || tour.active),
                     paused = ui.paused,
-                    pausedIncoming = ui.pausedIncoming,
+                    pausedIncoming = viewModel.pausedIncoming,
                     recording = recordingActive,
                     onPauseToggle = {
                         haptic.performHapticFeedback(if (ui.paused) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
@@ -461,6 +463,7 @@ fun StreamScreen(
                     onSavePreset = viewModel::savePreset,
                     onApplyPreset = viewModel::applyPreset,
                     onDisableRule = { viewModel.setRuleEnabled(it, false) },
+                    handleBack = !ui.searching && !selecting,
                     onManageFilters = { onNavigate(Routes.FILTERS) },
                 )
             }
@@ -472,10 +475,7 @@ fun StreamScreen(
                 followTail = followTail,
                 touching = touching,
                 selecting = selecting,
-                parkedSeq = parkedSeq,
-                parkedOffset = parkedOffset,
-                onParkedSeq = { parkedSeq = it },
-                onParkedOffset = { parkedOffset = it },
+                anchor = anchor,
                 selAnchor = selAnchor,
                 selEnd = selEnd,
                 onSelectStart = { seq -> selAnchor = seq; selEnd = seq },
@@ -494,7 +494,7 @@ fun StreamScreen(
                     parkAt(index, 0)
                     listState.requestScrollToItem(index)
                 },
-                onExtendedCopy = { extendedCopyText = it },
+                onExtendedCopy = { extendedCopyRows = it },
                 onSaveSelection = { selected ->
                     selAnchor = -1L
                     selEnd = -1L
@@ -539,10 +539,8 @@ fun StreamScreen(
                 },
                 onUserDrag = { dy ->
                     // Finger sliding down moves toward older lines.
-                    // Upward jitter must not wipe the accumulated
-                    // pull, or a real scroll never releases the pin.
-                    if (dy > 0f) pullAccum += dy
-                    if (pullAccum > touchSlop && !selecting) {
+                    pullAccum = (pullAccum + dy).coerceAtLeast(0f)
+                    if (pullAccum > touchSlop && !selectingNow && followTail) {
                         pullAccum = 0f
                         parkAt(
                             listState.firstVisibleItemIndex,
@@ -567,6 +565,9 @@ fun StreamScreen(
 
     // Shared scope picker — clear or save, all or a checked app subset.
     scopeDialog?.let { action ->
+        var data by remember(action, ui.remoteEndpoint) { mutableStateOf<LogScope?>(null) }
+        LaunchedEffect(action, ui.remoteEndpoint) { data = viewModel.loadScope() }
+        val snapshot = data?.snapshot
         LogScopeDialog(
             title = stringResource(
                 if (action == ScopeAction.CLEAR) {
@@ -588,7 +589,7 @@ fun StreamScreen(
             } else {
                 MaterialTheme.colorScheme.primary
             },
-            groups = scopeGroups,
+            groups = data?.groups,
             initialPerApp = scopeStartPerApp,
             // Step 10 hides the overlay card, and this Dialog's own window
             // covers the scrim anyway — the only place tour chrome can
@@ -618,10 +619,10 @@ fun StreamScreen(
                     // Demo mode: closing the picker advances the tour;
                     // it must never actually wipe or save the buffer.
                     tour.fire("nextStep")
-                } else if (action == ScopeAction.CLEAR) {
-                    if (uids == null) viewModel.clear() else viewModel.clearApps(uids)
-                } else {
-                    viewModel.saveToSession(uids) { result ->
+                } else if (snapshot != null && action == ScopeAction.CLEAR) {
+                    viewModel.clear(snapshot, uids)
+                } else if (snapshot != null) {
+                    viewModel.saveToSession(snapshot, uids) { result ->
                         result.onFailure { scope.launch { toast.show(saveFailedMsg) } }
                     }
                 }
@@ -655,7 +656,11 @@ fun StreamScreen(
         LogEntryDetail(
             entry = entry,
             onDismiss = { detailEntry = null },
-            onMakeFilter = { filterDraft = viewModel.draftFilterFromLine(it) },
+            onMakeFilter = { source ->
+                scope.launch {
+                    filterDraft = withContext(Dispatchers.IO) { viewModel.draftFilterFromLine(source) }
+                }
+            },
         )
     }
 
@@ -671,8 +676,8 @@ fun StreamScreen(
         )
     }
 
-    extendedCopyText?.let { text ->
-        ExtendedCopySheet(text, onDismiss = { extendedCopyText = null })
+    extendedCopyRows?.let { rows ->
+        ExtendedCopySheet(rows, onDismiss = { extendedCopyRows = null })
     }
 }
 
@@ -686,15 +691,12 @@ private enum class ScopeAction { CLEAR, SAVE }
 @Composable
 private fun StreamListPane(
     ui: StreamUiState,
-    entries: List<UiLogEntry>,
+    entries: SnapshotStateList<UiLogEntry>,
     listState: LazyListState,
     followTail: Boolean,
     touching: Boolean,
     selecting: Boolean,
-    parkedSeq: Long,
-    parkedOffset: Int,
-    onParkedSeq: (Long) -> Unit,
-    onParkedOffset: (Int) -> Unit,
+    anchor: StreamAnchor,
     selAnchor: Long,
     selEnd: Long,
     onSelectStart: (Long) -> Unit,
@@ -702,7 +704,7 @@ private fun StreamListPane(
     onSelectAll: (Long, Long) -> Unit,
     onClearSelection: () -> Unit,
     onScrubTo: (Int) -> Unit,
-    onExtendedCopy: (String) -> Unit,
+    onExtendedCopy: (List<UiLogEntry>) -> Unit,
     onSaveSelection: (List<io.github.shiaho777.logsleuth.app.core.logcat.LogcatEntry>) -> Unit,
     onCopy: (String) -> Unit,
     onCopyTooLarge: (List<io.github.shiaho777.logsleuth.app.core.logcat.LogcatEntry>) -> Unit,
@@ -729,10 +731,7 @@ private fun StreamListPane(
         touching = touching,
         paused = ui.paused,
         selecting = selecting,
-        parkedSeq = parkedSeq,
-        parkedOffset = parkedOffset,
-        onParkedSeq = onParkedSeq,
-        onParkedOffset = onParkedOffset,
+        anchor = anchor,
     )
     val hasEntries by remember {
         derivedStateOf { entries.isNotEmpty() }
@@ -742,17 +741,8 @@ private fun StreamListPane(
     val selHi = maxOf(selAnchor, selEnd)
     val rowPrefs = LocalLogRowPrefs.current
     val iconCache = LocalAppIconCache.current
-    fun selectedText(selection: List<UiLogEntry>): String =
-        selection.joinToString("\n") { row ->
-            val entry = row.entry
-            val remote = entry.remoteEndpoint != null
-            formatVisible(
-                entry,
-                rowPrefs.visibleColumns(),
-                appLabel = if (remote) entry.remotePackage else iconCache?.labelFor(entry.uid),
-                packageName = if (remote) entry.remotePackage else iconCache?.packageFor(entry.uid),
-            )
-        }
+    val scope = rememberCoroutineScope()
+    fun selectedRows() = selectedRange(entries.toList(), selLo, selHi)
     Column(
         Modifier.fillMaxSize().padding(start = 12.dp, top = 3.dp, end = 12.dp, bottom = 6.dp)
             .instrumentSurface(),
@@ -811,26 +801,27 @@ private fun StreamListPane(
             )
 
         }
+        val selectionCount = if (selecting) selectedRangeCount(entries, selLo, selHi) else 0
+        if (selecting && selectionCount == 0) LaunchedEffect(Unit) { onClearSelection() }
         SelectionBar(
             visible = selecting,
-            count = if (selecting) selectedRangeCount(entries, selLo, selHi) else 0,
+            count = selectionCount,
             onSelectAll = {
                 val first = entries.firstOrNull()?.seq ?: return@SelectionBar
                 val last = entries.lastOrNull()?.seq ?: return@SelectionBar
                 onSelectAll(first, last)
             },
-            onExtendedCopy = {
-                onExtendedCopy(selectedText(entries.filter { it.seq in selLo..selHi }))
-            },
-            onSave = {
-                onSaveSelection(
-                    entries.filter { it.seq in selLo..selHi }.map { it.entry },
-                )
-            },
+            onExtendedCopy = { onExtendedCopy(selectedRows()) },
+            onSave = { onSaveSelection(selectedRows().map { it.entry }) },
             onCopy = {
-                val selected = entries.filter { it.seq in selLo..selHi }
-                val text = selectedText(selected)
-                if (ClipboardGuard.fits(text)) onCopy(text) else onCopyTooLarge(selected.map { it.entry })
+                val rows = selectedRows()
+                val columns = rowPrefs.visibleColumns()
+                scope.launch {
+                    val text = withContext(Dispatchers.Default) {
+                        clipboardText(rows) { it.copyLine(columns, iconCache) }
+                    }
+                    if (text != null) onCopy(text) else onCopyTooLarge(rows.map { it.entry })
+                }
             },
             onClear = onClearSelection,
             modifier = Modifier
@@ -842,6 +833,15 @@ private fun StreamListPane(
     }
 }
 
+private class StreamAnchor(var seq: Long = -1L, var offset: Int = 0) {
+    companion object {
+        val Saver = listSaver<StreamAnchor, Long>(
+            save = { listOf(it.seq, it.offset.toLong()) },
+            restore = { StreamAnchor(it[0], it[1].toInt()) },
+        )
+    }
+}
+
 @Composable
 private fun StreamTailPin(
     entries: List<UiLogEntry>,
@@ -850,31 +850,28 @@ private fun StreamTailPin(
     touching: Boolean,
     paused: Boolean,
     selecting: Boolean,
-    parkedSeq: Long,
-    parkedOffset: Int,
-    onParkedSeq: (Long) -> Unit,
-    onParkedOffset: (Int) -> Unit,
+    anchor: StreamAnchor,
 ) {
-    if (!followTail && !touching && !listState.isScrollInProgress && parkedSeq >= 0L) {
-        val idx = parkedIndex(entries, parkedSeq)
-        if (
-            idx >= 0 &&
-            (listState.firstVisibleItemIndex != idx ||
-                listState.firstVisibleItemScrollOffset != parkedOffset)
-        ) {
-            SideEffect {
-                val kept = entries.getOrNull(idx)?.seq ?: return@SideEffect
-                if (kept != parkedSeq) {
-                    onParkedSeq(kept)
-                    onParkedOffset(0)
-                }
-                listState.requestScrollToItem(idx, parkedOffset)
+    if (touching || listState.isScrollInProgress || entries.isEmpty()) return
+    if (followTail) {
+        if (!paused && !selecting) {
+            val last = entries.lastIndex
+            val height by remember(listState) { derivedStateOf { listState.layoutInfo.viewportSize.height } }
+            LaunchedEffect(entries[last].seq, last, height) {
+                if (last >= 0 && !listState.isScrollInProgress) listState.requestScrollToItem(last)
             }
         }
-    }
-    if (followTail && !touching && !paused && !selecting && entries.isNotEmpty()) {
+    } else if (anchor.seq >= 0L) {
+        val index = parkedIndex(entries, anchor.seq)
+        if (index < 0) return
+        val retained = entries[index].seq
+        val offset = if (retained == anchor.seq) anchor.offset else 0
         SideEffect {
-            listState.requestScrollToItem(entries.lastIndex)
+            anchor.seq = retained
+            anchor.offset = offset
+            if (listState.firstVisibleItemIndex != index || listState.firstVisibleItemScrollOffset != offset) {
+                listState.requestScrollToItem(index, offset)
+            }
         }
     }
 }
@@ -895,6 +892,8 @@ private fun LogList(
     onUserDrag: (Float) -> Unit = {},
 ) {
     val currentEntries by rememberUpdatedState(entries)
+    val userDrag by rememberUpdatedState(onUserDrag)
+    val userTouch by rememberUpdatedState(onUserTouch)
     // Read through State: pointerInput keeps the first lambda instance, so
     // selection state must be dereferenced fresh, not captured by value.
     val selectingState by rememberUpdatedState(selAnchor >= 0L)
@@ -913,17 +912,16 @@ private fun LogList(
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
-                    onUserTouch(true)
-                    while (currentEvent.changes.any { it.pressed }) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        // Report the raw finger delta. Head eviction moves
-                        // the list under a held finger and is not a pull.
-                        val dy = event.changes
-                            .sumOf { (it.position.y - it.previousPosition.y).toDouble() }
-                            .toFloat()
-                        if (dy != 0f) onUserDrag(dy)
+                    userTouch(true)
+                    try {
+                        while (currentEvent.changes.any { it.pressed }) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val dy = event.changes.sumOf { (it.position.y - it.previousPosition.y).toDouble() }.toFloat()
+                            if (dy != 0f) userDrag(dy)
+                        }
+                    } finally {
+                        userTouch(false)
                     }
-                    onUserTouch(false)
                 }
             }
             .logDragSelect(
@@ -967,10 +965,35 @@ private fun LogList(
 }
 
 internal fun selectedRangeCount(entries: List<UiLogEntry>, first: Long, last: Long): Int {
-    if (first < 0 || last < 0) return 0
+    return selectedRange(entries, first, last).size
+}
+
+private fun selectedRange(entries: List<UiLogEntry>, first: Long, last: Long): List<UiLogEntry> {
+    if (first < 0 || last < 0) return emptyList()
     val lower = entries.binarySearchBy(minOf(first, last)) { it.seq }
     val upper = entries.binarySearchBy(maxOf(first, last)) { it.seq }
     val start = if (lower >= 0) lower else -lower - 1
     val end = if (upper >= 0) upper + 1 else -upper - 1
-    return end - start
+    return entries.subList(start, end)
+}
+
+internal fun UiLogEntry.copyLine(columns: VisibleColumns, cache: AppIconCache?): String {
+    val local = if (columns.showPackage && entry.remoteEndpoint == null) cache else null
+    return formatVisible(
+        entry,
+        columns,
+        appLabel = entry.remotePackage ?: local?.labelFor(entry.uid),
+        packageName = entry.remotePackage ?: local?.packageFor(entry.uid),
+    )
+}
+
+internal fun clipboardText(rows: List<UiLogEntry>, format: (UiLogEntry) -> String): String? {
+    val text = StringBuilder()
+    for (row in rows) {
+        if (text.isNotEmpty()) text.append('\n')
+        val line = format(row)
+        if (line.length > ClipboardGuard.MAX_CLIPBOARD_CHARS - text.length) return null
+        text.append(line)
+    }
+    return text.toString()
 }

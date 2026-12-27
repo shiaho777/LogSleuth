@@ -51,7 +51,6 @@ data class ReportUiState(
     val isFinishing: Boolean = false,
     val failed: Boolean = false,
     val exporting: Boolean = false,
-    val recordedLines: Long = 0,
     val crashCaught: String? = null,
     val finishedSession: SessionEntity? = null,
 )
@@ -68,6 +67,8 @@ class ReportViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _ui = MutableStateFlow(ReportUiState())
+    private val _recordedLines = MutableStateFlow(0L)
+    val recordedLines = _recordedLines.asStateFlow()
     val ui: StateFlow<ReportUiState> = _ui.asStateFlow()
 
     private val appRefresh = MutableStateFlow(0)
@@ -249,6 +250,7 @@ class ReportViewModel @Inject constructor(
 
     private fun publishRecording(recording: RecordingState) {
         val owns = ownedSessionId(recording) != null
+        _recordedLines.value = if (owns) recording.lineCount else 0L
         _ui.update {
             val starting = it.isStarting && !owns
             it.copy(
@@ -256,7 +258,6 @@ class ReportViewModel @Inject constructor(
                 isStarting = starting,
                 isRecording = owns,
                 isFinishing = requestId != null && !starting && (!owns || stopRequested),
-                recordedLines = if (owns) recording.lineCount else 0,
             )
         }
     }

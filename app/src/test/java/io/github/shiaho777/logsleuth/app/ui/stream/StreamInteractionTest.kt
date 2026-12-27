@@ -52,4 +52,18 @@ class StreamInteractionTest {
         assertEquals(500_001, selectedRangeCount(entries, 500_000, 1_500_000))
         assertTrue("$reads list reads", reads <= 42)
     }
+
+    @Test
+    fun `copy includes separators in the limit and stops formatting as soon as it overflows`() {
+        val max = io.github.shiaho777.logsleuth.app.core.text.ClipboardGuard.MAX_CLIPBOARD_CHARS
+        val line = "x".repeat(max - 2)
+        val rows = List(100) { entry(it.toLong()) }
+        assertEquals("$line\ny", clipboardText(rows.take(2)) { if (it.seq == 0L) line else "y" })
+        var calls = 0
+        assertEquals(null, clipboardText(rows) {
+            calls++
+            if (it.seq == 0L) line else "yz"
+        })
+        assertEquals(2, calls)
+    }
 }

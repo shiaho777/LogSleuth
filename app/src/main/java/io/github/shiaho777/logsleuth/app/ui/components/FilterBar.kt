@@ -1,5 +1,6 @@
 package io.github.shiaho777.logsleuth.app.ui.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -83,6 +84,8 @@ import ui.feice.mochi.list.MochiListDefaults
 import ui.feice.mochi.list.MochiListRow
 import ui.feice.mochi.shape.MochiRoundedRectangle
 
+private val processFields = setOf(R.string.filter_pid, R.string.filter_tid, R.string.filter_uid)
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FilterBar(
@@ -95,6 +98,7 @@ fun FilterBar(
     onApplyPreset: (LogFilter) -> Unit,
     onDisableRule: ((LogFilter) -> Unit)? = null,
     onManageFilters: (() -> Unit)? = null,
+    handleBack: Boolean = true,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var showSaveDialog by rememberSaveable { mutableStateOf(false) }
@@ -109,6 +113,14 @@ fun FilterBar(
 
     // Tour hooks: let the guided tour expand the detail row itself.
     val tour = LocalTourController.current
+    fun collapse() {
+        expanded = false
+        focus.clearFocus()
+        keyboard?.hide()
+    }
+    BackHandler(enabled = handleBack && expanded && !showSaveDialog && !showAppPicker && !tour.active) {
+        collapse()
+    }
     DisposableEffect(Unit) {
         var expandedByTour = false
         tour.actions["filterExpand"] = {
@@ -137,14 +149,14 @@ fun FilterBar(
         listOf(filter.query, filter.tagQuery, filter.excludeQuery).map { filter.useRegex && CompiledFilter.isInvalidRegex(it) }
     }
     val activeRules = remember(presets) { presets.filter { it.enabled && it.hasConstraint } }
-    val fields = if (expanded) emptyList() else listOf(
+    val fields = listOf(
         FilterSummaryField(R.string.filter_include_short, filter.query) { editFilter(filter.copy(query = "")) },
         FilterSummaryField(R.string.filter_tag, filter.tagQuery) { editFilter(filter.copy(tagQuery = "")) },
         FilterSummaryField(R.string.filter_exclude, filter.excludeQuery) { editFilter(filter.copy(excludeQuery = "")) },
         FilterSummaryField(R.string.filter_pid, filter.pid) { editFilter(filter.copy(pid = "")) },
         FilterSummaryField(R.string.filter_tid, filter.tid) { editFilter(filter.copy(tid = "")) },
         FilterSummaryField(R.string.filter_uid, filter.uid) { editFilter(filter.copy(uid = "")) },
-    ).filter { it.value.isNotBlank() }
+    ).filter { it.value.isNotBlank() && (!expanded || it.label in processFields) }
     BoxWithConstraints(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
@@ -234,10 +246,7 @@ fun FilterBar(
                     MochiIconButton(
                         onClick = {
                             haptic.performHapticFeedback(if (!expanded) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
-                            expanded = !expanded
-                            if (expanded) return@MochiIconButton
-                            focus.clearFocus()
-                            keyboard?.hide()
+                            if (expanded) collapse() else expanded = true
                         },
                         style = MochiButtonStyle.Text,
                         size = 48.dp,
@@ -357,7 +366,9 @@ fun FilterBar(
                                         null
                                     },
                                 )
-                                RuleToggle(R.string.filter_tag_exact, filter.tagExact) { editFilter(filter.copy(tagExact = it)) }
+                                if (!filter.useRegex) {
+                                    RuleToggle(R.string.filter_tag_exact, filter.tagExact) { editFilter(filter.copy(tagExact = it)) }
+                                }
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 FilterTextField(

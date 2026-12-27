@@ -20,6 +20,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +50,9 @@ import io.github.shiaho777.logsleuth.app.ui.theme.LevelPalette
 import io.github.shiaho777.logsleuth.app.ui.theme.LocalLevelColors
 import java.text.NumberFormat
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -108,7 +112,7 @@ private const val LABEL_LINGER_MS = 1_100L
  */
 @Composable
 internal fun LogScrollRail(
-    entries: List<UiLogEntry>,
+    entries: SnapshotStateList<UiLogEntry>,
     listState: LazyListState,
     onScrubTo: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -186,7 +190,6 @@ internal fun LogScrollRail(
         targetValue = if (scrubbing) ScrubGrow else 0.dp,
         label = "railThumbGrow",
     )
-    val numbers = remember { NumberFormat.getIntegerInstance() }
     val trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f)
     val thumbColor = if (scrubbing) {
         MaterialTheme.colorScheme.primary
@@ -223,50 +226,50 @@ internal fun LogScrollRail(
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         scrubbing = true
                         showPill()
-                        fun liveThumb(): Float = ScrollRailMath.thumbHeight(
-                            size.height.toFloat(),
-                            listState.layoutInfo.visibleItemsInfo.size,
-                            entries.size,
-                            minThumbPx,
-                        )
-                        scrubProgress = ScrollRailMath.progressForDrag(
-                            yPx = down.position.y,
-                            railPx = size.height.toFloat(),
-                            thumbPx = liveThumb(),
-                        )
-                        // Only report when the row changes: a pixel of finger
-                        // travel rarely maps to a new row, and each report
-                        // parks the viewport.
-                        var lastIndex = ScrollRailMath.indexForProgress(
-                            scrubProgress,
-                            entries.size,
-                        )
-                        onScrubTo(lastIndex)
-                        var lastY = down.position.y
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            if (!change.pressed) break
-                            if (change.position.y != lastY) {
-                                lastY = change.position.y
-                                scrubProgress = ScrollRailMath.progressForDrag(
-                                    yPx = lastY,
-                                    railPx = size.height.toFloat(),
-                                    thumbPx = liveThumb(),
-                                )
-                                val next = ScrollRailMath.indexForProgress(
-                                    scrubProgress,
-                                    entries.size,
-                                )
-                                if (next != lastIndex) {
-                                    lastIndex = next
-                                    onScrubTo(next)
+                        try {
+                            fun liveThumb(): Float = ScrollRailMath.thumbHeight(
+                                size.height.toFloat(),
+                                listState.layoutInfo.visibleItemsInfo.size,
+                                entries.size,
+                                minThumbPx,
+                            )
+                            scrubProgress = ScrollRailMath.progressForDrag(
+                                yPx = down.position.y,
+                                railPx = size.height.toFloat(),
+                                thumbPx = liveThumb(),
+                            )
+                            var lastIndex = ScrollRailMath.indexForProgress(
+                                scrubProgress,
+                                entries.size,
+                            )
+                            onScrubTo(lastIndex)
+                            var lastY = down.position.y
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) break
+                                if (change.position.y != lastY) {
+                                    lastY = change.position.y
+                                    scrubProgress = ScrollRailMath.progressForDrag(
+                                        yPx = lastY,
+                                        railPx = size.height.toFloat(),
+                                        thumbPx = liveThumb(),
+                                    )
+                                    val next = ScrollRailMath.indexForProgress(
+                                        scrubProgress,
+                                        entries.size,
+                                    )
+                                    if (next != lastIndex) {
+                                        lastIndex = next
+                                        onScrubTo(next)
+                                    }
                                 }
+                                change.consume()
                             }
-                            change.consume()
+                        } finally {
+                            scrubbing = false
+                            hidePillSoon()
                         }
-                        scrubbing = false
-                        hidePillSoon()
                     }
                 }
                 .drawWithCache {
@@ -369,27 +372,19 @@ private fun PositionPill(
  * shift), at most every [BUCKET_REFRESH_MS].
  */
 @Composable
-private fun rememberLevelBuckets(entries: List<UiLogEntry>, buckets: Int, listState: LazyListState): IntArray {
+private fun rememberLevelBuckets(entries: SnapshotStateList<UiLogEntry>, buckets: Int, listState: LazyListState): IntArray {
     var levels by remember { mutableStateOf(IntArray(0)) }
-    LaunchedEffect(buckets) {
-        if (buckets <= 0) return@LaunchedEffect
-        var lastSize = -1
-        var lastHead = Long.MIN_VALUE
+    val requestedBuckets by rememberUpdatedState(buckets)
+    LaunchedEffect(entries, listState) {
+        var previous: List<UiLogEntry>? = null
         while (isActive) {
-            // Skip the full-buffer pass while the finger is on the list; the
-            // fingerprint can catch up once scrolling settles.
-            if (!listState.isScrollInProgress) {
-                val size = entries.size
-                val head = entries.firstOrNull()?.seq ?: -1L
-                if (size != lastSize || head != lastHead) {
-                    lastSize = size
-                    lastHead = head
-                    // Read on the composition thread: `entries` is a SnapshotStateList
-                    // mutated by the list pipeline on the main thread, and a
-                    // background pass could resolve its size and an index against
-                    // different snapshots. One pass over a 20k buffer is
-                    // sub-millisecond and this runs at most every BUCKET_REFRESH_MS.
-                    levels = ScrollRailMath.bucketLevels(entries, buckets)
+            val count = requestedBuckets
+            if (count > 0 && !listState.isScrollInProgress) {
+                val rows = entries.toList()
+                if (rows !== previous || levels.size != count) {
+                    val next = withContext(Dispatchers.Default) { ScrollRailMath.bucketLevels(rows, count) }
+                    if (!levels.contentEquals(next)) levels = next
+                    previous = rows
                 }
             }
             delay(BUCKET_REFRESH_MS)

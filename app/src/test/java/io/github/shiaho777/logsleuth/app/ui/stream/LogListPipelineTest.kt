@@ -197,7 +197,7 @@ class LogListPipelineTest {
         harness.pipeline.pause()
         harness.pipeline.append(listOf(line(2))) { rules() }
 
-        harness.pipeline.clear()
+        harness.pipeline.clear(Long.MAX_VALUE, null) { rules() }
 
         assertEquals(emptyList<Long>(), harness.stamps())
         assertEquals(0, harness.pausedIncoming)
@@ -219,11 +219,11 @@ class LogListPipelineTest {
         harness.pipeline.append(listOf(line(4, uid = 1000), line(5, uid = 2000))) { rules() }
         assertEquals(2, harness.pausedIncoming)
 
-        harness.pipeline.removeUids(setOf(2000)) { rules() }
+        harness.pipeline.clear(Long.MAX_VALUE, setOf(2000)) { rules() }
 
         assertEquals(listOf(1L), harness.stamps())
         assertEquals(1, harness.pausedIncoming)
-        assertEquals(listOf(1L, 4L), harness.pipeline.entriesForSave(null).map { it.timestampMillis })
+        assertEquals(listOf(1L, 4L), harness.pipeline.snapshotForScope().entriesForSave(null).map { it.timestampMillis })
     }
 
     @Test
@@ -272,11 +272,11 @@ class LogListPipelineTest {
 
         assertEquals(
             listOf(1L, 2L, 3L, 4L),
-            harness.pipeline.entriesForSave(null).map { it.timestampMillis },
+            harness.pipeline.snapshotForScope().entriesForSave(null).map { it.timestampMillis },
         )
         assertEquals(
             listOf(1L, 3L),
-            harness.pipeline.entriesForSave(setOf(1000)).map { it.timestampMillis },
+            harness.pipeline.snapshotForScope().entriesForSave(setOf(1000)).map { it.timestampMillis },
         )
     }
 
@@ -328,5 +328,78 @@ class LogListPipelineTest {
 
         assertFalse(harness.filteredOut)
         assertEquals(emptyList<Long>(), harness.stamps())
+    }
+
+    @Test
+    fun `paused banner accounts for evictions including oversized batches and later refilters`() = runTest {
+        val harness = Harness(cap = 4)
+        val pipeline = harness.pipeline
+        pipeline.pause()
+        val even = LogFilter(query = "even")
+        val odd = LogFilter(query = "odd")
+        fun row(i: Long) = line(i, message = if (i % 2 == 0L) "even" else "odd")
+        pipeline.append((1L..9L).map(::row)) { rules(even) }
+        assertEquals(2, harness.pausedIncoming)
+        pipeline.append(listOf(row(11))) { rules(even) }
+        assertEquals(1, harness.pausedIncoming)
+        pipeline.refilter { rules(odd) }
+        assertEquals(3, harness.pausedIncoming)
+        pipeline.setCap(2)
+        pipeline.append(listOf(row(12))) { rules(odd) }
+        assertEquals(1, harness.pausedIncoming)
+        pipeline.markRunning()
+        pipeline.flushPending { rules(odd) }
+        assertEquals(listOf(11L), harness.stamps())
+    }
+
+    @Test
+    fun `a second pause excludes earlier pending rows as they fall off the buffer`() = runTest {
+        val harness = Harness(cap = 2)
+        harness.pipeline.pause()
+        harness.pipeline.append(listOf(line(1), line(2))) { rules() }
+        harness.pipeline.markRunning()
+        harness.pipeline.pause()
+        harness.pipeline.append(listOf(line(3))) { rules() }
+        assertEquals(1, harness.pausedIncoming)
+        harness.pipeline.append(listOf(line(4))) { rules() }
+        assertEquals(2, harness.pausedIncoming)
+    }
+
+    @Test
+    fun `recount after rapid resume only includes rows in the new pause`() = runTest {
+        val harness = Harness()
+        val pipeline = harness.pipeline
+        pipeline.pause()
+        pipeline.append(listOf(line(1), line(2))) { rules() }
+        pipeline.markRunning()
+        pipeline.pause()
+        pipeline.append(listOf(line(3, uid = 2000), line(4))) { rules() }
+        pipeline.refilter { rules() }
+        assertEquals(2, harness.pausedIncoming)
+        pipeline.clear(Long.MAX_VALUE, setOf(2000)) { rules() }
+        assertEquals(1, harness.pausedIncoming)
+        pipeline.markRunning()
+        pipeline.flushPending { rules() }
+        assertEquals(listOf(1L, 2L, 4L), harness.stamps())
+    }
+
+    @Test
+    fun `save and clear use the same rows as the picker even while the buffer rotates`() = runTest {
+        val harness = Harness(cap = 3)
+        val pipeline = harness.pipeline
+        pipeline.append(listOf(line(1), line(2, uid = null))) { rules() }
+        pipeline.pause()
+        pipeline.append(listOf(line(3))) { rules() }
+        val snapshot = pipeline.snapshotForScope()
+        pipeline.append(listOf(line(4), line(5), line(6))) { rules() }
+        assertEquals(listOf(1L, 3L), snapshot.entriesForSave(setOf(1000)).map { it.seq })
+        assertEquals(listOf(1L, 2L, 3L), snapshot.entriesForSave(null).map { it.seq })
+        pipeline.clear(snapshot.through, setOf(1000)) { rules() }
+        assertEquals(listOf(2L), harness.stamps())
+        assertEquals(3, harness.pausedIncoming)
+        pipeline.clear(snapshot.through, null) { rules() }
+        pipeline.markRunning()
+        pipeline.flushPending { rules() }
+        assertEquals(listOf(4L, 5L, 6L), harness.stamps())
     }
 }

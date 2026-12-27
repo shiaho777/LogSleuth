@@ -183,8 +183,10 @@ fun FilterEditorDialog(
                     { draft = draft.copy(excludeQuery = it) },
                     invalid = excludeRegexBad,
                 )
-                RuleToggle(R.string.filter_tag_exact, draft.tagExact) {
-                    draft = draft.copy(tagExact = it)
+                if (!draft.useRegex) {
+                    RuleToggle(R.string.filter_tag_exact, draft.tagExact) {
+                        draft = draft.copy(tagExact = it)
+                    }
                 }
                 RuleToggle(R.string.filter_regex, draft.useRegex) {
                     val invalid = it && listOf(draft.query, draft.tagQuery, draft.excludeQuery).any { pattern -> CompiledFilter.isInvalidRegex(pattern) }

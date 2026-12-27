@@ -10,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.shiaho777.logsleuth.app.R
 import io.github.shiaho777.logsleuth.app.core.apps.AppChoice
+import io.github.shiaho777.logsleuth.app.core.apps.AppLogGroup
 import io.github.shiaho777.logsleuth.app.core.apps.InstalledApps
 import io.github.shiaho777.logsleuth.app.core.apps.groupEntriesByApp
 import io.github.shiaho777.logsleuth.app.core.filter.FilterStack
@@ -52,6 +53,8 @@ import kotlinx.coroutines.sync.withLock
 /** A log line with a stable identity for LazyColumn keys. */
 data class UiLogEntry(val seq: Long, val entry: LogcatEntry)
 
+internal class LogScope(val snapshot: LogScopeSnapshot, val groups: List<AppLogGroup>)
+
 /** Debounce for re-indexing search hits while the stream appends. */
 private const val HITS_REFRESH_MS = 250L
 
@@ -68,7 +71,6 @@ data class StreamUiState(
     val filter: LogFilter = LogFilter.DEFAULT,
     val regexInvalid: Boolean = false,
     val paused: Boolean = false,
-    val pausedIncoming: Int = 0,
     val apps: List<AppChoice> = emptyList(),
     val presets: List<LogFilter> = emptyList(),
     val searching: Boolean = false,
@@ -125,10 +127,14 @@ class StreamViewModel @Inject constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), recordingManager.state.value.isRecording)
 
+    private val _pausedIncoming = MutableStateFlow(0)
+    val pausedIncoming = _pausedIncoming.asStateFlow()
+    private var cachedRules: FilterRules? = null
+
     /** Owns the three lists; its edits are mirrored onto [entries] on the main thread. */
     private val pipeline = LogListPipeline(
         emit = { edits.trySend(it) },
-        onPausedIncoming = { n -> _ui.update { it.copy(pausedIncoming = n) } },
+        onPausedIncoming = { _pausedIncoming.value = it },
         onRegexInvalid = { invalid -> _ui.update { it.copy(regexInvalid = invalid) } },
     )
 
@@ -282,8 +288,12 @@ class StreamViewModel @Inject constructor(
      * that were current when it was scheduled.
      */
     private fun currentRules(): FilterRules {
-        val filter = _ui.value.filter
-        return FilterRules(filter, enabledStack, resolveUid(filter.packageName))
+        val state = _ui.value
+        val filter = state.filter
+        val stack = enabledStack
+        val uid = if (state.remoteEndpoint == null) resolveUid(filter.packageName) else null
+        return cachedRules?.takeIf { it.matchesRules(filter, stack, uid) }
+            ?: FilterRules(filter, stack, uid).also { cachedRules = it }
     }
 
     // ---------------- user actions ----------------
@@ -301,7 +311,7 @@ class StreamViewModel @Inject constructor(
     fun setPaused(paused: Boolean) {
         // Flip the flag synchronously; the pipeline reads it under its lock,
         // so a batch drained right after the tap cannot slip past the pause.
-        _ui.update { it.copy(paused = paused, pausedIncoming = 0) }
+        _ui.update { it.copy(paused = paused) }
         if (paused) {
             pipeline.pause()
         } else {
@@ -312,12 +322,12 @@ class StreamViewModel @Inject constructor(
         }
     }
 
-    fun clear() {
-        viewModelScope.launch {
+    internal fun clear(snapshot: LogScopeSnapshot, uids: Set<Int?>?) {
+        viewModelScope.launch(Dispatchers.Default) {
             stagedMutex.withLock {
-                engine.clearBuffer(_ui.value.remoteEndpoint)
-                staged.clear()
-                pipeline.clear()
+                if (_ui.value.remoteEndpoint != snapshot.endpoint) return@withLock
+                engine.clearBuffer(snapshot.endpoint, uids, snapshot.through)
+                pipeline.clear(snapshot.through, uids, ::currentRules)
             }
         }
     }
@@ -327,9 +337,10 @@ class StreamViewModel @Inject constructor(
      * computed on demand (dialog open), not per publish, since a full
      * 20k-entry scan per batch would be pure waste.
      */
-    suspend fun appGroups(): List<io.github.shiaho777.logsleuth.app.core.apps.AppLogGroup> =
+    internal suspend fun loadScope(): LogScope =
         withContext(Dispatchers.Default) {
-            val entries = pipeline.allEntries()
+            val snapshot = pipeline.snapshotForScope()
+            val entries = snapshot.entries
             val isRemote = entries.firstOrNull()?.remoteEndpoint != null
             val remotePackages = if (isRemote) {
                 entries.mapNotNull { entry ->
@@ -338,7 +349,7 @@ class StreamViewModel @Inject constructor(
             } else emptyMap()
             val launchable = if (isRemote) emptySet() else installedApps.load().mapTo(HashSet()) { it.packageName }
             val pm = context.packageManager
-            groupEntriesByApp(
+            val groups = groupEntriesByApp(
                 entries = entries,
                 unattributedLabel = context.getString(R.string.scope_unattributed),
             ) { uid ->
@@ -356,23 +367,12 @@ class StreamViewModel @Inject constructor(
                 } ?: "UID $uid"
                 pkg to label
             }
+            LogScope(snapshot, groups)
         }
 
-    /** Removes entries belonging to [uids] (null uid = unattributed group). */
-    fun clearApps(uids: Set<Int?>) {
-        viewModelScope.launch(Dispatchers.Default) {
-            stagedMutex.withLock { staged.removeAll { it.uid in uids } }
-            pipeline.removeUids(uids, ::currentRules)
-        }
-    }
-
-    /**
-     * Writes the current buffer (or only the [uids] subset; null = all) to a
-     * finished session, then surfaces the share sheet as with a recording.
-     */
-    fun saveToSession(uids: Set<Int?>? = null, onResult: (Result<Unit>) -> Unit) {
+    internal fun saveToSession(snapshot: LogScopeSnapshot, uids: Set<Int?>?, onResult: (Result<Unit>) -> Unit) {
         viewModelScope.launch {
-            val entries = withContext(Dispatchers.Default) { pipeline.entriesForSave(uids) }
+            val entries = withContext(Dispatchers.Default) { snapshot.entriesForSave(uids) }
             onResult(publishSnapshot(entries))
         }
     }
@@ -481,8 +481,9 @@ class StreamViewModel @Inject constructor(
     )
 
     fun savePreset(name: String) {
+        val preset = _ui.value.filter.asPreset(name)
         viewModelScope.launch {
-            filterDao.insert(_ui.value.filter.copy(name = name, id = 0).toEntity())
+            filterDao.insert(preset.toEntity())
         }
     }
 

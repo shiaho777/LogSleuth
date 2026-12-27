@@ -62,6 +62,8 @@ data class LogFilter(
      */
     val uid: String = "",
 ) {
+    fun asPreset(name: String) = copy(id = 0, name = name.trim(), enabled = false, including = true)
+
     val isDefault: Boolean
         get() = this == DEFAULT
 

@@ -12,10 +12,10 @@ import io.github.shiaho777.logsleuth.app.data.db.SessionEntity
 import io.github.shiaho777.logsleuth.app.service.RecordingManager
 import io.github.shiaho777.logsleuth.app.service.RecordingState
 import java.io.File
+import io.github.shiaho777.logsleuth.app.ui.components.PendingDelete
+import io.github.shiaho777.logsleuth.app.ui.components.UndoableDelete
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -58,43 +58,23 @@ class SessionsViewModel @Inject constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Session hidden pending the undo window; deleted for real on expiry. */
-    private val _pendingDelete = MutableStateFlow<SessionEntity?>(null)
-    val pendingDelete: StateFlow<SessionEntity?> = _pendingDelete.asStateFlow()
+    private val deletion = UndoableDelete { ids ->
+        if (!sessionDeleter.delete(ids.single())) _deleteFailed.update { it + 1 }
+    }
+    internal val pendingDelete = deletion.pending
+    internal val hiddenIds = deletion.hiddenIds
 
     /** Bumped when a delete could not remove the log file; the row was kept. */
     private val _deleteFailed = MutableStateFlow(0)
     val deleteFailed: StateFlow<Int> = _deleteFailed.asStateFlow()
 
-    private var deleteJob: Job? = null
-
     fun requestDelete(session: SessionEntity) {
-        // Deleting under a live writer loses the rest of the recording and
-        // leaves finish() updating a dead row.
-        val rec = recording.value
+        val rec = recordingManager.state.value
         if (rec.isRecording && rec.sessionId == session.id) return
-        // A new request commits the previous pending delete — otherwise the
-        // first item would silently reappear when the pending slot is replaced.
-        _pendingDelete.value?.let { delete(it) }
-        _pendingDelete.value = session
-        deleteJob?.cancel()
-        deleteJob = viewModelScope.launch {
-            delay(4_000)
-            _pendingDelete.value = null
-            delete(session)
-        }
+        deletion.request(listOf(session.id))
     }
 
-    fun undoDelete() {
-        deleteJob?.cancel()
-        _pendingDelete.value = null
-    }
-
-    private fun delete(session: SessionEntity) {
-        viewModelScope.launch {
-            if (!sessionDeleter.delete(session.id)) _deleteFailed.update { it + 1 }
-        }
-    }
+    internal fun undoDelete(request: PendingDelete) = deletion.undo(request)
 
     fun rename(session: SessionEntity, name: String) {
         val trimmed = name.trim()

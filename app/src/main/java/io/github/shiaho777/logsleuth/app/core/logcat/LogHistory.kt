@@ -35,7 +35,9 @@ internal class LogHistory {
         entries.filter { it.remoteEndpoint == remoteEndpoint && it.seq > after && it.seq <= through }
 
     @Synchronized
-    fun clear(remoteEndpoint: String?) {
-        entries.removeAll { it.remoteEndpoint == remoteEndpoint }
+    fun clear(remoteEndpoint: String?, uids: Set<Int?>? = null, through: Long = Long.MAX_VALUE) {
+        entries.removeAll {
+            it.remoteEndpoint == remoteEndpoint && it.seq <= through && (uids == null || it.uid in uids)
+        }
     }
 }

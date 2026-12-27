@@ -36,6 +36,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -131,9 +132,9 @@ class SessionDetailViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            filterDao.observeAll().collect { list ->
+            filterDao.observeAll().collectLatest { list ->
                 val models = list.map { it.toLogFilter() }
-                enabledStack = FilterStack.compile(models, ::resolveUid)
+                enabledStack = withContext(Dispatchers.Default) { FilterStack.compile(models, ::resolveUid) }
                 _ui.update { it.copy(presets = models) }
                 requestFilter()
             }
@@ -172,8 +173,9 @@ class SessionDetailViewModel @Inject constructor(
     }
 
     fun savePreset(name: String) {
+        val preset = _ui.value.filter.asPreset(name)
         viewModelScope.launch {
-            filterDao.insert(_ui.value.filter.copy(name = name, id = 0).toEntity())
+            filterDao.insert(preset.toEntity())
         }
     }
 
@@ -190,7 +192,9 @@ class SessionDetailViewModel @Inject constructor(
             val stack = enabledStack
             val source = all
             val (compiled, filtered) = withContext(Dispatchers.Default) {
-                val compiled = CompiledFilter(filter, resolveUid(filter.packageName))
+                val uid = if (_ui.value.remoteEndpoint == null) resolveUid(filter.packageName) else null
+                val compiled = CompiledFilter(filter, uid)
+                if (stack === FilterStack.PASS && !filter.hasConstraint) return@withContext compiled to source
                 compiled to source.filter {
                     ensureActive()
                     compiled.matches(it.entry) && stack.matches(it.entry)

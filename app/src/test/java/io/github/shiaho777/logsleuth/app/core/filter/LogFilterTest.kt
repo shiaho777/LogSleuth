@@ -262,4 +262,11 @@ class LogFilterTest {
         assertFalse(compiled.matches(matching.copy(tag = "Other")))
         assertFalse(compiled.matches(matching.copy(tid = 8)))
     }
+
+    @Test
+    fun `saving a quick filter never activates a second global rule`() {
+        val rule = LogFilter(id = 14L, name = "old", enabled = true, including = false, tagQuery = "HTTP", pid = "25")
+        val preset = rule.asPreset("  Requests  ")
+        assertEquals(LogFilter(name = "Requests", tagQuery = "HTTP", pid = "25"), preset)
+    }
 }

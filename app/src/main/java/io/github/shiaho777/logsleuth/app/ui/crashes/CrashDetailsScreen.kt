@@ -51,7 +51,6 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -357,24 +356,19 @@ private fun highlighted(
     text: String,
     ranges: List<IntRange>,
     current: IntRange?,
-) = buildAnnotatedString {
-    if (ranges.isEmpty()) {
-        append(text)
-        return@buildAnnotatedString
-    }
-    val dim = SpanStyle(background = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f))
-    val focus = SpanStyle(background = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
-    var cursor = 0
-    for (range in ranges.sortedBy { it.first }) {
-        if (range.first > cursor) append(text.substring(cursor, range.first))
-        val end = (range.last + 1).coerceAtMost(text.length)
-        if (range.first < end) {
-            val style = if (current != null && range.first == current.first) focus else dim
-            withStyle(style) { append(text.substring(range.first, end)) }
+): androidx.compose.ui.text.AnnotatedString {
+    val dim = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
+    val focus = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+    return remember(text, ranges, current, dim, focus) {
+        val normalStyle = SpanStyle(background = dim)
+        val currentStyle = SpanStyle(background = focus)
+        buildAnnotatedString {
+            append(text)
+            for (range in ranges) {
+                addStyle(if (range == current) currentStyle else normalStyle, range.first, range.last + 1)
+            }
         }
-        cursor = end
     }
-    if (cursor < text.length) append(text.substring(cursor))
 }
 
 @Composable

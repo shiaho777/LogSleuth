@@ -43,7 +43,6 @@ internal fun Modifier.logDragSelect(
     val edgeZonePx = 72.dp.toPx()
     val tickMs = 25L
 
-    var pointerDown = false
     var lastY = Float.NaN
 
     /** Visible item index under viewport-Y, clamped to the nearest row. */
@@ -58,23 +57,23 @@ internal fun Modifier.logDragSelect(
 
     fun extendTo(y: Float) {
         val vh = listState.layoutInfo.viewportSize.height.toFloat()
-        indexAtY(y.coerceIn(0f, vh - 1f))?.let(seqAt)?.let(onSelectExtend)
+        if (vh >= 1f) indexAtY(y.coerceIn(0f, vh - 1f))?.let(seqAt)?.let(onSelectExtend)
     }
 
     coroutineScope {
-        // Edge auto-scroll ticker: while the finger dwells in an edge zone
-        // no move events arrive, so scrolling+extending runs on a timer in
-        // a normal coroutine — not the restricted gesture scope.
-        launch {
+        val gestureScope = this
+        fun startTicker() = gestureScope.launch {
             while (isActive) {
                 delay(tickMs)
-                if (!pointerDown || lastY.isNaN() || !isSelecting()) continue
+                if (lastY.isNaN() || !isSelecting()) continue
                 val vh = listState.layoutInfo.viewportSize.height.toFloat()
-                val overTop = edgeZonePx - lastY
-                val overBottom = lastY - (vh - edgeZonePx)
+                if (vh < 1f) continue
+                val zone = minOf(edgeZonePx, vh / 3f)
+                val overTop = zone - lastY
+                val overBottom = lastY - (vh - zone)
                 val edgeFactor = when {
-                    overTop > 0 -> -(overTop / edgeZonePx).coerceIn(0.2f, 1f)
-                    overBottom > 0 -> (overBottom / edgeZonePx).coerceIn(0.2f, 1f)
+                    overTop > 0 -> -(overTop / zone).coerceIn(0.2f, 1f)
+                    overBottom > 0 -> (overBottom / zone).coerceIn(0.2f, 1f)
                     else -> 0f
                 }
                 if (edgeFactor != 0f) {
@@ -92,32 +91,32 @@ internal fun Modifier.logDragSelect(
                 requireUnconsumed = false,
                 pass = PointerEventPass.Initial,
             )
-            pointerDown = true
+            val ticker = startTicker()
             lastY = down.position.y
-            while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                val change = event.changes.firstOrNull { it.id == down.id }
-                when {
-                    // Tracked pointer absent from this batch: keep waiting
-                    // unless nothing is held down at all.
-                    change == null -> {
-                        if (event.changes.none { it.pressed }) {
-                            pointerDown = false
+            try {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == down.id }
+                    when {
+                        change == null -> {
+                            if (event.changes.none { it.pressed }) {
+                                break
+                            }
+                        }
+                        !change.pressed -> {
                             break
                         }
-                    }
-                    !change.pressed -> {
-                        pointerDown = false
-                        break
-                    }
-                    else -> {
-                        lastY = change.position.y
-                        if (isSelecting()) {
-                            if (change.positionChange() != Offset.Zero) change.consume()
-                            extendTo(lastY)
+                        else -> {
+                            lastY = change.position.y
+                            if (isSelecting()) {
+                                if (change.positionChange() != Offset.Zero) change.consume()
+                                extendTo(lastY)
+                            }
                         }
                     }
                 }
+            } finally {
+                ticker.cancel()
             }
         }
     }

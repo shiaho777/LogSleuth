@@ -2,9 +2,9 @@ package io.github.shiaho777.logsleuth.app.ui.components
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
@@ -15,105 +15,54 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Shared uid → app-icon cache for dense log lists. Rows subscribe to the
- * [icons] snapshot map during composition, so a bitmap landing for one uid
- * recomposes only the rows carrying it — PackageManager IPC happens once
- * per uid, off the main thread, and never for off-screen rows.
- */
 class AppIconCache(context: Context, private val scope: CoroutineScope) {
     private val pm = context.packageManager
-    private val icons = mutableStateMapOf<Int, ImageBitmap?>()
-    private val labels = mutableStateMapOf<Int, String?>()
-    private val packages = mutableStateMapOf<Int, String?>()
-    private val packageIcons = mutableStateMapOf<String, ImageBitmap?>()
-    private val pending = ConcurrentHashMap.newKeySet<Int>()
-    private val pendingLabels = ConcurrentHashMap.newKeySet<Int>()
-    private val pendingUidPackages = ConcurrentHashMap.newKeySet<Int>()
-    private val pendingPackages = ConcurrentHashMap.newKeySet<String>()
-    @Volatile private var launchable: Set<String>? = null
+    private data class AppInfo(val packageName: String?, val label: String?, val icon: ImageBitmap?)
 
-    /** Bitmap for a package name. Used by the grouped crash list. */
+    private val byUid = ConcurrentHashMap<Int, State<AppInfo?>>()
+    private val packageIcons = ConcurrentHashMap<String, State<ImageBitmap?>>()
+    private val launchable by lazy { loadLaunchable() }
+    private val loader = Dispatchers.IO.limitedParallelism(4)
+
+    private fun <T> load(block: () -> T?): State<T?> {
+        val result = mutableStateOf<T?>(null)
+        scope.launch { result.value = withContext(loader) { block() } }
+        return result
+    }
+
     fun iconForPackage(packageName: String?): ImageBitmap? {
         if (packageName.isNullOrBlank()) return null
-        if (packageName !in packageIcons && pendingPackages.add(packageName)) {
-            scope.launch {
-                val bmp = withContext(Dispatchers.IO) {
-                    runCatching {
-                        pm.getApplicationIcon(packageName).toBitmap(96, 96).asImageBitmap()
-                    }.getOrNull()
+        return packageIcons.computeIfAbsent(packageName) { name ->
+            load { bitmap(name, 96) }
+        }.value
+    }
+
+    private fun app(uid: Int?): AppInfo? = uid?.let { key ->
+        byUid.computeIfAbsent(key) {
+            load {
+                val name = pickPackage(key)
+                val label = UidNames.wellKnownName(key) ?: name?.let { pkg ->
+                    runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }
+                        .getOrNull()?.takeIf(String::isNotBlank) ?: pkg
                 }
-                packageIcons[packageName] = bmp
+                AppInfo(name, label, name?.let { bitmap(it, 48) })
             }
-        }
-        return packageIcons[packageName]
+        }.value
     }
 
-    /** Bitmap for [uid], or null while resolving / when the uid maps nowhere. */
-    fun iconFor(uid: Int?): ImageBitmap? {
-        if (uid == null) return null
-        if (uid !in icons && pending.add(uid)) {
-            scope.launch {
-                val bmp = withContext(Dispatchers.IO) { resolve(uid) }
-                icons[uid] = bmp
-            }
-        }
-        return icons[uid]
-    }
+    fun iconFor(uid: Int?): ImageBitmap? = app(uid)?.icon
 
-    /**
-     * Short name for [uid]. Well-known accounts (`system`, `shell`) return
-     * immediately. App uids resolve to a package label off the main thread
-     * and return null until that lookup lands.
-     */
-    fun labelFor(uid: Int?): String? {
-        if (uid == null) return null
-        UidNames.wellKnownName(uid)?.let { return it }
-        if (uid !in labels && pendingLabels.add(uid)) {
-            scope.launch {
-                val label = withContext(Dispatchers.IO) { resolveLabel(uid) }
-                labels[uid] = label
-            }
-        }
-        return labels[uid]
-    }
+    fun labelFor(uid: Int?): String? = uid?.let { UidNames.wellKnownName(it) ?: app(it)?.label }
 
-    /**
-     * Package name for [uid], resolved like [labelFor] (launchable package
-     * preferred). Copy and the entry detail use it so shared text carries
-     * the package identity, not just the uid column.
-     */
-    fun packageFor(uid: Int?): String? {
-        if (uid == null) return null
-        if (uid !in packages && pendingUidPackages.add(uid)) {
-            scope.launch {
-                val pkg = withContext(Dispatchers.IO) { pickPackage(uid) }
-                packages[uid] = pkg
-            }
-        }
-        return packages[uid]
-    }
+    fun packageFor(uid: Int?): String? = app(uid)?.packageName
 
-    private fun resolve(uid: Int): ImageBitmap? {
-        val pkg = pickPackage(uid) ?: return null
-        return runCatching {
-            pm.getApplicationIcon(pkg).toBitmap(48, 48).asImageBitmap()
-        }.getOrNull()
-    }
-
-    private fun resolveLabel(uid: Int): String? {
-        val pkg = pickPackage(uid) ?: return null
-        val label = runCatching {
-            pm.getApplicationLabel(pm.getApplicationInfo(pkg, PackageManager.GET_META_DATA)).toString()
-        }.getOrNull()
-        return label?.takeIf { it.isNotBlank() } ?: pkg
-    }
+    private fun bitmap(name: String, size: Int): ImageBitmap? =
+        runCatching { pm.getApplicationIcon(name).toBitmap(size, size).asImageBitmap() }.getOrNull()
 
     private fun pickPackage(uid: Int): String? {
         val pkgs = runCatching { pm.getPackagesForUid(uid)?.toList() }
             .getOrNull().orEmpty()
         if (pkgs.isEmpty()) return null
-        val launchable = launchable ?: loadLaunchable().also { launchable = it }
         return pkgs.firstOrNull { it in launchable } ?: pkgs.first()
     }
 

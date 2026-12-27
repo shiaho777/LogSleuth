@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -24,8 +25,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BubbleChart
 import androidx.compose.material.icons.filled.Clear
@@ -80,6 +84,8 @@ import io.github.shiaho777.logsleuth.app.core.logcat.AccessState
 import io.github.shiaho777.logsleuth.app.core.logcat.LogcatEngine
 import io.github.shiaho777.logsleuth.app.data.db.SessionEntity
 import io.github.shiaho777.logsleuth.app.service.RecordingState
+import io.github.shiaho777.logsleuth.app.ui.components.LocalAppIconCache
+import io.github.shiaho777.logsleuth.app.ui.components.LocalLogRowPrefs
 import io.github.shiaho777.logsleuth.app.ui.components.SearchInputBar
 import io.github.shiaho777.logsleuth.app.ui.components.SleuthIconButton
 import io.github.shiaho777.logsleuth.app.ui.components.SleuthIconMenu
@@ -101,7 +107,6 @@ import io.github.shiaho777.logsleuth.app.ui.theme.SleuthMotion
 import io.github.shiaho777.logsleuth.app.ui.theme.sleuthCardColor
 import io.github.shiaho777.logsleuth.app.ui.theme.sleuthGroupBackground
 import java.text.NumberFormat
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -113,7 +118,7 @@ import ui.feice.mochi.basic.MochiFloatingActionButton
 import ui.feice.mochi.basic.MochiHorizontalDivider
 import ui.feice.mochi.basic.MochiIconButton
 import ui.feice.mochi.basic.MochiItem
-import ui.feice.mochi.basic.MochiLogView
+import ui.feice.mochi.basic.MochiLogViewDefaults
 import ui.feice.mochi.basic.MochiMorphIndicator
 import ui.feice.mochi.basic.MochiProgressBar
 import ui.feice.mochi.basic.MochiSheetHeader
@@ -123,6 +128,10 @@ import ui.feice.mochi.basic.MochiWavyProgressRing
 import ui.feice.mochi.basic.Text
 import ui.feice.mochi.effect.content.MochiCounterText
 import ui.feice.mochi.effect.content.MochiMorphIcon
+import ui.feice.mochi.effect.overscroll.MochiScrollDefaults
+import ui.feice.mochi.effect.overscroll.mochiContainedScroll
+import ui.feice.mochi.effect.overscroll.rememberMochiOverscrollEffect
+import ui.feice.mochi.effect.scroll.mochiScrollIndicator
 import ui.feice.mochi.list.MochiListIconTile
 import ui.feice.mochi.shape.MochiRoundedRectangle
 
@@ -261,7 +270,7 @@ internal fun StreamCapturePanel(
     adbHeld: Boolean,
     showActions: Boolean,
     paused: Boolean,
-    pausedIncoming: Int,
+    pausedIncoming: StateFlow<Int>,
     recording: Boolean,
     onPauseToggle: () -> Unit,
     onStartRecording: () -> Unit,
@@ -365,7 +374,7 @@ internal fun StreamCapturePanel(
                 }
             }
             AnimatedVisibility(visible = paused, enter = SleuthMotion.expand(), exit = SleuthMotion.collapse()) {
-                PausedBanner(pausedIncoming, onPauseToggle, showResume = !showActions)
+                PausedBanner(pausedIncoming.collectAsState().value, onPauseToggle, showResume = !showActions)
             }
         }
     }
@@ -738,7 +747,7 @@ private fun PausedBanner(incoming: Int, onResume: () -> Unit, showResume: Boolea
 }
 
 @Composable
-internal fun ExtendedCopySheet(text: String, onDismiss: () -> Unit) {
+internal fun ExtendedCopySheet(rows: List<UiLogEntry>, onDismiss: () -> Unit) {
     SpringBottomSheet(onDismissRequest = onDismiss, skipPartiallyExpanded = true) { close ->
         MochiSheetHeader(
             title = stringResource(R.string.extended_copy),
@@ -751,20 +760,29 @@ internal fun ExtendedCopySheet(text: String, onDismiss: () -> Unit) {
                 }
             },
         )
-        MochiLogView(
-            lines = remember(text) { persistentListOf(text) },
-            followTail = false,
-            textStyle = MaterialTheme.typography.bodySmall.copy(
-                fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
-            ),
-            colors = ui.feice.mochi.basic.MochiLogViewDefaults.colors(
-                container = sleuthCardColor(),
-                content = MaterialTheme.colorScheme.onSurface,
-            ),
-            shape = MochiRoundedRectangle(20.dp),
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-        )
+        val columns = LocalLogRowPrefs.current.visibleColumns()
+        val cache = LocalAppIconCache.current
+        val state = rememberLazyListState()
+        val overscroll = rememberMochiOverscrollEffect()
+        val style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+        SelectionContainer {
+            LazyColumn(
+                state = state,
+                flingBehavior = MochiScrollDefaults.flingBehavior(),
+                overscrollEffect = overscroll,
+                contentPadding = MochiLogViewDefaults.ContentPadding,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                    .fillMaxHeight()
+                    .clip(MochiRoundedRectangle(20.dp))
+                    .background(sleuthCardColor())
+                    .mochiScrollIndicator(state, overscroll = overscroll, interactive = false)
+                    .mochiContainedScroll(overscroll),
+            ) {
+                items(rows.size) { index ->
+                    Text(rows[index].copyLine(columns, cache), color = MaterialTheme.colorScheme.onSurface, style = style)
+                }
+            }
+        }
     }
 }
 

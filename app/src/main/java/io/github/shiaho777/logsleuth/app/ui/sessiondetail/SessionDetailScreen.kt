@@ -240,6 +240,7 @@ fun SessionDetailScreen(
                             onSavePreset = viewModel::savePreset,
                             onApplyPreset = viewModel::applyPreset,
                             onDisableRule = { viewModel.setRuleEnabled(it, false) },
+                            handleBack = !ui.searching && pagerState.currentPage == 0,
                             onManageFilters = onOpenFilters,
                         )
                         InstrumentPanel(
