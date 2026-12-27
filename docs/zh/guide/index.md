@@ -1,6 +1,6 @@
 # 快速开始
 
-从 [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.1) 下载 `LogSleuth-0.6.1.APK`，安装到 Android 8.0（API 26）及以上的设备。打开欢迎页后，按手头的任务选择入口。
+从 [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.2) 下载 `LogSleuth-0.6.2.APK`，安装到 Android 8.0（API 26）及以上的设备。打开欢迎页后，按手头的任务选择入口。
 
 | 想做什么 | 欢迎页入口 | 需要设备日志权限吗 |
 | --- | --- | --- |

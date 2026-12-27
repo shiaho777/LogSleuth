@@ -29,8 +29,8 @@ android {
         applicationId = "io.github.shiaho777.logsleuth.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "0.6.1"
+        versionCode = 20
+        versionName = "0.6.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

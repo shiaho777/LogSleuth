@@ -13,10 +13,10 @@ maven { url = uri("https://shiaho777.github.io/LogSleuth/maven/") }
 在应用模块 `build.gradle.kts` 的 `dependencies` 中添加依赖。
 
 ```kotlin
-implementation("io.github.shiaho777.logsleuth:logsleuth-sdk:0.6.1")
+implementation("io.github.shiaho777.logsleuth:logsleuth-sdk:0.6.2")
 ```
 
-若要从本地仓库接入，从 [0.6.1 发布页](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.1) 下载 `logsleuth-sdk-0.6.1-maven.zip`，解压到项目根目录的 `logsleuth-maven/`。确认存在 `logsleuth-maven/io/github/shiaho777/logsleuth/logsleuth-sdk/0.6.1/`，再把上面的在线仓库替换为下列配置，依赖坐标保持不变。
+若要从本地仓库接入，从 [0.6.2 发布页](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.2) 下载 `logsleuth-sdk-0.6.2-maven.zip`，解压到项目根目录的 `logsleuth-maven/`。确认存在 `logsleuth-maven/io/github/shiaho777/logsleuth/logsleuth-sdk/0.6.2/`，再把上面的在线仓库替换为下列配置，依赖坐标保持不变。
 
 ```kotlin
 maven { url = uri(rootDir.resolve("logsleuth-maven")) }

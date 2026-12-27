@@ -1,6 +1,6 @@
 # Getting started
 
-Install `LogSleuth-0.6.1.APK` from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.1) on Android 8.0 (API 26) or newer. Choose an entry point on the welcome screen.
+Install `LogSleuth-0.6.2.APK` from [GitHub Releases](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.2) on Android 8.0 (API 26) or newer. Choose an entry point on the welcome screen.
 
 | Goal | Welcome screen action | Device log access |
 | --- | --- | --- |
