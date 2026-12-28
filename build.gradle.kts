@@ -7,6 +7,7 @@ import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.tree.FieldInsnNode
 import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.JumpInsnNode
 import org.objectweb.asm.tree.MethodInsnNode
@@ -55,11 +56,47 @@ abstract class MochiViewportGuard : AsmClassVisitorFactory<InstrumentationParame
         }
 }
 
+abstract class MochiSurfaceRebind : AsmClassVisitorFactory<InstrumentationParameters.None> {
+    override fun isInstrumentable(classData: ClassData) =
+        classData.className == "ui.feice.mochi.utils.gl.GlLayerCapture"
+
+    override fun createClassVisitor(classContext: ClassContext, nextClassVisitor: ClassVisitor): ClassVisitor =
+        object : ClassNode(Opcodes.ASM9) {
+            override fun visitEnd() {
+                val code = methods.single { it.name == "copy" }.instructions
+                val bindings = code.filterIsInstance<MethodInsnNode>().filter {
+                    it.opcode == Opcodes.INVOKEVIRTUAL && it.owner == "android/graphics/HardwareRenderer" &&
+                        it.name == "setSurface" && it.desc == "(Landroid/view/Surface;)V"
+                }
+                val message = "Mochi capture changed. Review the Android 11 null Surface fix before upgrading."
+                check(bindings.size == 4) { message }
+                for ((detach, rebind) in bindings.chunked(2)) {
+                    val surface = rebind.previous
+                    val argument = detach.previous
+                    val renderer = argument.previous
+                    val receiver = renderer.previous
+                    check(
+                        surface is FieldInsnNode && surface.opcode == Opcodes.GETFIELD && surface.name == "surface" &&
+                            argument.opcode == Opcodes.ACONST_NULL &&
+                            renderer is FieldInsnNode && renderer.opcode == Opcodes.GETFIELD && renderer.name == "renderer" &&
+                            receiver is VarInsnNode && receiver.opcode == Opcodes.ALOAD && receiver.`var` == 0
+                    ) { message }
+                    code.remove(receiver)
+                    code.remove(renderer)
+                    code.remove(argument)
+                    code.remove(detach)
+                }
+                accept(nextClassVisitor)
+            }
+        }
+}
+
 subprojects {
     pluginManager.withPlugin("com.android.application") {
         extensions.configure<ApplicationAndroidComponentsExtension> {
             onVariants { variant ->
                 variant.instrumentation.transformClassesWith(MochiViewportGuard::class.java, InstrumentationScope.ALL) {}
+                variant.instrumentation.transformClassesWith(MochiSurfaceRebind::class.java, InstrumentationScope.ALL) {}
             }
         }
     }
