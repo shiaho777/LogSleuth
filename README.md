@@ -12,7 +12,7 @@
     <a href="https://github.com/shiaho777/LogSleuth/releases"><img src="https://img.shields.io/badge/Android-8.0%2B-006a60?logo=android&amp;logoColor=white" height="20" alt="Android 8.0+"></a>
   </p>
   <p>
-    <a href="https://github.com/shiaho777/LogSleuth/releases/download/v0.6.2/LogSleuth-0.6.2.APK"><img src=".github/assets/readme/download-en.svg" width="256" alt="Download LogSleuth 0.6.2 APK for Android 8.0+"></a>
+    <a href="https://github.com/shiaho777/LogSleuth/releases/download/v0.6.3/LogSleuth-0.6.3.APK"><img src=".github/assets/readme/download-en.svg" width="256" alt="Download LogSleuth 0.6.3 APK for Android 8.0+"></a>
     <a href="https://github.com/shiaho777/LogSleuth/releases"><img src=".github/assets/readme/releases-en.svg" width="256" alt="GitHub Releases · All versions, SDK and MCP"></a>
   </p>
   <p>
@@ -37,7 +37,7 @@
 
 ## Quick start
 
-On **Android 8.0 or later**, tap **Download APK** above and install the file. If you use the [0.6.2 release page](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.2), select `LogSleuth-0.6.2.APK` under **Assets**. The SDK and Termux downloads are optional.
+On **Android 8.0 or later**, tap **Download APK** above and install the file. If you use the [0.6.3 release page](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.3), select `LogSleuth-0.6.3.APK` under **Assets**. The SDK and Termux downloads are optional.
 
 ### Try a checkout crash without granting access
 
@@ -110,7 +110,7 @@ In **Report**, select an app and tap **Next → Start recording**. Tap **Open ta
 
 If LogSleuth detects a crash in the selected app, the report recording stops automatically. Otherwise, return and tap **Finish recording**. Check **Preview logs** before choosing **Share ZIP** or **Share TXT**. For the next report, clear the app search to see **Recently used**.
 
-[What’s new in 0.6.2](docs/releases/v0.6.2.md) · [Recording and crashes](docs/guide/recording-and-crashes.md)
+[What’s new in 0.6.3](docs/releases/v0.6.3.md) · [Recording and crashes](docs/guide/recording-and-crashes.md)
 
 ### Capture device logs
 

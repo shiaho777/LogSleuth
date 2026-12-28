@@ -25,7 +25,7 @@ HTTP 客户端导出会话或崩溃报告后，可以用返回的传输 ID 调�
 ## 在 Termux 中连接 stdio 客户端
 
 1. 安装 [Termux](https://github.com/termux/termux-app#installation)，依次运行 `pkg upgrade`、`pkg install nodejs-lts`。执行 `node --version`，确认版本为 24 或更高。
-2. 从 [0.6.2 发布页](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.2) 下载 `logsleuth-mcp-0.6.2.tgz`，在文件所在目录运行 `npm install --global ./logsleuth-mcp-0.6.2.tgz`。
+2. 从 [0.6.3 发布页](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.3) 下载 `logsleuth-mcp-0.6.3.tgz`，在文件所在目录运行 `npm install --global ./logsleuth-mcp-0.6.3.tgz`。
 3. 在 LogSleuth 中启动本地端口，把复制的完整连接地址填入客户端的 stdio 配置。使用过旧版配对流程的用户需同时更新桥接包和配置。
 
 ```yaml

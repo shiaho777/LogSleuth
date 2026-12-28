@@ -3,5 +3,5 @@
   <circle cx="36" cy="34" r="22" fill="#e1fc83"/>
   <path d="M36 21v17m-8-8 8 8 8-8m-19 8v4q0 4 4 4h14q4 0 4-4v-4" fill="none" stroke="#073f39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="72" y="31" font-size="19" font-weight="700" fill="#fff">Download APK</text>
-  <text x="73" y="51" font-size="13" font-weight="500" fill="#d8f7ec">v0.6.2 · Android 8.0+</text>
+  <text x="73" y="51" font-size="13" font-weight="500" fill="#d8f7ec">v0.6.3 · Android 8.0+</text>
 </svg>

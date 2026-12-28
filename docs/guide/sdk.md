@@ -13,10 +13,10 @@ maven { url = uri("https://shiaho777.github.io/LogSleuth/maven/") }
 Add the dependency inside `dependencies` in the app module’s `build.gradle.kts`.
 
 ```kotlin
-implementation("io.github.shiaho777.logsleuth:logsleuth-sdk:0.6.2")
+implementation("io.github.shiaho777.logsleuth:logsleuth-sdk:0.6.3")
 ```
 
-For a local copy, download `logsleuth-sdk-0.6.2-maven.zip` from the [0.6.2 release](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.2). Extract it into `logsleuth-maven/` at the project root. Check for `logsleuth-maven/io/github/shiaho777/logsleuth/logsleuth-sdk/0.6.2/`. Replace the online repository entry with the following and keep the same dependency.
+For a local copy, download `logsleuth-sdk-0.6.3-maven.zip` from the [0.6.3 release](https://github.com/shiaho777/LogSleuth/releases/tag/v0.6.3). Extract it into `logsleuth-maven/` at the project root. Check for `logsleuth-maven/io/github/shiaho777/logsleuth/logsleuth-sdk/0.6.3/`. Replace the online repository entry with the following and keep the same dependency.
 
 ```kotlin
 maven { url = uri(rootDir.resolve("logsleuth-maven")) }
