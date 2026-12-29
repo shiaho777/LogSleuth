@@ -1,6 +1,6 @@
 # Release notes · 发布说明
 
-Write the release body in `docs/releases/vX.Y.Z.md` before pushing the matching tag. The workflow uses that file on GitHub. See [0.6.3](./v0.6.3.md) and the [release runbook](../developer/release.md).
+Write the release body in `docs/releases/vX.Y.Z.md` before pushing the matching tag. The workflow uses that file on GitHub. See [0.6.4](./v0.6.4.md) and the [release runbook](../developer/release.md).
 
 1. Run `python3 scripts/draft_release_notes.py --list` to list merged pull requests. Review the complete commit range as well.
 2. After the version bump, run `python3 scripts/draft_release_notes.py` to print a draft. Save your edited text in a new file for the upcoming version.
@@ -9,7 +9,7 @@ Write the release body in `docs/releases/vX.Y.Z.md` before pushing the matching 
 
 ## 中文写法
 
-推送标签前，先在 `docs/releases/vX.Y.Z.md` 写好对应版本的发布说明。GitHub Release 会直接使用该文件。参考 [0.6.3](./v0.6.3.md#更新内容) 和[发布流程](../zh/developer/release.md)。
+推送标签前，先在 `docs/releases/vX.Y.Z.md` 写好对应版本的发布说明。GitHub Release 会直接使用该文件。参考 [0.6.4](./v0.6.4.md#更新内容) 和[发布流程](../zh/developer/release.md)。
 
 1. 运行 `python3 scripts/draft_release_notes.py --list` 查看已合并的 PR，同时核对上个版本以来的所有提交。
 2. 修改版本号后，运行 `python3 scripts/draft_release_notes.py` 查看草稿。为即将发布的版本新建文件，写入整理后的说明。
