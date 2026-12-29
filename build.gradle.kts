@@ -1,15 +1,19 @@
 import com.android.build.api.instrumentation.AsmClassVisitorFactory
 import com.android.build.api.instrumentation.ClassContext
 import com.android.build.api.instrumentation.ClassData
+import com.android.build.api.instrumentation.FramesComputationMode
 import com.android.build.api.instrumentation.InstrumentationParameters
 import com.android.build.api.instrumentation.InstrumentationScope
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.FieldInsnNode
 import org.objectweb.asm.tree.InsnList
+import org.objectweb.asm.tree.InsnNode
 import org.objectweb.asm.tree.JumpInsnNode
+import org.objectweb.asm.tree.LabelNode
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.VarInsnNode
 
@@ -91,10 +95,67 @@ abstract class MochiSurfaceRebind : AsmClassVisitorFactory<InstrumentationParame
         }
 }
 
+abstract class MochiCanvasEffects : AsmClassVisitorFactory<InstrumentationParameters.None> {
+    private companion object {
+        const val blur = "ui.feice.mochi.effect.content.MochiCachedBlurKt"
+        const val blobs = "ui.feice.mochi.effect.metaball.MochiMetaballKt"
+        const val shadows = "ui.feice.mochi.effect.shadow.MochiShadowKt"
+        const val target = "io/github/shiaho777/logsleuth/compat/MochiCanvas"
+    }
+
+    override fun isInstrumentable(classData: ClassData) =
+        classData.className == blur || classData.className == blobs || classData.className == shadows
+
+    override fun createClassVisitor(classContext: ClassContext, nextClassVisitor: ClassVisitor): ClassVisitor =
+        object : ClassNode(Opcodes.ASM9) {
+            override fun visitEnd() {
+                val message = "Mochi effect entry points changed. Review the Android canvas paths."
+                if (classContext.currentClassData.className == shadows) {
+                    val checks = methods.flatMap { it.instructions.filterIsInstance<MethodInsnNode>() }.filter {
+                        it.opcode == Opcodes.INVOKESTATIC && it.desc == "()Z" &&
+                            (it.name == "getSupportsShaders" || it.name == "getUsesDirectGl")
+                    }
+                    check(checks.size == 5) { message }
+                    for (call in checks) {
+                        call.owner = target
+                        call.name = "useShadowShader"
+                    }
+                } else {
+                    val isBlur = classContext.currentClassData.className == blur
+                    val entry = if (isBlur) "mochiBlurLayer-TDGSqEk" else "drawMochiMetaball-7ibZrQg"
+                    val method = checkNotNull(methods.singleOrNull { it.name == entry }) { message }
+                    val fallback = LabelNode()
+                    val prefix = InsnList()
+                    if (isBlur) {
+                        prefix.add(MethodInsnNode(Opcodes.INVOKESTATIC, target, "useCanvasBlur", "()Z", false))
+                        prefix.add(JumpInsnNode(Opcodes.IFEQ, fallback))
+                    }
+                    var slot = 0
+                    for (arg in Type.getArgumentTypes(method.desc)) {
+                        prefix.add(VarInsnNode(arg.getOpcode(Opcodes.ILOAD), slot))
+                        slot += arg.size
+                    }
+                    val descriptor = if (isBlur) method.desc else method.desc.removeSuffix("V") + "Z"
+                    prefix.add(MethodInsnNode(Opcodes.INVOKESTATIC, target, entry.substringBefore('-'), descriptor, false))
+                    if (!isBlur) prefix.add(JumpInsnNode(Opcodes.IFEQ, fallback))
+                    prefix.add(InsnNode(if (isBlur) Opcodes.ARETURN else Opcodes.RETURN))
+                    prefix.add(fallback)
+                    method.instructions.insert(prefix)
+                }
+                accept(nextClassVisitor)
+            }
+        }
+}
+
 subprojects {
     pluginManager.withPlugin("com.android.application") {
+        extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
+            sourceSets.getByName("main").java.srcDir(rootProject.file("mochi-compat/src/main/kotlin"))
+        }
         extensions.configure<ApplicationAndroidComponentsExtension> {
             onVariants { variant ->
+                variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
+                variant.instrumentation.transformClassesWith(MochiCanvasEffects::class.java, InstrumentationScope.ALL) {}
                 variant.instrumentation.transformClassesWith(MochiViewportGuard::class.java, InstrumentationScope.ALL) {}
                 variant.instrumentation.transformClassesWith(MochiSurfaceRebind::class.java, InstrumentationScope.ALL) {}
             }

@@ -2,16 +2,17 @@ package io.github.shiaho777.logsleuth.app
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,10 +22,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.IntentCompat
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
@@ -41,6 +40,7 @@ import io.github.shiaho777.logsleuth.app.ui.navigation.LogSleuthNavHost
 import io.github.shiaho777.logsleuth.app.ui.navigation.Routes
 import io.github.shiaho777.logsleuth.app.ui.theme.LocalLogTextScale
 import io.github.shiaho777.logsleuth.app.ui.theme.LogSleuthTheme
+import io.github.shiaho777.logsleuth.app.ui.theme.SleuthSystemBars
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 import ui.feice.mochi.basic.MochiSurface
@@ -66,7 +66,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         // A configuration change or process restore re-delivers the launch
         // intent. Replaying it would import the shared file a second time and
         // push the notification's destination onto the restored back stack
@@ -101,13 +103,6 @@ class MainActivity : ComponentActivity() {
             }
 
             LogSleuthTheme(themeSetting = preferences.theme, dynamicColor = preferences.dynamicColor) {
-                val lightSystemBars = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-                SideEffect {
-                    WindowCompat.getInsetsController(window, window.decorView).apply {
-                        isAppearanceLightStatusBars = lightSystemBars
-                        isAppearanceLightNavigationBars = lightSystemBars
-                    }
-                }
                 val logScale = preferences.logTextScale
                 val iconScope = rememberCoroutineScope()
                 val iconCache = remember {
@@ -153,6 +148,7 @@ class MainActivity : ComponentActivity() {
                         SleuthToastHost(importToast)
                     }
                 }
+                SleuthSystemBars(window)
             }
         }
     }
